@@ -101,8 +101,8 @@ alog("=== ADMIN LOAD ===");
 if ($DISCORD_FORUM_WEBHOOK === '') {
   alog("Discord forum webhook missing: DISCORD_FORUM_WEBHOOK is not set");
 }
-alog("YT env check: keyLen=" . strlen(getenv('YOUTUBE_API_KEY')) .
-     " channelId=" . getenv('YOUTUBE_CHANNEL_ID'));
+alog("YT env check: keyLen=" . strlen(YOUTUBE_API_KEY) .
+     " channelId=" . YOUTUBE_CHANNEL_ID);
 
 // === YouTube live timestamp lookup ===
 
@@ -116,14 +116,35 @@ function http_get_json($url, $timeoutSeconds) {
   curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, (int)$timeoutSeconds);
   curl_setopt($ch, CURLOPT_HTTPHEADER, array('Accept: application/json'));
   $resp = curl_exec($ch);
-  $err  = curl_error($ch);
+  $curlError = curl_errno($ch);
   $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
   curl_close($ch);
 
-  if ($err || $http < 200 || $http >= 300 || !is_string($resp) || $resp === '') return null;
-
   $data = @json_decode($resp, true);
+  if ($curlError || $http < 200 || $http >= 300 || !is_string($resp) || $resp === '') {
+    $reason = isset($data['error']['errors'][0]['reason']) ? $data['error']['errors'][0]['reason'] : '';
+    alog('YT HTTP request failed', array('http' => $http, 'curl_errno' => $curlError, 'reason' => $reason));
+    return null;
+  }
   return is_array($data) ? $data : null;
+}
+
+function youtube_timestamp_from_videos($videos, $channelId, $now) {
+  if (!is_array($videos) || empty($videos['items'])) return '';
+  $videoId = '';
+  $latestStart = 0;
+  foreach ($videos['items'] as $video) {
+    if (empty($video['id']) || empty($video['snippet']['channelId']) || $video['snippet']['channelId'] !== $channelId) continue;
+    if (empty($video['liveStreamingDetails']['actualStartTime']) || !empty($video['liveStreamingDetails']['actualEndTime'])) continue;
+    $startTs = @strtotime($video['liveStreamingDetails']['actualStartTime']);
+    if ($startTs === false || $startTs > $now || $startTs <= $latestStart) continue;
+    $videoId = $video['id'];
+    $latestStart = $startTs;
+  }
+  if ($videoId === '') return '';
+  $seconds = max(0, $now - $latestStart - 60);
+  alog('YT SUCCESS: videoId=' . $videoId . ' seconds=' . $seconds);
+  return 'https://www.youtube.com/watch?v=' . rawurlencode($videoId) . '&t=' . (int)$seconds . 's';
 }
 
 // Returns "" if not live / cannot resolve. Otherwise returns full URL with &t=123s
@@ -145,44 +166,41 @@ function youtube_live_timestamp_url($apiKey, $channelId) {
   $search = http_get_json($searchUrl, 6);
   alog("YT search response: " . json_encode($search));
 
-  if (!$search) {
-    alog("YT FAIL: search request returned null");
-    return '';
-  }
-  if (empty($search['items'][0]['id']['videoId'])) {
-    alog("YT FAIL: no live video found in search");
-    return '';
+  if (!empty($search['items'][0]['id']['videoId'])) {
+    $vidUrl = 'https://www.googleapis.com/youtube/v3/videos'
+      . '?part=snippet,liveStreamingDetails'
+      . '&id=' . rawurlencode($search['items'][0]['id']['videoId'])
+      . '&key=' . rawurlencode($apiKey);
+    $url = youtube_timestamp_from_videos(http_get_json($vidUrl, 6), $channelId, time());
+    if ($url !== '') return $url;
   }
 
-  $videoId = $search['items'][0]['id']['videoId'];
-  alog("YT live videoId=" . $videoId);
-  if (!is_string($videoId) || $videoId === '') return '';
-
-  // 2) Get actual start time so we can compute "seconds since live start"
-  $vidUrl = 'https://www.googleapis.com/youtube/v3/videos'
-    . '?part=liveStreamingDetails'
-    . '&id=' . rawurlencode($videoId)
+  alog('YT search did not resolve a live video; checking channel uploads');
+  $channelUrl = 'https://www.googleapis.com/youtube/v3/channels'
+    . '?part=contentDetails&id=' . rawurlencode($channelId)
     . '&key=' . rawurlencode($apiKey);
+  $channel = http_get_json($channelUrl, 6);
+  if (empty($channel['items'][0]['contentDetails']['relatedPlaylists']['uploads'])) return '';
 
-  $vid = http_get_json($vidUrl, 6);
-  alog("YT video details: " . json_encode($vid));
-
-  $startIso = '';
-  if ($vid && !empty($vid['items'][0]['liveStreamingDetails']['actualStartTime'])) {
-    $startIso = $vid['items'][0]['liveStreamingDetails']['actualStartTime'];
+  $playlistUrl = 'https://www.googleapis.com/youtube/v3/playlistItems'
+    . '?part=contentDetails&maxResults=50'
+    . '&playlistId=' . rawurlencode($channel['items'][0]['contentDetails']['relatedPlaylists']['uploads'])
+    . '&key=' . rawurlencode($apiKey);
+  $playlist = http_get_json($playlistUrl, 6);
+  $videoIds = array();
+  if (!empty($playlist['items'])) {
+    foreach ($playlist['items'] as $item) {
+      if (!empty($item['contentDetails']['videoId'])) $videoIds[] = $item['contentDetails']['videoId'];
+    }
   }
-  if (!is_string($startIso) || $startIso === '') return '';
+  if (empty($videoIds)) return '';
 
-  $startTs = @strtotime($startIso);
-  if (!$startTs) return '';
-
-  $now = time();
-  $seconds = $now - (int)$startTs - 60;
-  if ($seconds < 0) $seconds = 0;
-  alog("YT SUCCESS: start=" . $startIso . " seconds=" . $seconds);
-
-  // YouTube supports &t=###s
-  return 'https://www.youtube.com/watch?v=' . rawurlencode($videoId) . '&t=' . (int)$seconds . 's';
+  $vidUrl = 'https://www.googleapis.com/youtube/v3/videos'
+    . '?part=snippet,liveStreamingDetails&id=' . rawurlencode(implode(',', $videoIds))
+    . '&key=' . rawurlencode($apiKey);
+  $url = youtube_timestamp_from_videos(http_get_json($vidUrl, 6), $channelId, time());
+  if ($url === '') alog('YT FAIL: no active broadcast found in search or channel uploads');
+  return $url;
 }
 
 function _pick($arr, $keys, $fallback) {
