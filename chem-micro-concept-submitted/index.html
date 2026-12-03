@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balancing Chemical Equations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: one lesson card per step on a molecular-model-kit palette (CPK atom colors), progress rail on top, single column at every width */
+:root{
+  /* Outsmart palette: orange #FD6303 on warm cream cards, deep green ink, Elmbridge green for success */
+  --bg:#FFFFFF; --card:#F6F3F1; --surface:#FFFFFF; --ink:#08221B; --muted:#5A6762; --line:#E4DED9;
+  --accent:#FD6303; --accent-ink:#FFFFFF; --accent-soft:#FFE8D9; --accent-text:#B84700;
+  --good:#037A10; --good-soft:#E0F2E2; --amber:#A35F00; --warn:#C0261B; --warn-soft:#FCE4E1;
+  --gold:#08221B; --gold-soft:#FFE8D9; --sub:#037A10; --shadow:rgba(8,34,27,.10);
+  --atom-h:#FFFFFF; --atom-h-stroke:#8796A3; --atom-h-text:#13232E;
+  --atom-o:#D3343A; --atom-o-text:#FFFFFF;
+  --atom-c:#2D3237; --atom-c-text:#FFFFFF;
+  --atom-s:#E3B505; --atom-s-text:#13232E;
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1412; --card:#18201D; --surface:#212A27; --ink:#F4F0EC; --muted:#A3ADA8; --line:#33403B;
+    --accent:#FF7A26; --accent-ink:#1A0A00; --accent-soft:#30231A; --accent-text:#FF9A5C;
+    --good:#5FD06B; --good-soft:#123A18; --amber:#F2B04C; --warn:#FF8A7E; --warn-soft:#401A16;
+    --gold:#F4F0EC; --gold-soft:#30231A; --sub:#5FD06B; --shadow:rgba(0,0,0,.4);
+    --atom-h:#F2F6F8; --atom-h-stroke:#F2F6F8; --atom-h-text:#13232E;
+    --atom-o:#EE5459; --atom-o-text:#FFFFFF;
+    --atom-c:#5E6973; --atom-c-text:#FFFFFF;
+    --atom-s:#F2C94C; --atom-s-text:#13232E;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1412; --card:#18201D; --surface:#212A27; --ink:#F4F0EC; --muted:#A3ADA8; --line:#33403B;
+  --accent:#FF7A26; --accent-ink:#1A0A00; --accent-soft:#30231A; --accent-text:#FF9A5C;
+  --good:#5FD06B; --good-soft:#123A18; --amber:#F2B04C; --warn:#FF8A7E; --warn-soft:#401A16;
+  --gold:#F4F0EC; --gold-soft:#30231A; --sub:#5FD06B; --shadow:rgba(0,0,0,.4);
+  --atom-h:#F2F6F8; --atom-h-stroke:#F2F6F8; --atom-h-text:#13232E;
+  --atom-o:#EE5459; --atom-o-text:#FFFFFF;
+  --atom-c:#5E6973; --atom-c-text:#FFFFFF;
+  --atom-s:#F2C94C; --atom-s-text:#13232E;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5;padding-inline:16px;padding-block:20px 40px}
+.wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.02em}
+.meta{font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.rail{display:grid;grid-template-columns:repeat(var(--steps,8),1fr);gap:6px}
+.rail span{height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.rail span.on{background:var(--accent)}
+.rail.bonus span{background:var(--gold)}
+.card{background:var(--card);border:0;border-radius:24px;box-shadow:0 18px 40px -14px var(--shadow);padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--font-display);font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,7vw,40px)}
+h2{font-size:clamp(23px,5.5vw,28px)}
+p{margin:0}
+.lede{font-size:18px}
+.small{font-size:14px;color:var(--muted)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
+.eq{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,6vw,30px);text-align:center;letter-spacing:.01em}
+sub{font-size:.62em;line-height:0}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:700 17px/1 var(--font-body);padding:15px 20px;cursor:pointer;align-self:flex-start}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent-text);border:1.5px solid var(--accent)}
+.btn.gold{background:var(--gold);color:var(--surface)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{appearance:none;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:13px 15px;font:400 17px/1.4 var(--font-body);cursor:pointer;display:flex;gap:12px;align-items:center}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text);font-weight:700;font-size:14px}
+.choice.right{border-color:var(--good);background:var(--good-soft)}
+.choice.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.choice:disabled{cursor:default}
+.conf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.conf .choice{flex-direction:column;align-items:center;text-align:center;padding:12px 6px;gap:4px;font-size:15px}
+.conf .choice b{font-size:20px;font-family:var(--font-display)}
+.conf .choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;font:700 15px/1 var(--font-body);cursor:pointer}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.note{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.note.good{background:var(--good-soft)}
+.note.warn{background:var(--warn-soft)}
+.note.info{background:var(--accent-soft)}
+.note.gold{background:var(--gold-soft)}
+.note .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.note.good .tag{color:var(--good)} .note.warn .tag{color:var(--warn)} .note.info .tag{color:var(--accent-text)} .note.gold .tag{color:var(--gold)}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rule div{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rule .big{font-family:var(--font-display);font-size:26px;font-weight:600}
+.rule .big em.sb{color:var(--sub)}
+.rule .big em{font-style:normal;color:var(--accent-text);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.mols{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;align-items:flex-end}
+.mols figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
+/* balancer */
+.bal{display:flex;flex-direction:column;gap:14px}
+.eqrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}
+.sp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{appearance:none;border:0;background:var(--accent-soft);color:var(--accent-text);width:34px;height:36px;font:700 20px/1 var(--font-body);cursor:pointer}
+.step button:disabled{opacity:.35;cursor:default}
+.step output{width:30px;text-align:center;font:600 20px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.sp .f{font-family:var(--font-display);font-weight:600;font-size:22px}
+.op{font-family:var(--font-display);font-size:22px;color:var(--muted);padding-top:38px}
+.tray{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;border:1.5px dashed var(--line);border-radius:14px;padding:12px;min-height:84px}
+.side{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-width:0}
+.arrow{font-size:22px;color:var(--muted)}
+.tally{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.el{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.el.ok{border-color:var(--good)}
+.el .nm{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.el svg{width:100%;max-width:120px;height:auto}
+.el .ct{font-family:var(--font-display);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;width:100%;max-width:120px;display:flex;justify-content:space-between}
+.el .ct b{width:26px;text-align:center;font-weight:600} /* each count sits under its own pan */
+.el.ok .nm{color:var(--good)}
+.beam{transition:transform .35s cubic-bezier(.3,1.4,.5,1);transform-origin:60px 18px}
+.status{font-weight:700;text-align:center;min-height:1.5em}
+.status.ok{color:var(--good)}
+.status.bad{color:var(--warn)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.compare{display:flex;align-items:center;gap:12px;justify-content:center;font-family:var(--font-display);font-size:22px;font-weight:600}
+.compare span{padding:8px 14px;border-radius:10px;background:var(--accent-soft)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{border:1.5px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--font-display);font-size:22px}
+.stat span{font-size:13px;color:var(--muted);line-height:1.3}
+.stat.ok{border-color:var(--good)} .stat.ok b{color:var(--good)}
+.stat.miss{border-color:var(--warn)} .stat.miss b{color:var(--warn)}
+.stat.half{border-color:var(--amber)} .stat.half b{color:var(--amber)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* counting mini-lesson */
+.formula{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.formula .fx{font-family:var(--font-display);font-weight:600;font-size:clamp(34px,9vw,44px);letter-spacing:.02em}
+.formula .fx .co{color:var(--accent-text)}
+.formula .fx sub{color:var(--sub)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.legend div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.legend b.co{color:var(--accent-text)} .legend b.sb{color:var(--sub)}
+.count{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.count td,.count th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+.count th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.count td:first-child{text-align:left;font-weight:700}
+.count .co{color:var(--accent-text);font-weight:700} .count .sb{color:var(--sub);font-weight:700}
+.count .tot{font-family:var(--font-display);font-size:20px;font-weight:600}
+#fb,#worlds,#done{display:flex;flex-direction:column;gap:12px}
+#fb:empty,#worlds:empty,#done:empty{display:none}
+ol.strat{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+ul.recap{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+/* bonus */
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hud div{background:var(--gold-soft);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column}
+.hud b{font-family:var(--font-display);font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1}
+.hud span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.hud .low b{color:var(--warn)}
+.timebar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.timebar i{display:block;height:100%;background:var(--gold);transition:width .1s linear}
+.penalty{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* sound toggle */
+.sound{appearance:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font:700 13px/1 var(--font-body);cursor:pointer}
+.sound svg{width:16px;height:16px}
+.sound[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.right-top{display:flex;align-items:center;gap:10px}
+footer{font-size:13px;color:var(--muted);text-align:center}
+.built{margin-top:10px;text-align:left}
+.built summary{cursor:pointer;text-align:center;color:var(--accent-text);font-weight:700}
+.built>div{background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;margin-top:10px;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.built ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* bonus round accents: bright orange timer, rail and buttons */
+.rail.bonus span{background:var(--accent)}
+.timebar i{background:var(--accent)}
+.btn.gold{background:var(--accent);color:var(--accent-ink)}
+@media (prefers-reduced-motion: reduce){ .beam,.rail span,.timebar i{transition:none} .penalty{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <span class="brand">Balancing Chemical Equations</span>
+      <span class="right-top"><span class="meta" id="meta">Chemistry · 2–3 min</span><button class="sound" id="sound" aria-pressed="false"></button></span>
+    </div>
+    <div class="rail" id="rail" aria-hidden="true"></div>
+  </header>
+  <main class="card" id="stage"></main>
+  <div id="sr" class="sr-only" aria-live="polite"></div>
+  <footer>Interactive lesson by Giovanni Rossi, Ph.D. · designed and built with Claude
+    <details class="built"><summary>How this was built</summary><div><p>I designed the overall lesson path and goals while making the calls. Claude, working in a Claude Project, wrote the code, drafted copy in my voice and tested every path in a headless browser acting as a student. In total it took about 4.5 hours over two days. I rewrote much of the wording by hand, chose to add sounds, a bonus game, feedback loops and refresher sidequests, and set the visual style to match Outsmart.</p>
+      <p>Two rounds of simulated expert review drove the biggest changes:</p>
+      <ul>
+        <li><b>Real chemistry.</b> A random equation generator was replaced with 263 real, named reactions that AI sourced. A script checked that each has exactly one smallest whole-number answer.</li>
+        <li><b>Feedback that reads the learner.</b> Hints are built from the student's current numbers. The results screen only claims success that was earned without help or guessing.</li>
+        <li><b>Scope and accuracy.</b> Screens were merged and content was trimmed to lower the time required to complete the lesson.</li>
+      </ul>
+      <p>After each change, every learner path, including the bonus round, was replayed automatically by an AI student to check for any inconsistencies.</p></div></details>
+  </footer>
+</div>
+
+<script>
+(function(){
+const stage = document.getElementById('stage');
+const railEl = document.getElementById('rail');
+const srEl = document.getElementById('sr');
+/* main path: 0 hook, 1 trap (with the water balancer), 2 campfire, 3 methane (plus skills and real-world cards), 4 results; 5 is the optional bonus.
+   The formula refresher (sCount) is a side lesson shown at position 1 only when it's needed. */
+const NSTEPS = 5;
+railEl.style.setProperty('--steps',NSTEPS);
+railEl.innerHTML = '<span></span>'.repeat(NSTEPS);
+const rail = railEl.children;
+const CONF = [['1','Lost'],['2','Shaky'],['3','Okay'],['4','Solid']];
+let state;
+function reset(){ state = { step:0, confBefore:null, confAfter:null, trapFirst:null, logFirst:null, hints:0, checks:0, refresher:false, trapPick:null, world:null, solved:false }; }
+reset();
+/* screen-reader announcements for things that change in place */
+function announce(t){ srEl.textContent=''; setTimeout(()=>{srEl.textContent=t;},50); }
+
+/* ---------- sound effects (off by default) ----------
+   To use your own sounds, list file paths in SOUND_FILES, e.g. wrong:['sounds/wrong-1.mp3']. With several files, one is picked at random each time.
+   Any sound left as null falls back to the built-in synthesized beep. */
+const SOUND_FILES = {
+  right:['sounds/correct-1.mp3','sounds/correct-2.mp3','sounds/correct-3.mp3'],
+  wrong:['sounds/wrong-1.mp3','sounds/wrong-2.mp3','sounds/wrong-3.mp3','sounds/wrong-4.mp3'],
+  allwrong:['sounds/all-wrong.mp3'], /* only when every wrong option has been picked */
+  click:['sounds/click.mp3'],
+  gameend:['sounds/game-end.mp3'] /* bonus round timer runs out */
+};
+/* music under the bonus round; loops if the round outlasts the track */
+const MUSIC_FILE = 'sounds/bonus-loop.mp3';
+let music=null, musicWanted=false;
+function syncMusic(){
+  try{
+    if(musicWanted&&soundOn){ music=music||Object.assign(new Audio(MUSIC_FILE),{loop:true,volume:0.45}); music.play().catch(()=>{}); }
+    else if(music){ music.pause(); }
+  }catch(e){}
+}
+function startMusic(){ musicWanted=true; if(music) music.currentTime=0; syncMusic(); }
+function stopMusic(){ musicWanted=false; syncMusic(); }
+
+const SOUND_KEY = 'balancing-sound-on';
+let soundOn = false; try{ soundOn = localStorage.getItem(SOUND_KEY)==='1'; }catch(e){}
+let actx = null;
+function tone(freq,start,dur,type,vol,endFreq){
+  const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+start;
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(endFreq) o.frequency.exponentialRampToValueAtTime(endFreq,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+0.02);
+}
+const SYNTH = {
+  click:()=>tone(1400,0,0.04,'square',0.04),
+  right:()=>{tone(523,0,0.12,'sine',0.18);tone(659,0.09,0.12,'sine',0.18);tone(784,0.18,0.22,'sine',0.18);},
+  wrong:()=>{tone(220,0,0.28,'triangle',0.2,150);},
+  allwrong:()=>{tone(300,0,0.25,'triangle',0.2,220);tone(220,0.25,0.5,'triangle',0.2,110);}
+};
+const fileCache = {};
+function sfx(name){
+  if(!soundOn) return;
+  try{
+    const list=SOUND_FILES[name];
+    if(list&&list.length){
+      const src=list[Math.floor(Math.random()*list.length)];
+      const a=(fileCache[src]=fileCache[src]||new Audio(src)).cloneNode();
+      a.play().catch(()=>{});
+      return;
+    }
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    SYNTH[name]();
+  }catch(e){}
+}
+const soundBtn=document.getElementById('sound');
+const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+const ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
+function paintSound(){ soundBtn.innerHTML=(soundOn?ICON_ON:ICON_OFF)+(soundOn?'Sound on':'Sound off'); soundBtn.setAttribute('aria-pressed',soundOn); }
+/* the toggle clicks both ways: before switching off, and right after switching on */
+soundBtn.addEventListener('click',()=>{ if(soundOn) sfx('click'); soundOn=!soundOn; try{localStorage.setItem(SOUND_KEY,soundOn?'1':'0');}catch(e){} paintSound(); if(soundOn) sfx('click'); syncMusic(); });
+paintSound();
+/* multiple choice: call after marking the button; the all-wrong fanfare plays once only the right answer is left */
+function answerSfx(isRight){
+  if(isRight){ sfx('right'); return; }
+  const all=stage.querySelectorAll('.choices .choice').length, wrong=stage.querySelectorAll('.choices .choice.wrong').length;
+  sfx(wrong===all-1?'allwrong':'wrong');
+}
+/* every +/− stepper and confidence pick gets a click */
+document.addEventListener('click',e=>{ const b=e.target.closest('.step button, .conf .choice, .chip'); if(b&&!b.disabled) sfx('click'); },true);
+
+/* ---------- atoms and molecules (SVG) ---------- */
+const AT = { H:['--atom-h','--atom-h-text','--atom-h-stroke',8], O:['--atom-o','--atom-o-text','--atom-o',11], C:['--atom-c','--atom-c-text','--atom-c',11], S:['--atom-s','--atom-s-text','--atom-s',12] };
+function atom(el,x,y){
+  const [f,t,s,r]=AT[el];
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="var(${f})" stroke="var(${s})" stroke-width="1.5"/>`+
+         `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="${r>9?11:9}" font-weight="700" font-family="var(--font-body)" fill="var(${t})">${el}</text>`;
+}
+const SHAPES = {
+  H2:{w:36,h:22,a:[['H',10,11],['H',26,11]]},
+  O2:{w:50,h:26,a:[['O',14,13],['O',36,13]]},
+  H2O:{w:44,h:38,a:[['O',22,14],['H',8,27],['H',36,27]]},
+  H2O2:{w:62,h:40,a:[['O',21,22],['O',41,22],['H',8,10],['H',54,34]]},
+  CH4:{w:46,h:46,a:[['C',23,23],['H',23,7],['H',23,39],['H',7,23],['H',39,23]]},
+  CO2:{w:70,h:26,a:[['O',13,13],['C',35,13],['O',57,13]]},
+  H2SO4:{w:96,h:62,a:[['H',9,30],['H',87,30],['O',48,10],['O',48,52],['O',27,30],['O',69,30],['S',48,31]]}
+};
+const MOLNAME = {H2:'Hydrogen gas',O2:'Oxygen gas',H2O:'Water',H2O2:'Hydrogen peroxide',CH4:'Methane',CO2:'Carbon dioxide',H2SO4:'Sulfuric acid'};
+function mol(f,scale){
+  const s=SHAPES[f], k=scale||1, m=3; // m = margin so edge atoms and their outlines aren't clipped
+  const n={}; s.a.forEach(([e])=>n[e]=(n[e]||0)+1);
+  const label=`${MOLNAME[f]} molecule: `+Object.entries(n).map(([e,x])=>`${x} ${NAMES[e].toLowerCase()}`).join(', ');
+  return `<svg width="${(s.w+2*m)*k}" height="${(s.h+2*m)*k}" viewBox="${-m} ${-m} ${s.w+2*m} ${s.h+2*m}" role="img" aria-label="${label}">${s.a.map(a=>atom(...a)).join('')}</svg>`;
+}
+/* digits right after an element or ')' are subscripts; a leading hydrate number (·5H2O) stays full size */
+const F = f => f.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');
+const NAMES = {Ag:'Silver',Al:'Aluminum',B:'Boron',Ba:'Barium',Br:'Bromine',C:'Carbon',Ca:'Calcium',Cl:'Chlorine',Co:'Cobalt',Cr:'Chromium',Cu:'Copper',F:'Fluorine',Fe:'Iron',H:'Hydrogen',Hg:'Mercury',I:'Iodine',K:'Potassium',Li:'Lithium',Mg:'Magnesium',Mn:'Manganese',N:'Nitrogen',Na:'Sodium',Ni:'Nickel',O:'Oxygen',P:'Phosphorus',Pb:'Lead',S:'Sulfur',Si:'Silicon',Ti:'Titanium',W:'Tungsten',Zn:'Zinc'};
+
+/* ---------- shell ---------- */
+let cleanup=null;
+function show(render,pos){
+  if(cleanup){cleanup();cleanup=null;}
+  const built=document.querySelector('.built'); if(built) built.open=false; /* the build note closes on every page change */
+  railEl.classList.toggle('bonus',pos>=NSTEPS);
+  [...rail].forEach((s,i)=>s.classList.toggle('on',i<=pos));
+  render(); reveal.takeRecords(); fresh=[];
+  const st=stage.getBoundingClientRect().top; /* a new page starts at its top, even if the last one was scrolled down */
+  if(st<0||st>innerHeight) stage.scrollIntoView({block:'start'}); else stage.scrollIntoView({block:'nearest'});
+  const h=stage.querySelector('h1,h2'); if(h){h.setAttribute('tabindex','-1'); h.focus({preventScroll:true});}
+}
+function go(n){ state.step=n; show(STEPS[n],n); }
+/* when new cards appear below the fold, scroll just enough to show them (keeping their top in view).
+   Page renders from show() are discarded, and the timed bonus round is left alone. */
+const CARDS='.note,.row,.chips,.choices,.btn,.bal';
+let fresh=[];
+const reveal=new MutationObserver(recs=>{
+  if(state.step>=NSTEPS) return;
+  recs.forEach(r=>r.addedNodes.forEach(n=>{
+    if(n.nodeType!==1||!(n.matches(CARDS)||n.querySelector(CARDS))) return;
+    if(n.parentElement&&n.parentElement.classList.contains('bal')&&n.id!=='hints') return; /* a balancer redraws on every tap; only a new hint counts */
+    if(!fresh.length) requestAnimationFrame(revealFresh); /* one click can add cards in several steps; scroll once for all of them */
+    fresh.push(n);
+  }));
+});
+function revealFresh(){
+  let top=Infinity, bot=-Infinity;
+  fresh.forEach(n=>{ if(!n.isConnected) return; const b=n.getBoundingClientRect(); if(!b.height) return; top=Math.min(top,b.top); bot=Math.max(bot,b.bottom); });
+  fresh=[];
+  if(top===Infinity) return;
+  const nx=stage.querySelector('#next'); /* bring the way forward along with the new card */
+  if(nx&&nx.offsetParent){const r=nx.getBoundingClientRect(); if(r.top>=top) bot=Math.max(bot,r.bottom);}
+  if(bot<=innerHeight-8) return;
+  const dy=Math.min(bot-innerHeight+16, top-16);
+  if(dy>0) scrollBy({top:dy,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+reveal.observe(stage,{childList:true,subtree:true});
+function confPicker(key){
+  return `<div class="conf" role="group" aria-label="Confidence">${CONF.map(([n,l])=>
+    `<button class="choice" id="${key}-${n}" data-v="${n}"><b>${n}</b>${l}</button>`).join('')}</div>`;
+}
+function wireConf(key,onPick){
+  stage.querySelectorAll(`[id^="${key}-"]`).forEach(b=>b.addEventListener('click',()=>{
+    stage.querySelectorAll(`[id^="${key}-"]`).forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); onPick(+b.dataset.v);
+  }));
+}
+/* multiple-choice question: keeps going until the right one, records whether the first pick was right.
+   next is a step number or a function, wired to the #next button in the feedback. */
+function mcq(FB,right,onFirst,next){
+  let first=true;
+  stage.querySelectorAll('.choices .choice').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k;
+    if(first){first=false; onFirst(k===right, k);}
+    b.classList.add(k===right?'right':'wrong'); b.disabled=true;
+    answerSfx(k===right);
+    if(k===right) stage.querySelectorAll('.choices .choice').forEach(x=>x.disabled=true);
+    const fb=stage.querySelector('#fb'); fb.innerHTML=FB[k]; announce(fb.textContent);
+    const n=stage.querySelector('#next'); if(n) n.onclick=()=>typeof next==='function'?next():go(next);
+  }));
+}
+
+/* ---------- step 0: hook + confidence ---------- */
+function s0(){
+  stage.innerHTML = `
+    <h1>Let's learn how to balance chemical equations</h1>
+    <p class="lede">A chemical equation is like a recipe. You have ingredients on the left (reactants), and the food that comes out on the right (products). A <i>balanced</i> equation has the <b>same</b> number of atoms <b>of each element</b> on <b>both</b> sides. After this lesson you'll be able to balance simple equations on your own and explain why it works!</p>
+    <div class="mols">${mol('H2',1.4)}${mol('O2',1.4)}${mol('H2O',1.4)}</div>
+    <p><b>First, be honest:</b> how confident are you at balancing equations right now?</p>
+    ${confPicker('cb')}
+    <div class="row"><button class="btn" id="start" disabled>Start the lesson</button><button class="btn ghost" id="skip">Skip to the bonus game</button></div>`;
+  const start=stage.querySelector('#start');
+  stage.querySelector('#skip').addEventListener('click',()=>show(sBonusIntro,NSTEPS));
+  wireConf('cb',v=>{state.confBefore=v; start.disabled=false;});
+  /* Lost or Shaky: read the formula first */
+  start.addEventListener('click',()=>{ if(state.confBefore<=2) show(()=>sCount('pre'),1); else go(1); });
+}
+
+/* ---------- side lesson: count atoms in one formula (coefficient x subscript) ----------
+   mode 'pre': learner rated themselves Lost/Shaky. mode 'fix': learner missed the water question. */
+function sCount(mode){
+  state.refresher=true;
+  let k=1;
+  stage.innerHTML = `
+    <span class="kicker">${mode==='fix'?'Quick refresher':'Before we start'}: Count the atoms</span>
+    <h2>${mode==='fix'?"Let's make sure you can read the formula":"First, let's make sure you can read the formula"}</h2>
+    <p>${mode==='fix'?'That answer changed a little number, so let\'s look at what each number in a formula means. Then you\'ll get another shot at the water question.':'Before we can balance anything, we need to count the atoms of each element in a molecule.'} Let's read sulfuric acid, H<sub>2</sub>SO<sub>4</sub>, the acid in a car battery. Tap + and − to change how many molecules you have.</p>
+    <div class="formula"><div class="step"><button id="km" aria-label="Fewer molecules">−</button><output id="kv" aria-live="polite">1</output><button id="kp" aria-label="More molecules">+</button></div><span class="fx" id="fx"></span></div>
+    <div class="legend">
+      <div><b class="co">Coefficient (big number)</b><span>How many <b>molecules</b>. It multiplies the number of atoms for each element inside the molecule.</span></div>
+      <div><b class="sb">Subscript (little number)</b><span>How many <b>atoms of each element</b> are in one molecule.</span></div>
+    </div>
+    <div class="mols" id="kmols"></div>
+    <table class="count"><thead><tr><th>Element</th><th>Coefficient × Subscript</th><th>Total Atoms</th></tr></thead><tbody id="kt"></tbody></table>
+    <div class="note info"><span class="tag">Pro tip</span><p>No number written after an element? That's an invisible 1. Sulfur has no subscript, so each molecule has 1 S.</p></div>
+    <p><b>Quick check:</b> how many oxygen atoms are in <b>3 H<sub>2</sub>SO<sub>4</sub></b>?</p>
+    <div class="choices">
+      <button class="choice" data-k="a"><span class="k">A</span><span>7</span></button>
+      <button class="choice" data-k="b"><span class="k">B</span><span>4</span></button>
+      <button class="choice" data-k="c"><span class="k">C</span><span>12</span></button>
+    </div>
+    <div id="fb"></div>`;
+  const draw=()=>{
+    stage.querySelector('#kv').textContent=k;
+    stage.querySelector('#km').disabled=k<=1; stage.querySelector('#kp').disabled=k>=4;
+    stage.querySelector('#fx').innerHTML=`<span class="co">${k>1?k+' ':''}</span>H<sub>2</sub>SO<sub>4</sub>`;
+    stage.querySelector('#kmols').innerHTML=Array.from({length:k},()=>mol('H2SO4',.85)).join('');
+    stage.querySelector('#kt').innerHTML=[['H','Hydrogen',2],['S','Sulfur',1],['O','Oxygen',4]].map(([e,nm,sb])=>
+      `<tr><td>${nm}</td><td><span class="co">${k}</span> × <span class="sb">${sb}</span>${sb===1?' <span class="small">(secret 1)</span>':''}</td><td class="tot">${k*sb}</td></tr>`).join('');
+  };
+  stage.querySelector('#km').addEventListener('click',()=>{k=Math.max(1,k-1);draw();});
+  stage.querySelector('#kp').addEventListener('click',()=>{k=Math.min(4,k+1);draw();});
+  draw();
+  const FB={
+    a:`<div class="note warn"><span class="tag">Don't add them</span><p>3 + 4 = 7, but remember the coefficient <b>multiplies</b> the subscript. Each of the 3 molecules has 4 oxygens. Try again!</p></div>`,
+    b:`<div class="note warn"><span class="tag">That's just one molecule</span><p>One H<sub>2</sub>SO<sub>4</sub> has 4 oxygens, but the coefficient says you have 3 of them. Try again!</p></div>`,
+    c:`<div class="note good"><span class="tag">Light work!</span><p>Coefficient × subscript means 3 × 4 = 12 oxygens. That's exactly how you count how many atoms of each element are in an equation.</p></div><button class="btn" id="next">${mode==='fix'?'Back to the water question':"Now let's balance one"}</button>`
+  };
+  mcq(FB,'c',()=>{},1);
+}
+
+/* ---------- step 1: predict the fix (misconception first) ---------- */
+function s1(){
+  stage.innerHTML = `
+    <span class="kicker">Step 1: Fix the count</span>
+    <h2>Where'd my oxygen go???</h2>
+    <p>Hydrogen burns in oxygen to make water:</p>
+    <p class="eq">H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O</p>
+    <p>There are <b>2 oxygens on the left</b> and only <b>1 on the right</b>. If the goal is to have the same number of oxygens on both sides, <b>how would you fix it?</b></p>
+    <div class="choices">
+      <button class="choice" data-k="a"><span class="k">A</span><span>Change the water to H<sub>2</sub>O<sub>2</sub> so it has 2 oxygens</span></button>
+      <button class="choice" data-k="b"><span class="k">B</span><span>Write a 2 in front: 2 H<sub>2</sub>O</span></button>
+      <button class="choice" data-k="c"><span class="k">C</span><span>Change O<sub>2</sub> to just O on the left</span></button>
+    </div>
+    <div id="fb"></div>`;
+  /* a first miss sends the learner through the formula refresher, unless they've already seen it */
+  const detour=!state.refresher;
+  const retry=detour?`<p>Let's do a quick refresher on reading formulas, then come back to this.</p><button class="btn" id="refresh">Quick refresher</button>`:`<p>Try another answer.</p>`;
+  const FB = {
+    a:`<div class="note warn"><span class="tag">Looks right, but wrong</span><p>This is one of the most common mistakes and it looks like a simple fix! However, you can't do that because it changes what the actual chemical is. H<sub>2</sub>O<sub>2</sub> is <b>hydrogen peroxide</b>, the stuff that bleaches hair, not delicious drinkable water.</p><div class="mols"><figure>${mol('H2O',1.3)}<figcaption>water, H₂O</figcaption></figure><figure>${mol('H2O2',1.3)}<figcaption>peroxide, H₂O₂</figcaption></figure></div>${retry}</div>`,
+    c:`<div class="note warn"><span class="tag">Sneaky, but not quite</span><p>The oxygen in air comes in pairs (diatomic) as O<sub>2</sub>. Writing a lone O describes a different substance than the one used to burn in the reaction. Avoid changing any subscripts (little number).</p>${retry}</div>`,
+    b:`<div class="note good"><span class="tag">Perfect!</span><p>A coefficient (big number) means <b>more molecules</b> of the same water.</p></div>
+       <div class="rule">
+         <div><span class="small">Subscript (little number)</span><span class="big">H<sub><em class="sb">2</em></sub>O</span><span>The recipe for <b>one</b> molecule. Change it and you get a different chemical. <b>Don't touch it!</b></span></div>
+         <div><span class="small">Coefficient (big number)</span><span class="big"><em>2</em> H<sub>2</sub>O</span><span><b>How many</b> molecules. The only number you change when balancing.</span></div>
+       </div>
+       <p><b>Your turn.</b> Put that 2 in front of H<sub>2</sub>O with + and −, then keep going until every scale levels out.</p>
+       <div id="w"></div><div id="done"></div>`
+  };
+  mcq(FB,'b',(ok,k)=>{ if(state.trapFirst===null){ state.trapFirst=!ok; if(!ok) state.trapPick=k; } },2);
+  /* back from the refresher: the earlier wrong pick stays crossed out */
+  if(state.trapPick){ const old=stage.querySelector(`.choice[data-k="${state.trapPick}"]`); old.classList.add('wrong'); old.disabled=true; }
+  /* the right answer opens the water balancer right here, starting from all 1s */
+  stage.querySelector('.choice[data-k="b"]').addEventListener('click',()=>{
+    const rx={elements:['H','O'],names:{H:'Hydrogen',O:'Oxygen'},
+      left:[{f:'H2',atoms:{H:2}},{f:'O2',atoms:{O:2}}], right:[{f:'H2O',atoms:{H:2,O:1}}]};
+    stage.querySelector('#w').appendChild(balancer(rx,{onSolved(){
+      stage.querySelector('#done').innerHTML=`<div class="note good"><span class="tag">Nice</span><p><b>2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O.</b> Fixing oxygen broke hydrogen, so you went back and fixed hydrogen too. That back and forth is exactly how real balancing works.</p><p class="small">This same reaction powered the Space Shuttle's main engines as liquid hydrogen and oxygen burned into pure water vapor.</p></div><button class="btn" id="next" style="margin-top:12px">But wait, why do the number of atoms have to match?</button>`;
+      stage.querySelector('#next').addEventListener('click',()=>go(2));
+    }}));
+  });
+  if(detour) stage.querySelectorAll('.choices .choice').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.k==='b') return;
+    stage.querySelectorAll('.choices .choice').forEach(x=>x.disabled=true);
+    stage.querySelector('#refresh').addEventListener('click',()=>show(()=>sCount('fix'),1));
+  }));
+}
+
+/* ---------- step 2: the rule behind the rule (Important) ---------- */
+function s2(){
+  stage.innerHTML = `
+    <span class="kicker">Why it's important</span>
+    <h2>The budget of the universe</h2>
+    <p>Quick sanity check. You burn a big log in a campfire, and only a small pile of ash is left. <b>If you caught every bit of smoke and gas, would the ash + gases weigh more, less, or the same as the log?</b></p>
+    <div class="choices">
+      <button class="choice" data-k="a"><span class="k">A</span><span>Less, because the fire destroyed some of it</span></button>
+      <button class="choice" data-k="b"><span class="k">B</span><span>The same, because nothing is lost</span></button>
+      <button class="choice" data-k="c"><span class="k">C</span><span>More</span></button>
+    </div>
+    <div id="fb"></div>`;
+  const tail=`<div class="note info"><span class="tag">The key idea</span><p><b>Atoms are never created or destroyed in a reaction. They only rearrange.</b> Lavoisier proved it in the 1780s by weighing completely sealed reactions, and it's why every equation has to balance.</p></div><button class="btn" id="next">Now try one on your own</button>`;
+  const FB={
+    a:`<div class="note warn"><span class="tag">Not destroyed</span><p>Fire can't just delete atoms. Well, at least not in chemistry. Try again.</p></div>`,
+    b:`<div class="note warn"><span class="tag">Very close!</span><p>You're definitely on the right track that nothing is lost. However, this question is a little tricky because the fire also <b>pulled something in</b>. What else went into that fire besides the log? Think a little harder, you got this.</p></div>`,
+    c:`<div class="note good"><span class="tag">Bingo!</span><p>Creating fire also pulls <b>oxygen out of the air</b>. It joins the wood's carbon and hydrogen and leaves as CO<sub>2</sub> and water vapor. Your scale weighed the log, but not the oxygen it pulled in.</p><p class="eq" style="font-size:clamp(18px,5vw,24px)">Wood + O<sub>2</sub> → Ash + CO<sub>2</sub> + H<sub>2</sub>O</p><p class="small">Wood is mostly cellulose, so the main reaction is C<sub>6</sub>H<sub>10</sub>O<sub>5</sub> + 6 O<sub>2</sub> → 6 CO<sub>2</sub> + 5 H<sub>2</sub>O. That O<sub>2</sub> on the left is the extra mass.</p></div>${tail}`
+  };
+  mcq(FB,'c',ok=>{state.logFirst=ok;},3);
+}
+
+/* ---------- balancer widget ----------
+   start: starting coefficients. hints: how many hints are allowed (built from the learner's current numbers).
+   check: no scales or live counts; the learner counts and presses "Check my answer". */
+function gcd(a,b){return b?gcd(b,a%b):a}
+function balancer(rx,{onSolved,hints,start,check}){
+  const all=[...rx.left,...rx.right];
+  const c=start?start.slice():all.map(()=>1);
+  const MAX=6;
+  const LOCK=15000;
+  let current=null, used=0; /* the newest hint only; it clears when the numbers change */
+  let solved=false, readyAt=Date.now()+LOCK, msg='', msgCls='';
+  const nh=hints||0;
+  /* hint button stays grayed out for 15 s (again after each hint) so students sit with the problem first */
+  const hintState=()=>{
+    if(used>=nh) return {label:'No more hints',off:true,pct:100};
+    const ms=readyAt-Date.now();
+    if(ms>0) return {label:`Hint unlocks in ${Math.ceil(ms/1000)}s`,off:true,pct:100-ms/LOCK*100};
+    return {label:'Give me a hint',off:false,pct:100};
+  };
+  const paintHint=hb=>{const h=hintState(); hb.textContent=h.label; hb.disabled=h.off; hb.style.background=h.off&&used<nh?`linear-gradient(90deg,var(--accent-soft) ${h.pct}%,transparent ${h.pct}%)`:'';};
+  if(nh){ const t=setInterval(()=>{ if(solved){clearInterval(t);return;} const hb=box.querySelector('#hint'); if(hb) paintHint(hb); },250); cleanup=()=>clearInterval(t); }
+  const box=document.createElement('div'); box.className='bal';
+  const counts=(side,off)=>{const t={};side.forEach((sp,i)=>{for(const e in sp.atoms)t[e]=(t[e]||0)+sp.atoms[e]*c[i+off]});return t};
+  const tallyOf=()=>{const L=counts(rx.left,0),R=counts(rx.right,rx.left.length);rx.elements.forEach(e=>{L[e]=L[e]||0;R[e]=R[e]||0});return [L,R]};
+  const divisor=()=>c.reduce((g,x)=>gcd(g,x),0);
+  /* balancing order: elements in one molecule per side first (one number fixes them), elements standing alone (like O2) last */
+  const alone=e=>all.some(s=>Object.keys(s.atoms).length===1&&s.atoms[e]);
+  const inOne=e=>rx.left.filter(s=>s.atoms[e]).length===1&&rx.right.filter(s=>s.atoms[e]).length===1;
+  const rank=e=>alone(e)?2:inOne(e)?0:1;
+  const worst=(L,R)=>rx.elements.filter(e=>L[e]!==R[e]).sort((a,b)=>rank(a)-rank(b))[0];
+  /* a hint reads the learner's current numbers: which element to fix next, and which molecule to change */
+  function makeHint(){
+    const [L,R]=tallyOf(), g=divisor(), bad=worst(L,R);
+    if(!bad&&g>1) return `Everything balances, but every number can be divided by ${g}. Divide them all by ${g} to get the smallest whole numbers.`;
+    if(!bad) return `It already balances with the smallest numbers. ${check?'Hit "Check my answer"!':''}`;
+    const nm=NAMES[bad];
+    let best=null;
+    all.forEach((sp,i)=>{
+      if(!sp.atoms[bad]) return;
+      for(let v=1;v<=MAX;v++){
+        if(v===c[i]) continue;
+        const keep=c[i]; c[i]=v; const [L2,R2]=tallyOf(); c[i]=keep;
+        if(L2[bad]!==R2[bad]) continue;
+        const breaks=rx.elements.filter(e=>e!==bad&&L[e]===R[e]&&L2[e]!==R2[e]).length;
+        const score=breaks*10+(alone(bad)&&Object.keys(sp.atoms).length===1?0:1);
+        if(!best||score<best.score) best={i,score};
+      }
+    });
+    let h=`${nm} is ${L[bad]} on the left and ${R[bad]} on the right. Fix ${nm.toLowerCase()} next`;
+    if(!best) return h+'. Raise a coefficient on the side with fewer.';
+    const sp=all[best.i];
+    h+=` by changing the number in front of ${F(sp.f)}.`;
+    if(Object.keys(sp.atoms).length===1) h+=` ${F(sp.f)} is ${nm.toLowerCase()} on its own, so changing it won't disturb any other element. That's why it goes last.`;
+    else if(rank(bad)===0) h+=` ${nm} sits in just one molecule on each side, so one number fixes it.`;
+    return h;
+  }
+  function render(){
+    const [L,R]=tallyOf();
+    const ok=rx.elements.every(e=>L[e]===R[e]);
+    const minimal=divisor()===1;
+    const spHTML=(sp,i)=>`<div class="sp"><div class="step"><button data-i="${i}" data-d="-1" aria-label="Fewer ${sp.f}, now ${c[i]}" ${c[i]<=1||solved?'disabled':''}>−</button><output>${c[i]}</output><button data-i="${i}" data-d="1" aria-label="More ${sp.f}, now ${c[i]}" ${c[i]>=MAX||solved?'disabled':''}>+</button></div><span class="f">${F(sp.f)}</span></div>`;
+    const side=(list,off)=>list.map((sp,j)=>spHTML(sp,j+off)).join('<span class="op">+</span>');
+    const tray=(list,off)=>list.map((sp,j)=>Array.from({length:c[j+off]},()=>mol(sp.f,.9)).join('')).join('');
+    const beam=(l,r)=>{const ang=Math.max(-18,Math.min(18,(r-l)*7));return `<svg width="120" height="44" viewBox="0 0 120 44" aria-hidden="true"><polygon points="60,20 52,40 68,40" fill="var(--muted)"/><g class="beam" style="transform:rotate(${ang}deg)"><line x1="12" y1="18" x2="108" y2="18" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><rect x="4" y="8" width="18" height="8" rx="2" fill="var(--accent)"/><rect x="98" y="8" width="18" height="8" rx="2" fill="var(--accent)"/></g></svg>`};
+    const tally=rx.elements.map(e=>{const l=L[e],r=R[e];return `<div class="el ${l===r?'ok':''}" role="group" aria-label="${rx.names[e]}: ${l} on the left, ${r} on the right${l===r?', balanced':''}"><span class="nm" aria-hidden="true">${rx.names[e]} ${l===r?'✓':''}</span>${beam(l,r)}<span class="ct" aria-hidden="true"><b>${l}</b><b>${r}</b></span></div>`}).join('');
+    if(!check){
+      msgCls=ok&&minimal?'ok':'';
+      if(ok&&minimal) msg='Perfectly balanced, as all elements should be.';
+      else if(ok) msg='Balanced, but chemists use the smallest whole numbers. Could you shrink it by maybe dividing every coefficient by the same number?';
+      else {const bad=worst(L,R);msg=`${rx.names[bad]} doesn't match yet: ${L[bad]} on the left, ${R[bad]} on the right.`;}
+    }
+    box.innerHTML=`
+      <div class="eqrow"><div class="grp">${side(rx.left,0)}</div><div class="grp"><span class="op">→</span>${side(rx.right,rx.left.length)}</div></div>
+      <div class="tray" role="img" aria-label="Molecule picture: ${all.map((sp,i)=>`${c[i]} ${sp.f}`).join(', ')}"><div class="side">${tray(rx.left,0)}</div><span class="arrow">→</span><div class="side">${tray(rx.right,rx.left.length)}</div></div>
+      ${check?'':`<div class="tally" style="--n:${rx.elements.length}">${tally}</div>
+      <p class="small" style="text-align:center">Each pan shows how many atoms are on that side of the equation.</p>`}
+      <p class="status ${msgCls}">${msg}</p>
+      ${check&&!solved?`<button class="btn" id="check" style="align-self:center">Check my answer</button>`:''}
+      ${nh&&!solved?`<div class="row"><button class="btn ghost" id="hint"></button></div>`:''}
+      <div id="hints">${current&&!solved?`<div class="note info"><span class="tag">Hint</span><p>${current}</p></div>`:''}</div>`;
+    box.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{
+      const i=+b.dataset.i, d=+b.dataset.d;
+      c[i]=Math.max(1,Math.min(MAX,c[i]+d));
+      current=null;
+      if(check){msg='';msgCls='';}
+      render();
+      /* keep keyboard focus on the stepper that was pressed */
+      const nb=box.querySelector(`[data-i="${i}"][data-d="${d}"]`), ob=box.querySelector(`[data-i="${i}"][data-d="${-d}"]`);
+      (nb&&!nb.disabled?nb:ob)?.focus();
+      announce(`${all[i].f}: ${c[i]}.${check||solved?'':' '+msg}`);
+    }));
+    const hb=box.querySelector('#hint'); if(hb){ paintHint(hb); hb.addEventListener('click',()=>{if(hintState().off) return; current=makeHint(); used++; state.hints=used; readyAt=Date.now()+LOCK; render(); announce('Hint: '+box.querySelector('#hints').lastElementChild.textContent.replace(/^Hint/,'')); }); }
+    const cb=box.querySelector('#check'); if(cb) cb.addEventListener('click',()=>{
+      const [L2,R2]=tallyOf(), bad=worst(L2,R2);
+      if(!bad&&divisor()===1){ msg='Perfectly balanced, as all elements should be.'; msgCls='ok'; win(); return; }
+      state.checks++; sfx('wrong'); msgCls='bad';
+      msg=bad?`Not yet: ${rx.names[bad].toLowerCase()} doesn't match. Recount it on both sides.`:'Balanced, but not the smallest whole numbers. Can you divide them all by the same number?';
+      render(); announce(msg);
+    });
+    if(!check&&ok&&minimal&&!solved) win();
+  }
+  function win(){ solved=true; sfx('right'); render(); announce(msg); onSolved(c.slice()); }
+  render();
+  return box;
+}
+
+/* ---------- step 4: methane, no scales: the unaided check ---------- */
+function s4(){
+  stage.innerHTML = `
+    <span class="kicker">Step 2: On your own</span>
+    <h2>A challenger appears! Cooking with a gas stove</h2>
+    <div class="note info"><span class="tag">Here's the strat</span><ol class="strat">
+      <li>Count the atoms of each element on both sides.</li>
+      <li>Fix one element by changing a coefficient.</li>
+      <li>Recount, since fixing one element can break the balance of another. Repeat as needed.</li></ol>
+      <p class="small"><b>Which element <i>should</i> you work on first?</b> Go after the elements in the most complicated molecules that aren't balanced yet, and save the simplest single element ones (like O<sub>2</sub>) for last. Why? Changing O<sub>2</sub> only changes oxygen, so it won't undo anything you've already balanced.</p></div>
+    <p>Natural gas is methane, CH<sub>4</sub>. It burns into carbon dioxide and water. No scales this time: count it yourself, then check. A hint unlocks after 15 seconds.</p>
+    <div id="w"></div><div id="done"></div>`;
+  const rx={elements:['C','H','O'],names:{C:'Carbon',H:'Hydrogen',O:'Oxygen'},
+    left:[{f:'CH4',atoms:{C:1,H:4}},{f:'O2',atoms:{O:2}}], right:[{f:'CO2',atoms:{C:1,O:2}},{f:'H2O',atoms:{H:2,O:1}}]};
+  stage.querySelector('#w').appendChild(balancer(rx,{hints:3,check:true,onSolved(){
+    /* same rule as the results screen: on your own = no hints and at most one wrong check */
+    const h=state.hints, tries=state.checks+1, own=h===0&&state.checks<=1;
+    const tag=`Solved with ${h?`${h} hint${h>1?'s':''}`:'zero hints'} · ${tries===1?'first try':`${tries} tries`}`;
+    state.solved=true;
+    stage.querySelector('#done').innerHTML=`<div class="note good"><span class="tag">${tag}</span><p><b>CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O.</b> ${own?'Great job, now you\'re <i>really</i> cooking with gas!':'You got there!'} <b>Plus</b> you balanced everything without touching any subscripts so all the molecules stayed the same.</p></div>
+      <div class="note gold"><span class="tag">You just gained some major skills</span><p>Now when given a reaction you can make sure every atom is accounted for and determine how many molecules of each will react and how many will form. That's the first step of stoichiometry! (which you'll use a lot in future chemistry problems)</p></div>
+      <div id="worlds"></div>
+      <div class="row"><button class="btn" id="next" disabled aria-describedby="nexthint">See how you did</button><span class="small" id="nexthint">Pick one example above to continue.</span></div>`;
+    stage.querySelector('#next').addEventListener('click',()=>go(4));
+    wireWorlds();
+  }}));
+}
+
+/* ---------- real-world cards (relevant), shown after methane ---------- */
+const WORLDS={
+  med:['Medicine','Chemists use the balanced equation to work out how much of each starting chemical a batch of medicine needs. Get the ratio wrong and you waste expensive ingredients or leave unreacted chemicals that have to be cleaned out.'],
+  space:['Space','Rocket engineers start from 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O to work out how much oxygen to carry for every tank of hydrogen. It\'s the same reaction you just balanced, and it powered the Space Shuttle\'s main engines.'],
+  cars:['Cars','Classic airbags fire 2 NaN<sub>3</sub> → 2 Na + 3 N<sub>2</sub>. The balanced equation tells engineers exactly how much powder makes enough gas to catch you, in about 30 milliseconds, without blowing up in your face.'],
+  climate:['Climate','Burning one gallon of gasoline (about 6 pounds) releases about 20 pounds of CO<sub>2</sub>. Heavier than the gas itself? Yep, same as the campfire question, the extra mass is oxygen pulled from the air.'],
+  food:['Cooking','Baking soda plus an acid makes CO<sub>2</sub> bubbles, and that\'s what makes pancakes rise. Too little acid and the leftover baking soda tastes soapy. A recipe is just an edible balanced equation with better branding.']
+};
+/* real-world cards: the learner has to open at least one before "See how you did" unlocks */
+function wireWorlds(){
+    const w=stage.querySelector('#worlds');
+    w.innerHTML=`<p><b>Where else does this show up?</b> Pick one.</p>
+      <div class="chips" style="margin-top:8px">${Object.entries(WORLDS).map(([k,[l]])=>`<button class="chip" data-w="${k}">${l}</button>`).join('')}</div>
+      <div id="wfb"></div>`;
+    w.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+      w.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+      state.world=b.dataset.w;
+      const nx=stage.querySelector('#next'); nx.disabled=false; stage.querySelector('#nexthint')?.remove(); nx.removeAttribute('aria-describedby'); /* the hint is gone after the first pick */
+      w.querySelector('#wfb').innerHTML=`<div class="note info" style="margin-top:12px"><span class="tag">${WORLDS[b.dataset.w][0]}</span><p>${WORLDS[b.dataset.w][1]}</p></div>`;
+      announce(w.querySelector('#wfb').textContent);
+    }));
+}
+
+/* ---------- bonus intro, for learners who skip the lesson from the first slide ---------- */
+function sBonusIntro(){
+  stage.innerHTML = `
+    <span class="kicker" style="color:var(--gold)">Bonus round</span>
+    <h2>Skipping straight to the game</h2>
+    <div class="note gold"><span class="tag">How it works</span><p>60 seconds of real reactions that get harder as you go. No hints, no scales. Each correct answer adds back 5 seconds (you can never go above 60); each miss costs 5. Fast <i>and</i> careful wins.</p></div>
+    <div class="row"><button class="btn gold" id="bonus">Start the 60-second challenge</button><button class="btn ghost" id="home">Back to the lesson</button></div>`;
+  stage.querySelector('#bonus').addEventListener('click',()=>go(5));
+  stage.querySelector('#home').addEventListener('click',()=>go(0));
+}
+
+/* ---------- step 6: calibration + recap + bonus invite ---------- */
+function s7(){
+  /* "on your own" means no hints and at most one wrong check, so guessing until it passes doesn't count */
+  const h=state.hints, tries=state.checks+1, unaided=h===0&&state.checks<=1;
+  /* in lesson order (trap, campfire, methane); three states: ok = on your own, half = with a hint, miss = missed at first */
+  const checks=[
+    state.trapFirst?['miss','Made the common mistake']:['ok',`Didn't fall for the trap`],
+    state.logFirst?['ok','Nailed the campfire question']:['miss','Missed the campfire at first'],
+    unaided?['ok','Methane, on your own']:['half',h?`Methane, with ${h} hint${h>1?'s':''}`:`Methane, after ${tries} tries`]
+  ];
+  const ICON={ok:'✓',half:'<svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:-3px"><circle cx="11" cy="11" r="8.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M11 2.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',miss:'✗'}, SR={ok:'Done',half:'With help',miss:'Missed at first'};
+  const stats=checks.map(([k,t])=>`<div class="stat ${k}"><b aria-hidden="true">${ICON[k]}</b><span><span class="sr-only">${SR[k]}: </span>${t}</span></div>`).join('');
+  const cb=state.confBefore, firstTries=(state.trapFirst?0:1)+(state.logFirst?1:0);
+  const nm=CONF[cb-1][1];
+  /* concept slips, for advice when the balancing itself was fine */
+  const slips=[state.trapFirst&&'subscripts never change',!state.logFirst&&'oxygen from the air counts as an ingredient'].filter(Boolean).join(' and ');
+  const needed=[!state.logFirst&&'a second try on the campfire',!unaided&&(h?(h>1?'hints':'a hint')+' on methane':'a few tries on methane')].filter(Boolean).join(' and ');
+  let calib;
+  if(cb>=3 && state.trapFirst) calib=`You came in feeling <b>${nm}</b> and still made the most common mistake. That's not a knock on you. It's why it's called a trap: confidence and accuracy aren't the same thing, and now you can tell them apart.`;
+  else if(cb>=3 && unaided && firstTries===2) calib=`You came in feeling <b>${nm}</b>, and you backed it up: first try on both questions and methane with no hints or guessing. Your confidence matched what you could actually do. That's a skill in itself.`;
+  else if(cb>=3 && unaided) calib=`You came in feeling <b>${nm}</b>, and your balancing backed it up: methane with no hints. The campfire took a second try, so the <i>why</i> is worth one more look.`;
+  else if(cb>=3) calib=`You came in feeling <b>${nm}</b> and you got there, with ${needed} along the way. Close, but not automatic yet, and that's useful to know.`;
+  else if(unaided) calib=`You came in feeling <b>${nm}</b>, then balanced methane with no hints and no scales. You knew more than you thought. Trust that next time.`;
+  else calib=`You came in feeling <b>${nm}</b>, and that was honest: some of this was new. You got there with ${needed}. One more solo try, like the bonus round, will tell you if it stuck.`;
+  stage.innerHTML = `
+    <h2>Your confidence vs. what you actually did</h2>
+    <div class="stats">${stats}</div>
+    <div class="note info"><span class="tag">Calibration check</span><p>${calib}</p></div>
+    <p><b>How confident are you now?</b></p>
+    ${confPicker('ca')}
+    <div id="cmp" aria-live="polite"></div>
+    <div class="note info"><span class="tag">What you learned</span>
+      <ul class="recap">
+        <li><b>Subscripts (little numbers)</b> are the recipe for one molecule. Never change them.</li>
+        <li><b>Coefficients (big numbers)</b> count molecules. Atoms = coefficient × subscript.</li>
+        <li>Count, fix one element, recount, repeat, because <b>the number of atoms for each element is conserved</b>.</li>
+      </ul>
+    </div>
+    <div class="note gold"><span class="tag">Optional bonus round</span><p>60 seconds of real reactions that get harder as you go. No hints, no scales. Each correct answer adds back 5 seconds (you can never go above 60); each miss costs 5. Fast <i>and</i> careful wins.</p><button class="btn gold" id="bonus">Start the 60-second challenge</button></div>
+    <button class="btn ghost" id="again">Start over</button>`;
+  wireConf('ca',v=>{
+    state.confAfter=v;
+    const b=CONF[cb-1][1], a=CONF[v-1][1];
+    let line;
+    if(v>cb) line = unaided ? 'Nice. And you have the receipts: you balanced methane with no hints.' : `Nice. To back that feeling up, ${h?'try one with no hints':'solve one on the first try'}. The bonus round is a good place.`;
+    else if(v===cb) line = unaided&&firstTries===2 ? 'Same as before, and your results back it up.'
+      : unaided ? (cb>=3 ? `Fair. Your methane solve backs that up. Just remember what tripped you: ${slips}.` : `Same as before, though your methane solve says you may be selling yourself short. Just remember: ${slips}.`)
+      : cb>=3 ? `You still feel ${a}, but methane says otherwise. Try the stove reaction cold tomorrow and see if it sticks.`
+      : 'Same as before. One more solo try, like the bonus round, will show you how much stuck.';
+    else line = unaided ? 'Totally fine, though you balanced methane with no hints, so you may know more than you think.' : 'Totally fine. Try the stove reaction again tomorrow, since spacing out practice helps it stick.';
+    stage.querySelector('#cmp').innerHTML=`<div class="compare"><span>${b}</span>→<span>${a}</span></div><p class="small" style="text-align:center">${line}</p>`;
+  });
+  stage.querySelector('#bonus').addEventListener('click',()=>go(5));
+  stage.querySelector('#again').addEventListener('click',()=>{reset();go(0);});
+}
+
+/* ---------- bonus: real reactions from the bank ----------
+   [difficulty 1-5, name, reactants, products]. Already-balanced entries and any needing a coefficient above 9 are left out. */
+const BANK=[[1,"Nitrogen dioxide equilibrium",["N2O4"],["NO2"]],[1,"Lactic acid in tired muscles",["C6H12O6"],["C3H6O3"]],[1,"Formation of hydrogen chloride",["H2","Cl2"],["HCl"]],[1,"Nitrogen monoxide formation (lightning)",["N2","O2"],["NO"]],[1,"Formation of hydrogen bromide",["H2","Br2"],["HBr"]],[1,"Formation of hydrogen iodide",["H2","I2"],["HI"]],[1,"Heating ammonium nitrite",["NH4NO2"],["N2","H2O"]],[1,"Heating potassium perchlorate",["KClO4"],["KCl","O2"]],[1,"Making methanol",["CO","H2"],["CH3OH"]],[2,"Ozone breaking down",["O3"],["O2"]],[2,"Haber process (ammonia)",["N2","H2"],["NH3"]],[2,"Copper and sulfur",["Cu","S"],["Cu2S"]],[2,"Formation of sodium sulfide",["Na","S"],["Na2S"]],[2,"Formation of hydrazine",["H2","N2"],["N2H4"]],[2,"Tarnishing of silver",["Ag","S"],["Ag2S"]],[2,"Decomposition of hydrogen iodide",["HI"],["H2","I2"]],[2,"Burning white phosphorus",["P4","O2"],["P4O10"]],[2,"Sodium oxide in water",["Na2O","H2O"],["NaOH"]],[2,"Potassium oxide in water",["K2O","H2O"],["KOH"]],[2,"Lithium oxide in water",["Li2O","H2O"],["LiOH"]],[2,"Dinitrogen pentoxide in water",["N2O5","H2O"],["HNO3"]],[2,"Heating ammonium nitrate (laughing gas)",["NH4NO3"],["N2O","H2O"]],[2,"Zinc in hydrochloric acid",["Zn","HCl"],["ZnCl2","H2"]],[2,"Magnesium in hydrochloric acid",["Mg","HCl"],["MgCl2","H2"]],[2,"Iron in hydrochloric acid",["Fe","HCl"],["FeCl2","H2"]],[2,"Calcium in hydrochloric acid",["Ca","HCl"],["CaCl2","H2"]],[2,"Hydrazine rocket fuel",["N2H4","O2"],["N2","H2O"]],[2,"Making hydrogen sulfide",["FeS","HCl"],["FeCl2","H2S"]],[2,"Magnesium burning in nitrogen",["Mg","N2"],["Mg3N2"]],[2,"Formation of calcium nitride",["Ca","N2"],["Ca3N2"]],[2,"Barium sulfate precipitate",["BaCl2","Na2SO4"],["BaSO4","NaCl"]],[2,"Barium chloride and sulfuric acid",["BaCl2","H2SO4"],["BaSO4","HCl"]],[2,"Calcium carbonate precipitate",["CaCl2","Na2CO3"],["CaCO3","NaCl"]],[2,"Making hydrogen fluoride",["CaF2","H2SO4"],["CaSO4","HF"]],[2,"Formation of water",["H2","O2"],["H2O"]],[2,"Formation of table salt",["Na","Cl2"],["NaCl"]],[2,"Burning magnesium",["Mg","O2"],["MgO"]],[2,"Formation of potassium bromide",["K","Br2"],["KBr"]],[2,"Formation of calcium oxide",["Ca","O2"],["CaO"]],[2,"Heating copper in air",["Cu","O2"],["CuO"]],[2,"Oxidation of zinc",["Zn","O2"],["ZnO"]],[2,"Incomplete burning of carbon",["C","O2"],["CO"]],[2,"Formation of aluminum nitride",["Al","N2"],["AlN"]],[2,"Formation of sodium bromide",["Na","Br2"],["NaBr"]],[2,"Oxidation of lead",["Pb","O2"],["PbO"]],[2,"Electrolysis of water",["H2O"],["H2","O2"]],[2,"Priestley's mercury(II) oxide",["HgO"],["Hg","O2"]],[2,"Electrolysis of molten salt",["NaCl"],["Na","Cl2"]],[2,"Chlorine displacing bromine",["Cl2","NaBr"],["NaCl","Br2"]],[2,"Chlorine displacing iodine",["Cl2","KI"],["KCl","I2"]],[2,"Bromine displacing iodine",["Br2","KI"],["KBr","I2"]],[2,"Fluorine displacing chlorine",["F2","NaCl"],["NaF","Cl2"]],[2,"Reducing copper oxide with carbon",["C","CuO"],["Cu","CO2"]],[2,"Making chromium by thermite",["Cr2O3","Al"],["Cr","Al2O3"]],[2,"Rotten-egg gas from sodium sulfide",["Na2S","HCl"],["NaCl","H2S"]],[2,"Cracking octane",["C8H18"],["C4H10","C2H4"]],[2,"Formation of aluminum sulfide",["Al","S"],["Al2S3"]],[2,"Burning steel wool",["Fe","O2"],["Fe3O4"]],[2,"Decomposition of ammonia",["NH3"],["N2","H2"]],[2,"Nitrogen triiodide (touch-powder)",["NI3"],["N2","I2"]],[2,"Formation of phosphorus trichloride",["P4","Cl2"],["PCl3"]],[2,"Phosphorus pentoxide in water",["P2O5","H2O"],["H3PO4"]],[2,"Dehydrating gypsum",["CaSO4·2H2O"],["CaSO4","H2O"]],[2,"Making tungsten for light bulbs",["WO3","H2"],["W","H2O"]],[2,"Digesting sucrose",["C12H22O11","H2O"],["C6H12O6"]],[2,"Zinc sulfide precipitate",["ZnCl2","(NH4)2S"],["ZnS","NH4Cl"]],[2,"Burning lithium",["Li","O2"],["Li2O"]],[2,"Oxidation of sodium",["Na","O2"],["Na2O"]],[2,"Oxidation of potassium",["K","O2"],["K2O"]],[2,"Heating silver oxide",["Ag2O"],["Ag","O2"]],[2,"Steam reforming",["CH4","H2O"],["CO","H2"]],[2,"Methanation",["CO","H2"],["CH4","H2O"]],[2,"Formation of aluminum chloride",["Al","Cl2"],["AlCl3"]],[2,"Formation of iron(III) chloride",["Fe","Cl2"],["FeCl3"]],[2,"Aluminum and bromine",["Al","Br2"],["AlBr3"]],[2,"Aluminum and iodine",["Al","I2"],["AlI3"]],[2,"Airbag inflation",["NaN3"],["Na","N2"]],[2,"Contact process step",["SO2","O2"],["SO3"]],[2,"Burning carbon monoxide",["CO","O2"],["CO2"]],[2,"Formation of nitrogen dioxide (smog)",["NO","O2"],["NO2"]],[2,"Decomposition of hydrogen peroxide",["H2O2"],["H2O","O2"]],[2,"Copper wire in silver nitrate (silver tree)",["Cu","AgNO3"],["Cu(NO3)2","Ag"]],[2,"Zinc in silver nitrate",["Zn","AgNO3"],["Zn(NO3)2","Ag"]],[2,"Lead in silver nitrate",["Pb","AgNO3"],["Pb(NO3)2","Ag"]],[2,"Silicon tetrachloride smoke",["SiCl4","H2O"],["SiO2","HCl"]],[2,"Titanium tetrachloride smoke screen",["TiCl4","H2O"],["TiO2","HCl"]],[2,"Etching sand with HF",["SiO2","HF"],["SiF4","H2O"]],[2,"Green steel (hydrogen reduction)",["Fe2O3","H2"],["Fe","H2O"]],[2,"Burning methane (natural gas)",["CH4","O2"],["CO2","H2O"]],[2,"Burning silane",["SiH4","O2"],["SiO2","H2O"]],[2,"Fermentation (making ethanol)",["C6H12O6"],["C2H5OH","CO2"]],[3,"Heating potassium chlorate",["KClO3"],["KCl","O2"]],[3,"Heating sodium chlorate (oxygen candle)",["NaClO3"],["NaCl","O2"]],[3,"Heating potassium nitrate",["KNO3"],["KNO2","O2"]],[3,"Heating sodium nitrate",["NaNO3"],["NaNO2","O2"]],[3,"Thermite reaction",["Al","Fe2O3"],["Al2O3","Fe"]],[3,"Magnesium burning in carbon dioxide",["Mg","CO2"],["MgO","C"]],[3,"Making silicon from sand",["Mg","SiO2"],["MgO","Si"]],[3,"Making silicon in an arc furnace",["C","SiO2"],["Si","CO"]],[3,"Kroll process (titanium)",["Mg","TiCl4"],["MgCl2","Ti"]],[3,"Golden rain (lead iodide)",["Pb(NO3)2","KI"],["PbI2","KNO3"]],[3,"Magnesium hydroxide precipitate",["MgCl2","NaOH"],["Mg(OH)2","NaCl"]],[3,"Lead chloride precipitate",["Pb(NO3)2","NaCl"],["PbCl2","NaNO3"]],[3,"Mercury(II) iodide precipitate",["Hg(NO3)2","NaI"],["HgI2","NaNO3"]],[3,"Iodine clock (thiosulfate)",["I2","Na2S2O3"],["NaI","Na2S4O6"]],[3,"Calcium in water",["Ca","H2O"],["Ca(OH)2","H2"]],[3,"Magnesium in hot water",["Mg","H2O"],["Mg(OH)2","H2"]],[3,"Rusting of iron",["Fe","O2"],["Fe2O3"]],[3,"Oxidation of aluminum",["Al","O2"],["Al2O3"]],[3,"Oxidation of chromium",["Cr","O2"],["Cr2O3"]],[3,"Electrolysis of alumina (aluminum smelting)",["Al2O3"],["Al","O2"]],[3,"Breaking down iron(III) oxide",["Fe2O3"],["Fe","O2"]],[3,"Burning carbon disulfide",["CS2","O2"],["CO2","SO2"]],[3,"Burning diborane",["B2H6","O2"],["B2O3","H2O"]],[3,"Carbide lamp (acetylene)",["CaC2","H2O"],["C2H2","Ca(OH)2"]],[3,"Making hydrogen chloride (salt cake)",["NaCl","H2SO4"],["Na2SO4","HCl"]],[3,"Nitrification (overall)",["NH3","O2"],["HNO3","H2O"]],[3,"Formation of lithium nitride",["Li","N2"],["Li3N"]],[3,"Making ammonium sulfate fertilizer",["NH3","H2SO4"],["(NH4)2SO4"]],[3,"Rust-colored iron hydroxide precipitate",["FeCl3","NaOH"],["Fe(OH)3","NaCl"]],[3,"Aluminum hydroxide precipitate",["AlCl3","NaOH"],["Al(OH)3","NaCl"]],[3,"Making phosphoric acid",["P4O10","H2O"],["H3PO4"]],[3,"Rehydrating copper(II) sulfate",["CuSO4","H2O"],["CuSO4·5H2O"]],[3,"Heating blue copper(II) sulfate",["CuSO4·5H2O"],["CuSO4","H2O"]],[3,"Lithium nitride in water",["Li3N","H2O"],["LiOH","NH3"]],[3,"Phosphorus trichloride in water",["PCl3","H2O"],["H3PO3","HCl"]],[3,"Carbon dioxide scrubber",["CO2","NaOH"],["Na2CO3","H2O"]],[3,"Spacecraft CO2 scrubber (Apollo 13)",["CO2","LiOH"],["Li2CO3","H2O"]],[3,"Burning phosphorus",["P","O2"],["P2O5"]],[3,"Sodium in hydrochloric acid",["Na","HCl"],["NaCl","H2"]],[3,"Chalk in acid",["CaCO3","HCl"],["CaCl2","H2O","CO2"]],[3,"Magnesium carbonate in acid",["MgCO3","HCl"],["MgCl2","H2O","CO2"]],[3,"Sabatier reaction (Mars fuel)",["CO2","H2"],["CH4","H2O"]],[3,"Making carbon tetrachloride",["CH4","Cl2"],["CCl4","HCl"]],[3,"Making ammonium phosphate fertilizer",["NH3","H3PO4"],["(NH4)3PO4"]],[3,"Making titanium",["Na","TiCl4"],["NaCl","Ti"]],[3,"Burning ethene",["C2H4","O2"],["CO2","H2O"]],[3,"Ammonium dichromate volcano",["(NH4)2Cr2O7"],["Cr2O3","N2","H2O"]],[3,"Silver nitrate and calcium chloride",["AgNO3","CaCl2"],["AgCl","Ca(NO3)2"]],[3,"Silver nitrate and magnesium chloride",["AgNO3","MgCl2"],["AgCl","Mg(NO3)2"]],[3,"Heating iron(III) hydroxide",["Fe(OH)3"],["Fe2O3","H2O"]],[3,"Heating aluminum hydroxide",["Al(OH)3"],["Al2O3","H2O"]],[3,"Dehydrating Epsom salt",["MgSO4·7H2O"],["MgSO4","H2O"]],[3,"Washing soda in acid",["Na2CO3","HCl"],["NaCl","H2O","CO2"]],[3,"Phosphorus pentachloride in water",["PCl5","H2O"],["H3PO4","HCl"]],[3,"Magnetite in a blast furnace",["Fe3O4","CO"],["Fe","CO2"]],[3,"Smelling salts",["(NH4)2CO3"],["NH3","CO2","H2O"]],[3,"Breaking down urea",["CO(NH2)2","H2O"],["NH3","CO2"]],[3,"Iron and steam",["Fe","H2O"],["Fe3O4","H2"]],[3,"Reducing magnetite with hydrogen",["H2","Fe3O4"],["Fe","H2O"]],[3,"Iron hydroxide with ammonia solution",["FeCl3","NH4OH"],["Fe(OH)3","NH4Cl"]],[3,"Blue copper hydroxide precipitate",["CuSO4","NaOH"],["Cu(OH)2","Na2SO4"]],[3,"Green iron(II) hydroxide",["FeSO4","NaOH"],["Fe(OH)2","Na2SO4"]],[3,"Lead chromate (yellow pigment)",["Pb(NO3)2","K2CrO4"],["PbCrO4","KNO3"]],[3,"Aluminum foil in copper chloride",["Al","CuCl2"],["AlCl3","Cu"]],[3,"Silver nitrate and aluminum chloride",["AgNO3","AlCl3"],["AgCl","Al(NO3)3"]],[3,"Heating silver nitrate",["AgNO3"],["Ag","NO2","O2"]],[3,"Sodium in water",["Na","H2O"],["NaOH","H2"]],[3,"Potassium in water",["K","H2O"],["KOH","H2"]],[3,"Lithium in water",["Li","H2O"],["LiOH","H2"]],[3,"Heating baking soda",["NaHCO3"],["Na2CO3","H2O","CO2"]],[3,"Heating potassium bicarbonate",["KHCO3"],["K2CO3","H2O","CO2"]],[3,"Burning propane (grill gas)",["C3H8","O2"],["CO2","H2O"]],[3,"Aluminum in phosphoric acid",["Al","H3PO4"],["AlPO4","H2"]],[3,"Calcium hydride (hydrogen source)",["CaH2","H2O"],["Ca(OH)2","H2"]],[4,"Burning ethanol",["C2H5OH","O2"],["CO2","H2O"]],[4,"Burning dimethyl ether",["C2H6O","O2"],["CO2","H2O"]],[4,"Aluminum in sulfuric acid",["Al","H2SO4"],["Al2(SO4)3","H2"]],[4,"Aluminum foil in copper sulfate",["Al","CuSO4"],["Al2(SO4)3","Cu"]],[4,"Smelting iron with carbon",["C","Fe2O3"],["Fe","CO2"]],[4,"Magnesium in phosphoric acid",["Mg","H3PO4"],["Mg3(PO4)2","H2"]],[4,"Zinc in phosphoric acid",["Zn","H3PO4"],["Zn3(PO4)2","H2"]],[4,"Making manganese by thermite",["MnO2","Al"],["Mn","Al2O3"]],[4,"Blast furnace reduction",["CO","Fe2O3"],["Fe","CO2"]],[4,"Hydrochloric acid and slaked lime",["HCl","Ca(OH)2"],["CaCl2","H2O"]],[4,"Milk of magnesia antacid",["HCl","Mg(OH)2"],["MgCl2","H2O"]],[4,"Hydrobromic acid and barium hydroxide",["HBr","Ba(OH)2"],["BaBr2","H2O"]],[4,"Hydrofluoric acid and calcium hydroxide",["HF","Ca(OH)2"],["CaF2","H2O"]],[4,"Claus process (sulfur recovery)",["H2S","SO2"],["S","H2O"]],[4,"Green nickel hydroxide precipitate",["Ni(NO3)2","NaOH"],["Ni(OH)2","NaNO3"]],[4,"Sulfuric acid and sodium hydroxide",["H2SO4","NaOH"],["Na2SO4","H2O"]],[4,"Sulfuric acid and potassium hydroxide",["H2SO4","KOH"],["K2SO4","H2O"]],[4,"Carbonic acid and sodium hydroxide",["H2CO3","NaOH"],["Na2CO3","H2O"]],[4,"Copper in hot sulfuric acid",["Cu","H2SO4"],["CuSO4","SO2","H2O"]],[4,"Potassium carbonate in nitric acid",["K2CO3","HNO3"],["KNO3","H2O","CO2"]],[4,"Burning acetone",["C3H6O","O2"],["CO2","H2O"]],[4,"Liming acidic soil",["H2SO4","Ca(OH)2"],["CaSO4","H2O"]],[4,"Sulfuric acid and barium hydroxide",["H2SO4","Ba(OH)2"],["BaSO4","H2O"]],[4,"Sulfuric acid and magnesium hydroxide",["H2SO4","Mg(OH)2"],["MgSO4","H2O"]],[4,"Silver chromate precipitate",["AgNO3","K2CrO4"],["Ag2CrO4","KNO3"]],[4,"Aluminum hydroxide antacid",["HCl","Al(OH)3"],["AlCl3","H2O"]],[4,"Hydrazine and nitrogen tetroxide (rocket)",["N2H4","N2O4"],["N2","H2O"]],[4,"Making urea fertilizer",["NH3","CO2"],["CO(NH2)2","H2O"]],[4,"Blast furnace upper zone",["Fe2O3","CO"],["Fe3O4","CO2"]],[4,"Green patina on copper (Statue of Liberty)",["Cu","O2","CO2","H2O"],["Cu2(OH)2CO3"]],[4,"Phosphoric acid and sodium hydroxide",["H3PO4","NaOH"],["Na3PO4","H2O"]],[4,"Phosphoric acid and potassium hydroxide",["H3PO4","KOH"],["K3PO4","H2O"]],[4,"Burning hydrogen sulfide",["H2S","O2"],["SO2","H2O"]],[4,"Roasting zinc blende",["ZnS","O2"],["ZnO","SO2"]],[4,"Roasting copper ore",["Cu2S","O2"],["Cu2O","SO2"]],[4,"Roasting galena",["PbS","O2"],["PbO","SO2"]],[4,"Making bleach",["Cl2","NaOH"],["NaCl","NaClO","H2O"]],[4,"Sodium peroxide air regeneration",["Na2O2","CO2"],["Na2CO3","O2"]],[4,"Aluminum in hydrochloric acid",["Al","HCl"],["AlCl3","H2"]],[4,"Aluminum in hydrobromic acid",["Al","HBr"],["AlBr3","H2"]],[4,"Burning ammonia",["NH3","O2"],["N2","H2O"]],[4,"Chlor-alkali electrolysis",["NaCl","H2O"],["NaOH","H2","Cl2"]],[4,"Burning pentane",["C5H12","O2"],["CO2","H2O"]],[4,"Etching glass with HF",["CaSiO3","HF"],["SiF4","CaF2","H2O"]],[4,"Incomplete burning of methane",["CH4","O2"],["CO","H2O"]],[4,"Water treatment (alum floc)",["Al2(SO4)3","Ca(OH)2"],["Al(OH)3","CaSO4"]],[4,"Making phosphoric acid from rock",["Ca3(PO4)2","H2SO4"],["CaSO4","H3PO4"]],[4,"Magnesium nitride in water",["Mg3N2","H2O"],["Mg(OH)2","NH3"]],[4,"Scheele's chlorine",["HCl","MnO2"],["MnCl2","H2O","Cl2"]],[4,"Burning butanol",["C4H9OH","O2"],["CO2","H2O"]],[4,"Cellular respiration (glucose)",["C6H12O6","O2"],["CO2","H2O"]],[4,"Heating lead(II) nitrate",["Pb(NO3)2"],["PbO","NO2","O2"]],[4,"Heating copper(II) nitrate",["Cu(NO3)2"],["CuO","NO2","O2"]],[4,"Heating magnesium nitrate",["Mg(NO3)2"],["MgO","NO2","O2"]],[4,"Burning toluene",["C7H8","O2"],["CO2","H2O"]],[4,"Burning cyclohexane",["C6H12","O2"],["CO2","H2O"]],[4,"Calcium phosphate precipitate",["Na3PO4","CaCl2"],["Ca3(PO4)2","NaCl"]],[4,"Magnesium phosphate precipitate",["Na3PO4","MgCl2"],["Mg3(PO4)2","NaCl"]],[4,"Barium phosphate precipitate",["BaCl2","K3PO4"],["Ba3(PO4)2","KCl"]],[4,"Cobalt phosphate precipitate",["CoCl2","Na3PO4"],["Co3(PO4)2","NaCl"]],[4,"Oxyacetylene torch",["C2H2","O2"],["CO2","H2O"]],[4,"Black powder (gunpowder)",["KNO3","C","S"],["K2S","N2","CO2"]],[4,"Sodium peroxide in water",["Na2O2","H2O"],["NaOH","O2"]],[4,"Ostwald process step 3 (acid rain)",["NO2","H2O"],["HNO3","NO"]],[4,"Ostwald process step 1",["NH3","O2"],["NO","H2O"]],[4,"Burning methanol",["CH3OH","O2"],["CO2","H2O"]],[4,"Rebreather oxygen (potassium superoxide)",["KO2","CO2"],["K2CO3","O2"]],[4,"Nitric acid and calcium hydroxide",["HNO3","Ca(OH)2"],["Ca(NO3)2","H2O"]],[4,"Copper phosphate precipitate",["Na3PO4","CuSO4"],["Cu3(PO4)2","Na2SO4"]],[4,"Burning ethane",["C2H6","O2"],["CO2","H2O"]],[4,"Iron(III) sulfate and potassium hydroxide",["Fe2(SO4)3","KOH"],["Fe(OH)3","K2SO4"]],[4,"Photosynthesis",["CO2","H2O"],["C6H12O6","O2"]],[4,"Copper in concentrated nitric acid",["Cu","HNO3"],["Cu(NO3)2","NO2","H2O"]],[4,"Pool chlorine and acid",["Ca(OCl)2","HCl"],["CaCl2","H2O","Cl2"]],[4,"Phosphoric acid and ammonium hydroxide",["H3PO4","NH4OH"],["(NH4)3PO4","H2O"]],[4,"Iodine from peroxide",["H2O2","KI","H2SO4"],["I2","K2SO4","H2O"]],[5,"Nitric acid and aluminum hydroxide",["HNO3","Al(OH)3"],["Al(NO3)3","H2O"]],[5,"Nitric acid and iron(III) hydroxide",["HNO3","Fe(OH)3"],["Fe(NO3)3","H2O"]],[5,"Incomplete burning of propane",["C3H8","O2"],["CO","H2O"]],[5,"Rust forming in water",["Fe","O2","H2O"],["Fe(OH)3"]],[5,"Burning propene",["C3H6","O2"],["CO2","H2O"]],[5,"Cold-pack fuel explosive",["Al","NH4NO3"],["Al2O3","N2","H2O"]],[5,"Acetic acid and calcium hydroxide",["HC2H3O2","Ca(OH)2"],["Ca(C2H3O2)2","H2O"]],[5,"Ammonia from fertilizer and lime",["(NH4)2SO4","Ca(OH)2"],["CaSO4","NH3","H2O"]],[5,"Calcium phosphate from nitrates",["K3PO4","Ca(NO3)2"],["Ca3(PO4)2","KNO3"]],[5,"Drain cleaner and aluminum",["NaOH","Al","H2O"],["NaAlO2","H2"]],[5,"Burning glycerol",["C3H8O3","O2"],["CO2","H2O"]],[5,"Burning propanol",["C3H7OH","O2"],["CO2","H2O"]],[5,"Phosphoric acid and calcium hydroxide",["H3PO4","Ca(OH)2"],["Ca3(PO4)2","H2O"]],[5,"Phosphoric acid and magnesium hydroxide",["H3PO4","Mg(OH)2"],["Mg3(PO4)2","H2O"]],[5,"Sulfuric acid and aluminum hydroxide",["H2SO4","Al(OH)3"],["Al2(SO4)3","H2O"]],[5,"Sulfuric acid and iron(III) hydroxide",["H2SO4","Fe(OH)3"],["Fe2(SO4)3","H2O"]],[5,"Burning nitromethane (drag-racing fuel)",["CH3NO2","O2"],["CO2","H2O","N2"]],[5,"Burning ethanethiol (gas smell)",["C2H5SH","O2"],["CO2","H2O","SO2"]],[5,"Hot chlorine and sodium hydroxide",["Cl2","NaOH"],["NaCl","NaClO3","H2O"]],[5,"Space shuttle booster fuel",["NH4ClO4","Al"],["Al2O3","AlCl3","NO","H2O"]],[5,"Copper in dilute nitric acid",["Cu","HNO3"],["Cu(NO3)2","NO","H2O"]],[5,"Aluminum nitrate and sodium carbonate",["Al(NO3)3","Na2CO3","H2O"],["Al(OH)3","NaNO3","CO2"]]];
+/* formula -> atom counts; handles parentheses and hydrates (CuSO4·5H2O) */
+function parse(f){
+  const out={};
+  f.split('·').forEach(part=>{
+    let k=1; const m=part.match(/^(\d+)(.*)$/); if(m){k=+m[1];part=m[2];}
+    const stack=[{}], re=/([A-Z][a-z]?|\(|\))(\d*)/g; let t;
+    while((t=re.exec(part))){
+      const [,tok,n]=t, q=n?+n:1, top=stack[stack.length-1];
+      if(tok==='(') stack.push({});
+      else if(tok===')'){const g=stack.pop(), up=stack[stack.length-1]; for(const e in g) up[e]=(up[e]||0)+g[e]*q;}
+      else top[tok]=(top[tok]||0)+q;
+    }
+    for(const e in stack[0]) out[e]=(out[e]||0)+stack[0][e]*k;
+  });
+  return out;
+}
+const POOL=BANK.map(([d,name,re,pr])=>{const fs=[...re,...pr], species=fs.map(parse); return {d,name,nl:re.length,fs,species,els:[...new Set(species.flatMap(Object.keys))]};});
+/* difficulty ramp: puzzle 1 is level 1, puzzles 2-3 level 2, then 3, 3, 4, 4, and level 5 from there */
+const levelFor=n=>n===0?1:n<3?2:n<5?3:n<7?4:5;
+/* parentheses and hydrates aren't taught in the lesson, so they only show up from level 4 */
+const fancy=r=>r.fs.some(f=>/[(·]/.test(f));
+function pickReaction(n,used){
+  const d=levelFor(n), ok=r=>r.d===d&&(d>3||!fancy(r));
+  let pool=POOL.filter(r=>ok(r)&&!used.has(r));
+  if(!pool.length) pool=POOL.filter(ok);
+  const r=pool[Math.floor(Math.random()*pool.length)]; used.add(r); return r;
+}
+
+/* ---------- bonus: 60-second round ---------- */
+function s8(){
+  const DUR=60, PEN=5, GAIN=5, MAXC=9;
+  let left=DUR, solved=0, score=0, streak=0, misses=0, top=0, running=true, puzzle=null, c=[];
+  const used=new Set();
+  let last=performance.now();
+  stage.innerHTML = `
+    <span class="kicker" style="color:var(--gold)">Bonus round</span>
+    <div class="hud"><div id="hT"><b id="t">60</b><span>Seconds</span></div><div><b id="sc">0</b><span>Score</span></div><div><b id="st">0</b><span>Streak</span></div></div>
+    <div class="timebar"><i id="tb" style="width:100%"></i></div>
+    <div id="pz"></div>`;
+  const pz=stage.querySelector('#pz');
+  const tick=setInterval(()=>{
+    const now=performance.now(); left-=(now-last)/1000; last=now;
+    if(left<=0){left=0; end();}
+    drawHud();
+  },100);
+  cleanup=()=>{clearInterval(tick);running=false;stopMusic();};
+  startMusic();
+  function drawHud(){
+    if(!running) return; // the results screen has replaced the HUD
+    stage.querySelector('#t').textContent=Math.ceil(left);
+    stage.querySelector('#hT').classList.toggle('low',left<=10);
+    stage.querySelector('#tb').style.width=Math.min(100,left/DUR*100)+'%';
+    stage.querySelector('#sc').textContent=score;
+    stage.querySelector('#st').textContent=streak;
+  }
+  let tipped=false;
+  function tipFor(p){
+    const f=p.fs.find(x=>/\(/.test(x));
+    if(f){ const m=f.match(/\(([^)]+)\)(\d+)/); if(m) return `New notation: in ${F(f)}, the little ${m[2]} after the parentheses multiplies every atom inside them.`; }
+    const h=p.fs.find(x=>x.includes('·'));
+    if(h){ const m=h.match(/·(\d*)(.+)$/); return `New notation: in ${F(h)}, the dot means ${m[1]||1} ${F(m[2])} molecules come attached. Count their atoms too.`; }
+    return null;
+  }
+  function next(){
+    puzzle=pickReaction(solved,used);
+    puzzle.tip=null; if(!tipped&&fancy(puzzle)){ puzzle.tip=tipFor(puzzle); tipped=!!puzzle.tip; }
+    c=puzzle.species.map(()=>1);
+    draw('');
+  }
+  function draw(msg,cls){
+    const p=puzzle;
+    const spHTML=(f,i)=>`<div class="sp"><div class="step"><button data-i="${i}" data-d="-1" aria-label="Fewer ${f}, now ${c[i]}" ${c[i]<=1?'disabled':''}>−</button><output>${c[i]}</output><button data-i="${i}" data-d="1" aria-label="More ${f}, now ${c[i]}" ${c[i]>=MAXC?'disabled':''}>+</button></div><span class="f">${F(f)}</span></div>`;
+    const side=(a,b)=>p.fs.slice(a,b).map((f,j)=>spHTML(f,j+a)).join('<span class="op">+</span>');
+    pz.innerHTML=`<div class="bal">
+      <p class="small" style="text-align:center">Level ${p.d} of 5${p.d===5?' · final boss':''} · worth ${10*p.d} pts</p>
+      <p style="text-align:center;font-weight:700">${p.name}</p>
+      ${p.tip?`<div class="note info"><span class="tag">Tip</span><p>${p.tip}</p></div>`:''}
+      <div class="eqrow"><div class="grp">${side(0,p.nl)}</div><div class="grp"><span class="op">→</span>${side(p.nl,p.fs.length)}</div></div>
+      <p class="status ${cls||''}" id="msg">${msg}</p>
+      <button class="btn gold" id="lock" style="align-self:center">Lock it in</button>
+      <p class="small" style="text-align:center">Count it yourself. Smallest whole numbers only.</p></div>`;
+    pz.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{
+      const i=+b.dataset.i, d=+b.dataset.d;
+      c[i]=Math.max(1,Math.min(MAXC,c[i]+d)); draw('');
+      const nb=pz.querySelector(`[data-i="${i}"][data-d="${d}"]`), ob=pz.querySelector(`[data-i="${i}"][data-d="${-d}"]`);
+      (nb&&!nb.disabled?nb:ob)?.focus();
+      announce(`${p.fs[i]}: ${c[i]}`);
+    }));
+    pz.querySelector('#lock').addEventListener('click',lock);
+  }
+  function lock(){
+    if(!running) return;
+    const p=puzzle, sum={};
+    p.species.forEach((s,j)=>{for(const e in s) sum[e]=(sum[e]||0)+s[e]*c[j]*(j<p.nl?1:-1);});
+    const bad=p.els.find(e=>sum[e]!==0);
+    const minimal=c.reduce(gcd)===1;
+    if(!bad&&minimal){
+      streak++; solved++; top=Math.max(top,p.d);
+      const pts=10*p.d+5*(streak-1);
+      const got=Math.round(Math.min(GAIN,DUR-left)); /* time can't go above the starting 60 s */
+      score+=pts; left=Math.min(DUR,left+GAIN); sfx('right');
+      next();
+      const m=pz.querySelector('#msg'); m.innerHTML=`+${pts} pts${got>0?` · +${got} second${got>1?'s':''}`:''}${streak>1?` · ${streak} in a row`:''}.${puzzle.d>p.d?' Next one\'s harder.':''}`; m.className='status ok';
+      announce(m.textContent+' Next: '+puzzle.name);
+    } else {
+      streak=0; misses++; left=Math.max(0,left-PEN); sfx('wrong');
+      const why=bad?`${NAMES[bad]} doesn't match.`:'Balanced, but not the smallest numbers.';
+      draw(`${why} −${PEN} seconds.`,'bad'); announce(`${why} Minus ${PEN} seconds.`);
+      stage.querySelector('.hud').classList.remove('penalty'); void stage.offsetWidth; stage.querySelector('.hud').classList.add('penalty');
+      if(left<=0) end();
+    }
+    drawHud();
+  }
+  function end(){
+    if(!running) return;
+    running=false; clearInterval(tick); stopMusic(); sfx('gameend');
+    let best=0; try{best=+localStorage.getItem('subscript-trap-best')||0; if(score>best) localStorage.setItem('subscript-trap-best',score);}catch(e){}
+    const acc=solved+misses?Math.round(solved/(solved+misses)*100):0;
+    const verdict = misses===0&&solved>=3 ? 'Zero misses. Careful and fast. That\'s the whole game.' :
+      misses===0 ? 'No misses, so the care is there. Now push the pace: every correct answer buys back up to 5 seconds.' :
+      misses>solved ? 'More misses than solves. Speed is costing you: slow down and count each element once before you lock it in.' :
+      'Solid. Every correct answer bought back up to 5 seconds and every miss cost you 5, so a careful recount usually beats a fast guess.';
+    stage.innerHTML=`
+      <span class="kicker" style="color:var(--gold)">Bonus round</span>
+      <h2>Time! ${solved} solved</h2>
+      <div class="stats"><div class="stat"><b>${score}</b><span>Score</span></div><div class="stat"><b>${top||'–'}</b><span>Highest level</span></div><div class="stat"><b>${acc}%</b><span>Accuracy</span></div></div>
+      ${score>best&&best>0?`<div class="note good"><span class="tag">New best</span><p>You beat your old score of ${best}.</p></div>`:best?`<p class="small">Your best: ${Math.max(best,score)}</p>`:''}
+      <div class="note gold"><span class="tag">Speed vs. care</span><p>${verdict}</p></div>
+      <div class="row"><button class="btn gold" id="again">Run it back</button><button class="btn ghost" id="home">Back to the lesson</button></div>`;
+    stage.querySelector('#again').addEventListener('click',()=>go(5));
+    stage.querySelector('#home').addEventListener('click',()=>go(state.solved?4:0));
+    const h=stage.querySelector('h2'); h.setAttribute('tabindex','-1'); h.focus({preventScroll:true});
+  }
+  next(); drawHud();
+}
+
+const STEPS=[s0,s1,s2,s4,s7,s8];
+go(0);
+})();
+</script>
+</body>
+</html>
+

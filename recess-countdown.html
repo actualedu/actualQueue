@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Recess Countdown</title>
+<style>
+  html,body{margin:0;padding:0;background:transparent}
+  #wrap{font-family:Arial,Helvetica,sans-serif;color:#fff;text-align:center}
+  #clock{font-size:64px;line-height:1.1}
+  #meta{font-size:18px;opacity:.85;margin-top:6px}
+  #controls{margin-top:10px}
+  input,button{font-size:18px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="clock">--:--:--</div>
+  <div id="meta">Loading…</div>
+  <div id="controls">
+    <input type="time" id="manual" />
+    <button id="startBtn">Start manual</button>
+  </div>
+</div>
+
+<script>
+const CAL_URL = "recess-calendar.php";
+const EVENT_MATCH = "[Actual Gaming]";
+
+const clockEl = document.getElementById('clock');
+const meta = document.getElementById('meta');
+let timer = null;
+
+function fmt(ms){
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000) % 60;
+  const m = Math.floor(ms / 60000) % 60;
+  const h = Math.floor(ms / 3600000);
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function runCountdown(start){
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const diff = start - new Date();
+    clockEl.textContent = diff <= 0 ? "00:00:00" : fmt(diff);
+    if (diff <= 0) clearInterval(timer);
+  }, 250);
+}
+
+function normalizeEvent(event){
+  if (!event || typeof event !== 'object') return null;
+
+  const title = event.displayTitle || event.title || event.summary || event.name || '';
+  const startRaw = event.startTime || event.start || event.startsAt || event.beginTime;
+  const start = startRaw ? new Date(startRaw) : null;
+
+  if (!title || !start || Number.isNaN(start.getTime())) return null;
+  return { title, start };
+}
+
+function pickNextMatchingEvent(data){
+  return normalizeEvent(data && data.nextEvent ? data.nextEvent : null);
+}
+
+function formatStartLabel(date){
+  const parts = new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short'
+  }).formatToParts(date);
+
+  return parts.map(part => part.value).join('');
+}
+
+async function fetchCalendar(url) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const separator = url.includes('?') ? '&' : '?';
+    const res = await fetch(`${url}${separator}nocache=${Date.now()}`, {
+      signal: controller.signal,
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function tryFetchCalendar() {
+  try {
+    const data = await fetchCalendar(`${CAL_URL}?match=${encodeURIComponent(EVENT_MATCH)}`);
+    const event = pickNextMatchingEvent(data);
+    if (event) {
+      runCountdown(event.start);
+      meta.textContent = `${event.title} starts at ${formatStartLabel(event.start)}`;
+      return true;
+    }
+    meta.textContent = `No upcoming ${EVENT_MATCH} event found (will retry)…`;
+    return false;
+  } catch (e) {
+    meta.textContent = 'Calendar fetch failed; retrying…';
+    return false;
+  }
+}
+
+async function scheduler() {
+  const ok = await tryFetchCalendar();
+  setTimeout(scheduler, ok ? 15000 : 5000);
+}
+scheduler();
+
+setInterval(() => location.reload(), 1 * 60 * 1000);
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  const v = document.getElementById('manual').value;
+  if (!v) return;
+  const [hh, mm] = v.split(':').map(Number);
+  const start = new Date();
+  start.setHours(hh, mm, 0, 0);
+  if (start < new Date()) start.setDate(start.getDate() + 1);
+  runCountdown(start);
+  meta.textContent = `Manual start time: ${start.toLocaleTimeString()}`;
+});
+</script>
+</body>
+</html>

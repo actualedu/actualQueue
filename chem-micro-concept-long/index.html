@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balancing Chemical Equations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: one lesson card per step on a molecular-model-kit palette (CPK atom colors), progress rail on top, single column at every width */
+:root{
+  /* Outsmart palette: orange #FD6303 on warm cream cards, deep green ink, Elmbridge green for success */
+  --bg:#FFFFFF; --card:#F6F3F1; --surface:#FFFFFF; --ink:#08221B; --muted:#5A6762; --line:#E4DED9;
+  --accent:#FD6303; --accent-ink:#FFFFFF; --accent-soft:#FFE8D9; --accent-text:#B84700;
+  --good:#037A10; --good-soft:#E0F2E2; --warn:#C0261B; --warn-soft:#FCE4E1;
+  --gold:#08221B; --gold-soft:#FFE8D9; --sub:#037A10; --shadow:rgba(8,34,27,.10);
+  --atom-h:#FFFFFF; --atom-h-stroke:#8796A3; --atom-h-text:#13232E;
+  --atom-o:#D3343A; --atom-o-text:#FFFFFF;
+  --atom-c:#2D3237; --atom-c-text:#FFFFFF;
+  --atom-s:#E3B505; --atom-s-text:#13232E;
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1412; --card:#18201D; --surface:#212A27; --ink:#F4F0EC; --muted:#A3ADA8; --line:#33403B;
+    --accent:#FF7A26; --accent-ink:#1A0A00; --accent-soft:#30231A; --accent-text:#FF9A5C;
+    --good:#5FD06B; --good-soft:#123A18; --warn:#FF8A7E; --warn-soft:#401A16;
+    --gold:#F4F0EC; --gold-soft:#30231A; --sub:#5FD06B; --shadow:rgba(0,0,0,.4);
+    --atom-h:#F2F6F8; --atom-h-stroke:#F2F6F8; --atom-h-text:#13232E;
+    --atom-o:#EE5459; --atom-o-text:#FFFFFF;
+    --atom-c:#5E6973; --atom-c-text:#FFFFFF;
+    --atom-s:#F2C94C; --atom-s-text:#13232E;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1412; --card:#18201D; --surface:#212A27; --ink:#F4F0EC; --muted:#A3ADA8; --line:#33403B;
+  --accent:#FF7A26; --accent-ink:#1A0A00; --accent-soft:#30231A; --accent-text:#FF9A5C;
+  --good:#5FD06B; --good-soft:#123A18; --warn:#FF8A7E; --warn-soft:#401A16;
+  --gold:#F4F0EC; --gold-soft:#30231A; --sub:#5FD06B; --shadow:rgba(0,0,0,.4);
+  --atom-h:#F2F6F8; --atom-h-stroke:#F2F6F8; --atom-h-text:#13232E;
+  --atom-o:#EE5459; --atom-o-text:#FFFFFF;
+  --atom-c:#5E6973; --atom-c-text:#FFFFFF;
+  --atom-s:#F2C94C; --atom-s-text:#13232E;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5;padding-inline:16px;padding-block:20px 40px}
+.wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.02em}
+.meta{font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.rail{display:grid;grid-template-columns:repeat(var(--steps,8),1fr);gap:6px}
+.rail span{height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.rail span.on{background:var(--accent)}
+.rail.bonus span{background:var(--gold)}
+.card{background:var(--card);border:0;border-radius:24px;box-shadow:0 18px 40px -14px var(--shadow);padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--font-display);font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,7vw,40px)}
+h2{font-size:clamp(23px,5.5vw,28px)}
+p{margin:0}
+.lede{font-size:18px}
+.small{font-size:14px;color:var(--muted)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
+.eq{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,6vw,30px);text-align:center;letter-spacing:.01em}
+sub{font-size:.62em;line-height:0}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:700 17px/1 var(--font-body);padding:15px 20px;cursor:pointer;align-self:flex-start}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent-text);border:1.5px solid var(--accent)}
+.btn.gold{background:var(--gold);color:var(--surface)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{appearance:none;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:13px 15px;font:400 17px/1.4 var(--font-body);cursor:pointer;display:flex;gap:12px;align-items:center}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text);font-weight:700;font-size:14px}
+.choice.right{border-color:var(--good);background:var(--good-soft)}
+.choice.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.choice:disabled{cursor:default}
+.conf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.conf .choice{flex-direction:column;align-items:center;text-align:center;padding:12px 6px;gap:4px;font-size:15px}
+.conf .choice b{font-size:20px;font-family:var(--font-display)}
+.conf .choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;font:700 15px/1 var(--font-body);cursor:pointer}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.note{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.note.good{background:var(--good-soft)}
+.note.warn{background:var(--warn-soft)}
+.note.info{background:var(--accent-soft)}
+.note.gold{background:var(--gold-soft)}
+.note .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.note.good .tag{color:var(--good)} .note.warn .tag{color:var(--warn)} .note.info .tag{color:var(--accent-text)} .note.gold .tag{color:var(--gold)}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rule div{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rule .big{font-family:var(--font-display);font-size:26px;font-weight:600}
+.rule .big em.sb{color:var(--sub)}
+.rule .big em{font-style:normal;color:var(--accent-text);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.mols{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;align-items:flex-end}
+.mols figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
+/* balancer */
+.bal{display:flex;flex-direction:column;gap:14px}
+.eqrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}
+.sp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{appearance:none;border:0;background:var(--accent-soft);color:var(--accent-text);width:34px;height:36px;font:700 20px/1 var(--font-body);cursor:pointer}
+.step button:disabled{opacity:.35;cursor:default}
+.step output{width:30px;text-align:center;font:600 20px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.sp .f{font-family:var(--font-display);font-weight:600;font-size:22px}
+.op{font-family:var(--font-display);font-size:22px;color:var(--muted);padding-top:38px}
+.tray{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;border:1.5px dashed var(--line);border-radius:14px;padding:12px;min-height:84px}
+.side{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-width:0}
+.arrow{font-size:22px;color:var(--muted)}
+.tally{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.el{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.el.ok{border-color:var(--good)}
+.el .nm{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.el svg{width:100%;max-width:120px;height:auto}
+.el .ct{font-family:var(--font-display);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.el.ok .nm{color:var(--good)}
+.beam{transition:transform .35s cubic-bezier(.3,1.4,.5,1);transform-origin:60px 18px}
+.status{font-weight:700;text-align:center;min-height:1.5em}
+.status.ok{color:var(--good)}
+.status.bad{color:var(--warn)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.compare{display:flex;align-items:center;gap:12px;justify-content:center;font-family:var(--font-display);font-size:22px;font-weight:600}
+.compare span{padding:8px 14px;border-radius:10px;background:var(--accent-soft)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{border:1.5px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--font-display);font-size:22px}
+.stat span{font-size:13px;color:var(--muted);line-height:1.3}
+.stat.ok{border-color:var(--good)} .stat.ok b{color:var(--good)}
+.stat.miss{border-color:var(--warn)} .stat.miss b{color:var(--warn)}
+/* counting mini-lesson */
+.formula{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.formula .fx{font-family:var(--font-display);font-weight:600;font-size:clamp(34px,9vw,44px);letter-spacing:.02em}
+.formula .fx .co{color:var(--accent-text)}
+.formula .fx sub{color:var(--sub)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.legend div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.legend b.co{color:var(--accent-text)} .legend b.sb{color:var(--sub)}
+.count{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.count td,.count th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+.count th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.count td:first-child{text-align:left;font-weight:700}
+.count .co{color:var(--accent-text);font-weight:700} .count .sb{color:var(--sub);font-weight:700}
+.count .tot{font-family:var(--font-display);font-size:20px;font-weight:600}
+ol.strat{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+ul.recap{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+/* bonus */
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hud div{background:var(--gold-soft);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column}
+.hud b{font-family:var(--font-display);font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1}
+.hud span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.hud .low b{color:var(--warn)}
+.timebar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.timebar i{display:block;height:100%;background:var(--gold);transition:width .1s linear}
+.penalty{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* sound toggle */
+.sound{appearance:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font:700 13px/1 var(--font-body);cursor:pointer}
+.sound svg{width:16px;height:16px}
+.sound[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.right-top{display:flex;align-items:center;gap:10px}
+footer{font-size:13px;color:var(--muted);text-align:center}
+/* bonus round accents: bright orange timer, rail and buttons */
+.rail.bonus span{background:var(--accent)}
+.timebar i{background:var(--accent)}
+.btn.gold{background:var(--accent);color:var(--accent-ink)}
+@media (prefers-reduced-motion: reduce){ .beam,.rail span,.timebar i{transition:none} .penalty{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <span class="brand">Balancing Chemical Equations</span>
+      <span class="right-top"><span class="meta" id="meta">Chemistry · about 2 min</span><button class="sound" id="sound" aria-pressed="false"></button></span>
+    </div>
+    <div class="rail" id="rail" aria-hidden="true"></div>
+  </header>
+  <main class="card" id="stage" aria-live="polite"></main>
+  <footer>Interactive lesson by Giovanni Rossi, Ph.D. · designed and built with Claude</footer>
+</div>
+
+<script>
+(function(){
+const stage = document.getElementById('stage');
+const railEl = document.getElementById('rail');
+const NSTEPS = 8;
+railEl.style.setProperty('--steps',NSTEPS);
+railEl.innerHTML = '<span></span>'.repeat(NSTEPS);
+const rail = railEl.children;
+const CONF = [['1','Lost'],['2','Shaky'],['3','Okay'],['4','Solid']];
+let state;
+function reset(){ state = { step:0, confBefore:null, confAfter:null, trapFirst:null, logFirst:null, hints:0, transferFirst:null, world:null }; }
+reset();
+
+/* ---------- sound effects (off by default) ----------
+   To use your own sounds, list file paths in SOUND_FILES, e.g. wrong:['sounds/wrong-1.mp3']. With several files, one is picked at random each time.
+   Any sound left as null falls back to the built-in synthesized beep. */
+const SOUND_FILES = {
+  right:['sounds/correct-1.mp3','sounds/correct-2.mp3','sounds/correct-3.mp3'],
+  wrong:['sounds/wrong-1.mp3','sounds/wrong-2.mp3','sounds/wrong-3.mp3','sounds/wrong-4.mp3'],
+  allwrong:['sounds/all-wrong.mp3'], /* only when every wrong option has been picked */
+  click:['sounds/click.mp3'],
+  gameend:['sounds/game-end.mp3'] /* bonus round timer runs out */
+};
+/* music under the bonus round; loops if the round outlasts the track */
+const MUSIC_FILE = 'sounds/bonus-loop.mp3';
+let music=null, musicWanted=false;
+function syncMusic(){
+  try{
+    if(musicWanted&&soundOn){ music=music||Object.assign(new Audio(MUSIC_FILE),{loop:true,volume:0.45}); music.play().catch(()=>{}); }
+    else if(music){ music.pause(); }
+  }catch(e){}
+}
+function startMusic(){ musicWanted=true; if(music) music.currentTime=0; syncMusic(); }
+function stopMusic(){ musicWanted=false; syncMusic(); }
+
+const SOUND_KEY = 'balancing-sound-on';
+let soundOn = false; try{ soundOn = localStorage.getItem(SOUND_KEY)==='1'; }catch(e){}
+let actx = null;
+function tone(freq,start,dur,type,vol,endFreq){
+  const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+start;
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(endFreq) o.frequency.exponentialRampToValueAtTime(endFreq,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+0.02);
+}
+const SYNTH = {
+  click:()=>tone(1400,0,0.04,'square',0.04),
+  right:()=>{tone(523,0,0.12,'sine',0.18);tone(659,0.09,0.12,'sine',0.18);tone(784,0.18,0.22,'sine',0.18);},
+  wrong:()=>{tone(220,0,0.28,'triangle',0.2,150);},
+  allwrong:()=>{tone(300,0,0.25,'triangle',0.2,220);tone(220,0.25,0.5,'triangle',0.2,110);}
+};
+const fileCache = {};
+function sfx(name){
+  if(!soundOn) return;
+  try{
+    const list=SOUND_FILES[name];
+    if(list&&list.length){
+      const src=list[Math.floor(Math.random()*list.length)];
+      const a=(fileCache[src]=fileCache[src]||new Audio(src)).cloneNode();
+      a.play().catch(()=>{});
+      return;
+    }
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    SYNTH[name]();
+  }catch(e){}
+}
+const soundBtn=document.getElementById('sound');
+const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+const ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
+function paintSound(){ soundBtn.innerHTML=(soundOn?ICON_ON:ICON_OFF)+(soundOn?'Sound on':'Sound off'); soundBtn.setAttribute('aria-pressed',soundOn); }
+/* the toggle clicks both ways: before switching off, and right after switching on */
+soundBtn.addEventListener('click',()=>{ if(soundOn) sfx('click'); soundOn=!soundOn; try{localStorage.setItem(SOUND_KEY,soundOn?'1':'0');}catch(e){} paintSound(); if(soundOn) sfx('click'); syncMusic(); });
+paintSound();
+/* multiple choice: call after marking the button; the all-wrong fanfare plays once only the right answer is left */
+function answerSfx(isRight){
+  if(isRight){ sfx('right'); return; }
+  const all=stage.querySelectorAll('.choices .choice').length, wrong=stage.querySelectorAll('.choices .choice.wrong').length;
+  sfx(wrong===all-1?'allwrong':'wrong');
+}
+/* every +/− stepper and confidence pick gets a click */
+document.addEventListener('click',e=>{ const b=e.target.closest('.step button, .conf .choice, .chip'); if(b&&!b.disabled) sfx('click'); },true);
+
+/* ---------- atoms and molecules (SVG) ---------- */
+const AT = { H:['--atom-h','--atom-h-text','--atom-h-stroke',8], O:['--atom-o','--atom-o-text','--atom-o',11], C:['--atom-c','--atom-c-text','--atom-c',11], S:['--atom-s','--atom-s-text','--atom-s',12] };
+function atom(el,x,y){
+  const [f,t,s,r]=AT[el];
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="var(${f})" stroke="var(${s})" stroke-width="1.5"/>`+
+         `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="${r>9?11:9}" font-weight="700" font-family="var(--font-body)" fill="var(${t})">${el}</text>`;
+}
+const SHAPES = {
+  H2:{w:36,h:22,a:[['H',10,11],['H',26,11]]},
+  O2:{w:50,h:26,a:[['O',14,13],['O',36,13]]},
+  H2O:{w:44,h:38,a:[['O',22,14],['H',8,27],['H',36,27]]},
+  H2O2:{w:62,h:40,a:[['O',21,22],['O',41,22],['H',8,10],['H',54,34]]},
+  CH4:{w:46,h:46,a:[['C',23,23],['H',23,7],['H',23,39],['H',7,23],['H',39,23]]},
+  CO2:{w:70,h:26,a:[['O',13,13],['C',35,13],['O',57,13]]},
+  H2SO4:{w:96,h:62,a:[['H',9,30],['H',87,30],['O',48,10],['O',48,52],['O',27,30],['O',69,30],['S',48,31]]}
+};
+function mol(f,scale){
+  const s=SHAPES[f], k=scale||1, m=3; // m = margin so edge atoms and their outlines aren't clipped
+  return `<svg width="${(s.w+2*m)*k}" height="${(s.h+2*m)*k}" viewBox="${-m} ${-m} ${s.w+2*m} ${s.h+2*m}" role="img" aria-label="${f} molecule">${s.a.map(a=>atom(...a)).join('')}</svg>`;
+}
+const F = f => f.replace(/(\d+)/g,'<sub>$1</sub>');
+
+/* ---------- shell ---------- */
+let cleanup=null;
+function go(n){
+  if(cleanup){cleanup();cleanup=null;}
+  state.step=n;
+  railEl.classList.toggle('bonus',n>=NSTEPS);
+  [...rail].forEach((s,i)=>s.classList.toggle('on',i<=n));
+  STEPS[n]();
+  stage.scrollIntoView({block:'nearest'});
+  const h=stage.querySelector('h1,h2'); if(h){h.setAttribute('tabindex','-1'); h.focus({preventScroll:true});}
+}
+function confPicker(key){
+  return `<div class="conf" role="group" aria-label="Confidence">${CONF.map(([n,l])=>
+    `<button class="choice" id="${key}-${n}" data-v="${n}"><b>${n}</b>${l}</button>`).join('')}</div>`;
+}
+function wireConf(key,onPick){
+  stage.querySelectorAll(`[id^="${key}-"]`).forEach(b=>b.addEventListener('click',()=>{
+    stage.querySelectorAll(`[id^="${key}-"]`).forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); onPick(+b.dataset.v);
+  }));
+}
+/* multiple-choice question: keeps going until the right one, records whether the first pick was right */
+function mcq(FB,right,onFirst,nextStep){
+  let first=true;
+  stage.querySelectorAll('.choices .choice').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k;
+    if(first){first=false; onFirst(k===right, k);}
+    b.classList.add(k===right?'right':'wrong'); b.disabled=true;
+    answerSfx(k===right);
+    if(k===right) stage.querySelectorAll('.choices .choice').forEach(x=>x.disabled=true);
+    stage.querySelector('#fb').innerHTML=FB[k];
+    const n=stage.querySelector('#next'); if(n) n.addEventListener('click',()=>go(nextStep));
+  }));
+}
+
+/* ---------- step 0: hook + confidence ---------- */
+function s0(){
+  stage.innerHTML = `
+    <h1>Let's learn how to balance chemical equations</h1>
+    <p class="lede">A chemical equation is just like a recipe. You have ingredients on the left (reactants) and what comes out of the oven on the right (products). Balancing it just means making sure every atom you start with shows up at the end. In a few minutes you'll learn how to balance one on your own and avoid the mistakes that trip most students up.</p>
+    <div class="mols">${mol('H2',1.4)}${mol('O2',1.4)}${mol('H2O',1.4)}</div>
+    <p><b>First, let's be honest:</b> how confident are you at balancing chemical equations right now? There's no wrong answer.</p>
+    ${confPicker('cb')}
+    <button class="btn" id="start" disabled>Start the lesson</button>`;
+  const start=stage.querySelector('#start');
+  wireConf('cb',v=>{state.confBefore=v; start.disabled=false;});
+  start.addEventListener('click',()=>go(1));
+}
+
+/* ---------- step 1: count atoms in one formula (coefficient x subscript) ---------- */
+function sCount(){
+  let k=1;
+  stage.innerHTML = `
+    <span class="kicker">Step 1: Count the atoms</span>
+    <h2>First, let's make sure you can read the formula</h2>
+    <p>Before we can balance anything, we need to count the number of atoms for each element inside a whole molecule. Let's read sulfuric acid, H<sub>2</sub>SO<sub>4</sub>, the same acid used in a car battery. Tap + and − below to change how many molecules you have.</p>
+    <div class="formula"><div class="step"><button id="km" aria-label="Fewer molecules">−</button><output id="kv">1</output><button id="kp" aria-label="More molecules">+</button></div><span class="fx" id="fx"></span></div>
+    <div class="legend">
+      <div><b class="co">Coefficient (big number)</b><span>How many <b>molecules</b>. It multiplies the number of atoms for each element inside the molecule.</span></div>
+      <div><b class="sb">Subscript (little number)</b><span>How many <b>atoms of each element</b> are in one molecule.</span></div>
+    </div>
+    <div class="mols" id="kmols"></div>
+    <table class="count"><thead><tr><th>Element</th><th>Coefficient × Subscript</th><th>Total Atoms</th></tr></thead><tbody id="kt"></tbody></table>
+    <div class="note info"><span class="tag">Pro tip</span><p>No number written after an element? That's a secret 1. Sulfur has no subscript, so each molecule has 1 S.</p></div>
+    <p><b>Quick check:</b> how many oxygen atoms are in <b>3 H<sub>2</sub>SO<sub>4</sub></b>?</p>
+    <div class="choices">
+      <button class="choice" data-k="a"><span class="k">A</span><span>7</span></button>
+      <button class="choice" data-k="b"><span class="k">B</span><span>4</span></button>
+      <button class="choice" data-k="c"><span class="k">C</span><span>12</span></button>
+    </div>
+    <div id="fb"></div>`;
+  const draw=()=>{
+    stage.querySelector('#kv').textContent=k;
+    stage.querySelector('#km').disabled=k<=1; stage.querySelector('#kp').disabled=k>=4;
+    stage.querySelector('#fx').innerHTML=`<span class="co">${k>1?k+' ':''}</span>H<sub>2</sub>SO<sub>4</sub>`;
+    stage.querySelector('#kmols').innerHTML=Array.from({length:k},()=>mol('H2SO4',.85)).join('');
+    stage.querySelector('#kt').innerHTML=[['H','Hydrogen',2],['S','Sulfur',1],['O','Oxygen',4]].map(([e,nm,sb])=>
+      `<tr><td>${nm}</td><td><span class="co">${k}</span> × <span class="sb">${sb}</span>${sb===1?' <span class="small">(secret 1)</span>':''}</td><td class="tot">${k*sb}</td></tr>`).join('');
+  };
+  stage.querySelector('#km').addEventListener('click',()=>{k=Math.max(1,k-1);draw();});
+  stage.querySelector('#kp').addEventListener('click',()=>{k=Math.min(4,k+1);draw();});
+  draw();
+  const FB={
+    a:`<div class="note warn"><span class="tag">Don't add them</span><p>3 + 4 = 7, but remember the coefficient <b>multiplies</b> the subscript. Each of the 3 molecules has 4 oxygens. Try again!</p></div>`,
+    b:`<div class="note warn"><span class="tag">That's just one molecule</span><p>One H<sub>2</sub>SO<sub>4</sub> has 4 oxygens, but the coefficient says you have 3 of them. Try again!</p></div>`,
+    c:`<div class="note good"><span class="tag">Light work!</span><p>Coefficient × subscript means 3 × 4 = 12 oxygens. That's exactly how you count how many atoms of each element are in an equation.</p></div><button class="btn" id="next">Now let's balance one</button>`
+  };
+  mcq(FB,'c',()=>{},2);
+}
+
+/* ---------- step 2: predict the fix (misconception first) ---------- */
+function s1(){
+  stage.innerHTML = `
+    <span class="kicker">Step 2: Fix the count</span>
+    <h2>Where'd my oxygen go???</h2>
+    <p>Hydrogen burns in the presence of oxygen to make water using the following equation:</p>
+    <p class="eq">H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O</p>
+    <p>Count the oxygens. There are <b>2 on the left</b> and only <b>1 on the right</b>. One oxygen atom just left the chat. <b>How would you fix it?</b> Lock in an answer.</p>
+    <div class="choices">
+      <button class="choice" data-k="a"><span class="k">A</span><span>Change the water to H<sub>2</sub>O<sub>2</sub> so it has 2 oxygens</span></button>
+      <button class="choice" data-k="b"><span class="k">B</span><span>Write a 2 in front: 2 H<sub>2</sub>O</span></button>
+      <button class="choice" data-k="c"><span class="k">C</span><span>Change O<sub>2</sub> to just O on the left</span></button>
+    </div>
+    <div id="fb"></div>`;
+  const FB = {
+    a:`<div class="note warn"><span class="tag">Uh oh! You took the bait</span><p>This is the most common mistake and it looks like a simple fix. However, you can't do that because it changes what the actual chemical is. H<sub>2</sub>O<sub>2</sub> is <b>hydrogen peroxide</b>, the stuff that bleaches hair, not delicious drinkable water.</p><div class="mols"><figure>${mol('H2O',1.3)}<figcaption>water, H₂O</figcaption></figure><figure>${mol('H2O2',1.3)}<figcaption>peroxide, H₂O₂</figcaption></figure></div><p>Try another answer.</p></div>`,
+    c:`<div class="note warn"><span class="tag">Sneaky, but not quite</span><p>The oxygen in air comes in pairs (diatomic), O<sub>2</sub>. Writing a lone O describes a different substance than the one used to burn in the reaction. Avoid changing a subscript (little number). Try another answer.</p></div>`,
+    b:`<div class="note good"><span class="tag">Perfect!</span><p>A coefficient (big number) in front means <b>more molecules</b> of the same H<sub>2</sub>O (water). Now our oxygens are balanced!</p></div>
+       <div class="rule">
+         <div><span class="small">Subscript (little number)</span><span class="big">H<sub><em class="sb">2</em></sub>O</span><span>The recipe for <b>one</b> molecule. Changing it creates a whole different chemical. <b>Don't touch it!</b></span></div>
+         <div><span class="small">Coefficient (big number)</span><span class="big"><em>2</em> H<sub>2</sub>O</span><span><b>How many</b> molecules there are. This is the only number you're allowed to change when balancing.</span></div>
+       </div>
+       <button class="btn" id="next">But wait, why do the number of atoms have to match?</button>`
+  };
+  mcq(FB,'b',ok=>{state.trapFirst=!ok;},3);
+}
+
+/* ---------- step 2: the rule behind the rule (Important) ---------- */
+function s2(){
+  stage.innerHTML = `
+    <span class="kicker">Why it's important</span>
+    <h2>The budget of the universe</h2>
+    <p>Quick vibe check. You burn a big log in a campfire. All that's left is a small pile of ash that weighs way less than the log. <b>Where did the missing mass go?</b></p>
+    <div class="choices">
+      <button class="choice" data-k="a"><span class="k">A</span><span>It was destroyed in the fire</span></button>
+      <button class="choice" data-k="b"><span class="k">B</span><span>It floated away as invisible gases</span></button>
+      <button class="choice" data-k="c"><span class="k">C</span><span>It turned into heat and light energy</span></button>
+    </div>
+    <div id="fb"></div>`;
+  const tail=`<div class="note info"><span class="tag">The key idea</span><p><b>Atoms are never created or destroyed in a chemical reaction. They only rearrange.</b> In the 1780s, Antoine Lavoisier burned things inside sealed containers and weighed them. The total mass never changed. That's the law of conservation of mass.</p><p>So balancing isn't just a boring math puzzle. You're balancing the budget of the universe where every atom that goes in has to come out.</p></div><button class="btn" id="next">Now let's balance an equation yourself</button>`;
+  const FB={
+    a:`<div class="note warn"><span class="tag">Not destroyed</span><p>Fire can't just delete atoms. Well, at least not in chemistry. Try again.</p></div>`,
+    c:`<div class="note warn"><span class="tag">Close, but no</span><p>Fire does give off heat and light, but that energy comes from rearranging bonds, not from atoms vanishing. Try again.</p></div>`,
+    b:`<div class="note good"><span class="tag">Bingo!</span><p>The carbon and hydrogen in the wood grab oxygen from the air and leave as CO<sub>2</sub> and water vapor. You just can't see them in the ash. But if you trapped those gases in a jar and weighed them, you would see every gram comes back.</p></div>${tail}`
+  };
+  mcq(FB,'b',ok=>{state.logFirst=ok;},4);
+}
+
+/* ---------- balancer widget ---------- */
+function gcd(a,b){return b?gcd(b,a%b):a}
+function balancer(rx,{onSolved,hints}){
+  const all=[...rx.left,...rx.right];
+  const c=all.map(()=>1);
+  const MAX=6;
+  const LOCK=15000;
+  let hintIx=0, solved=false, readyAt=Date.now()+LOCK;
+  /* hint button stays grayed out for 15 s (again after each hint) so students sit with the problem first */
+  const hintState=()=>{
+    if(hintIx>=hints.length) return {label:'No more hints',off:true,pct:100};
+    const ms=readyAt-Date.now();
+    if(ms>0) return {label:`Hint unlocks in ${Math.ceil(ms/1000)}s`,off:true,pct:100-ms/LOCK*100};
+    return {label:'Give me a hint',off:false,pct:100};
+  };
+  const paintHint=hb=>{const h=hintState(); hb.textContent=h.label; hb.disabled=h.off; hb.style.background=h.off&&hintIx<hints.length?`linear-gradient(90deg,var(--accent-soft) ${h.pct}%,transparent ${h.pct}%)`:'';};
+  if(hints){ const t=setInterval(()=>{ if(solved){clearInterval(t);return;} const hb=box.querySelector('#hint'); if(hb) paintHint(hb); },250); cleanup=()=>clearInterval(t); }
+  const box=document.createElement('div'); box.className='bal';
+  function counts(side){const t={};side.forEach((sp,i)=>{const k=c[side===rx.left?i:i+rx.left.length];for(const e in sp.atoms)t[e]=(t[e]||0)+sp.atoms[e]*k});return t}
+  function render(){
+    const L=counts(rx.left), R=counts(rx.right);
+    const ok=rx.elements.every(e=>(L[e]||0)===(R[e]||0));
+    const minimal=all.reduce((g,_,i)=>gcd(g,c[i]),0)===1;
+    const spHTML=(sp,i)=>`<div class="sp"><div class="step"><button data-i="${i}" data-d="-1" aria-label="Fewer ${sp.f}" ${c[i]<=1||solved?'disabled':''}>−</button><output>${c[i]}</output><button data-i="${i}" data-d="1" aria-label="More ${sp.f}" ${c[i]>=MAX||solved?'disabled':''}>+</button></div><span class="f">${F(sp.f)}</span></div>`;
+    const side=(list,off)=>list.map((sp,j)=>spHTML(sp,j+off)).join('<span class="op">+</span>');
+    const tray=(list,off)=>list.map((sp,j)=>Array.from({length:c[j+off]},()=>mol(sp.f,.9)).join('')).join('');
+    const beam=(l,r)=>{const ang=Math.max(-18,Math.min(18,(r-l)*7));return `<svg width="120" height="44" viewBox="0 0 120 44" aria-hidden="true"><polygon points="60,20 52,40 68,40" fill="var(--muted)"/><g class="beam" style="transform:rotate(${ang}deg)"><line x1="12" y1="18" x2="108" y2="18" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><rect x="4" y="8" width="18" height="8" rx="2" fill="var(--accent)"/><rect x="98" y="8" width="18" height="8" rx="2" fill="var(--accent)"/></g></svg>`};
+    const tally=rx.elements.map(e=>{const l=L[e]||0,r=R[e]||0;return `<div class="el ${l===r?'ok':''}"><span class="nm">${rx.names[e]} ${l===r?'✓':''}</span>${beam(l,r)}<span class="ct">${l} · ${r}</span></div>`}).join('');
+    let msg='';
+    if(ok&&minimal) msg='Perfectly balanced, as all elements should be.';
+    else if(ok) msg='Balanced, but chemists use the smallest whole numbers. Could you shrink it by maybe dividing every coefficient by the same number?';
+    else {const bad=rx.elements.find(e=>(L[e]||0)!==(R[e]||0));msg=`${rx.names[bad]} doesn't match yet: ${L[bad]||0} on the left, ${R[bad]||0} on the right.`;}
+    box.innerHTML=`
+      <div class="eqrow"><div class="grp">${side(rx.left,0)}</div><div class="grp"><span class="op">→</span>${side(rx.right,rx.left.length)}</div></div>
+      <div class="tray" aria-label="Molecules on each side"><div class="side">${tray(rx.left,0)}</div><span class="arrow">→</span><div class="side">${tray(rx.right,rx.left.length)}</div></div>
+      <div class="tally" style="--n:${rx.elements.length}">${tally}</div>
+      <p class="small" style="text-align:center">Each scale shows atoms on the left · atoms on the right.</p>
+      <p class="status ${ok&&minimal?'ok':''}">${msg}</p>
+      ${hints&&!solved?`<div class="row"><button class="btn ghost" id="hint"></button></div><div id="hints">${hints.slice(0,hintIx).map(h=>`<div class="note info"><span class="tag">Hint</span><p>${h}</p></div>`).join('')}</div>`:''}`;
+    box.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;c[i]=Math.max(1,Math.min(MAX,c[i]+ +b.dataset.d));render();}));
+    const hb=box.querySelector('#hint'); if(hb){ paintHint(hb); hb.addEventListener('click',()=>{if(hintState().off) return; hintIx++;state.hints=hintIx;readyAt=Date.now()+LOCK;render();}); }
+    if(ok&&minimal&&!solved){solved=true;sfx('right');render();onSolved(c.slice());}
+  }
+  render();
+  return box;
+}
+
+/* ---------- step 3: balance water ---------- */
+function s3(){
+  stage.innerHTML = `
+    <span class="kicker">Step 3: Balance it</span>
+    <h2>Balance the equation by changing only the coefficients (big numbers)</h2>
+    <div class="note info"><span class="tag">The strat</span><ol class="strat">
+      <li>Assume every molecule has a 1 in front of it and count the number of atoms for each element on both sides.</li>
+      <li>Pick an element that doesn't match and try to change the coefficient on a molecule to fix it.<p><i>Pro Tip: try changing the coefficients on the most complicated molecules first and the simplest ones last.</i></p></li> 
+      <li>Recount everything, since fixing one element can break the balance of another.</li>
+      <li>Repeat until there are the same number of atoms for each element on each side.</li></ol></div>
+    <p>Use the + and − buttons. Watch the molecules pile up and try to get the scales to level out.</p>
+    <div id="w"></div><div id="done"></div>`;
+  const rx={elements:['H','O'],names:{H:'Hydrogen',O:'Oxygen'},
+    left:[{f:'H2',atoms:{H:2}},{f:'O2',atoms:{O:2}}], right:[{f:'H2O',atoms:{H:2,O:1}}]};
+  stage.querySelector('#w').appendChild(balancer(rx,{onSolved(){
+    stage.querySelector('#done').innerHTML=`<div class="note good"><span class="tag">Nice</span><p><b>2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O.</b> Fixing oxygen broke hydrogen, so you went back and fixed hydrogen too. That back-and-forth is how real balancing works.</p><p class="small">This exact reaction powered the Space Shuttle's main engines as liquid hydrogen and oxygen burned into pure water vapor.</p></div><button class="btn" id="next">Now something slightly more spicy</button>`;
+    stage.querySelector('#next').addEventListener('click',()=>go(5));
+  }}));
+}
+
+/* ---------- step 4: methane, fewer supports ---------- */
+function s4(){
+  stage.innerHTML = `
+    <h2>A challenger appears! Cooking with a gas stove</h2>
+    <p>Natural gas is methane, CH<sub>4</sub>. When it burns, it makes carbon dioxide and water. Let's run the same strat, count, fix one element with a coefficient, recount, repeat. The hint button unlocks after 15 seconds if you really need it, but stare at it and try yourself first!</p>
+    <div id="w"></div><div id="done"></div>`;
+  const rx={elements:['C','H','O'],names:{C:'Carbon',H:'Hydrogen',O:'Oxygen'},
+    left:[{f:'CH4',atoms:{C:1,H:4}},{f:'O2',atoms:{O:2}}], right:[{f:'CO2',atoms:{C:1,O:2}},{f:'H2O',atoms:{H:2,O:1}}]};
+  stage.querySelector('#w').appendChild(balancer(rx,{hints:[
+    'Carbon is already 1 on each side. Leave it alone.',
+    'Hydrogen: CH<sub>4</sub> has 4 H. How many H<sub>2</sub>O molecules hold 4 H?',
+    `Pro tip: save oxygen for last since it's the simplest. Count every O on the right, then pick the O<sub>2</sub> number that matches.`
+  ], onSolved(){
+    const h=state.hints;
+    const tag=h===0?'Solved with zero hints':`Solved with ${h} hint${h>1?'s':''}`;
+    stage.querySelector('#done').innerHTML=`<div class="note good"><span class="tag">${tag}</span><p><b>CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O.</b> Notice you never touched a subscript. Methane stayed methane and water stayed water.</p></div><button class="btn" id="next">So why do we care?</button>`;
+    stage.querySelector('#next').addEventListener('click',()=>go(6));
+  }}));
+}
+
+/* ---------- step 6: why it matters to you (meaningful, relevant, empowering) ---------- */
+const WORLDS={
+  med:['Medicine','Pharmaceutical researchers use balanced equations to know exactly how much of each ingredient to load, so the medicine comes out at the right dose with no toxic leftovers. Get the ratio wrong and a pill can be useless or dangerous.'],
+  space:['Space','Rocket engineers start from 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O to work out how much oxygen to carry for every tank of hydrogen. Every extra kilogram has to be lifted into orbit.'],
+  cars:['Cars','Classic airbags fire 2 NaN<sub>3</sub> → 2 Na + 3 N<sub>2</sub>. The balanced equation tells engineers exactly how much powder makes enough gas to catch you, in about 30 milliseconds, without blowing up in your face.'],
+  climate:['Climate','Burning one gallon of gasoline (about 6 pounds) releases about 20 pounds of CO<sub>2</sub>. Heavier than the gas itself? Yep: the oxygen comes from the air. Only a balanced equation lets you predict that.'],
+  food:['Cooking','Baking soda plus an acid makes CO<sub>2</sub> bubbles, and that\'s what makes pancakes rise. Too little acid and the leftover baking soda tastes soapy. A recipe is a balanced equation with better branding.']
+};
+function s6(){
+  stage.innerHTML = `
+    <span class="kicker">Why do we care?</span>
+    <h2>Your body runs balanced reactions every time you breathe</h2>
+    <p>Your cells burn sugar (glucose - C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>) to get the energy you use to run, think, and read this very sentence:</p>
+    <p class="eq" style="font-size:clamp(17px,4.6vw,24px)">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub> → 6 CO<sub>2</sub> + 6 H<sub>2</sub>O</p>
+    <p><b>Use the coefficients</b> (big numbers): for every 1 glucose molecule your body burns, how many CO<sub>2</sub> molecules do you breathe out?</p>
+    <div class="choices">
+      <button class="choice" data-k="a"><span class="k">A</span><span>1</span></button>
+      <button class="choice" data-k="b"><span class="k">B</span><span>6</span></button>
+      <button class="choice" data-k="c"><span class="k">C</span><span>12</span></button>
+    </div>
+    <div id="fb"></div><div id="worlds"></div>`;
+  const reveal=()=>{
+    const w=stage.querySelector('#worlds');
+    w.innerHTML=`<span class="kicker">Where this happens in the real world</span>
+      <p><b>Where would this matter to you?</b> Pick one.</p>
+      <div class="chips">${Object.entries(WORLDS).map(([k,[l]])=>`<button class="chip" data-w="${k}">${l}</button>`).join('')}</div>
+      <div id="wfb"></div>`;
+    w.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+      w.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+      state.world=b.dataset.w;
+      w.querySelector('#wfb').innerHTML=`<div class="note info" style="margin-top:12px"><span class="tag">${WORLDS[b.dataset.w][0]}</span><p>${WORLDS[b.dataset.w][1]}</p></div>
+        <div class="note gold" style="margin-top:12px"><span class="tag">You just leveled up your skills</span><p>Look at what you can do now. If I hand you two ingredients, you can predict exactly what comes out, and how much of each. That's the blueprint for how stuff gets made, and a critical step for stoichiometry, which we'll use a ton for later chemistry problems.</p></div>
+        <button class="btn" id="next" style="margin-top:12px">See how you did</button>`;
+      w.querySelector('#next').addEventListener('click',()=>go(7));
+    }));
+  };
+  const FB={
+    a:`<div class="note warn"><span class="tag">Read the coefficient</span><p>The 1 in front of glucose is just for one molecule. Look at the number in front of CO<sub>2</sub>. Try again.</p></div>`,
+    c:`<div class="note warn"><span class="tag">Don't take the bait</span><p>That 12 is a subscript (little number) inside glucose: it's how many H atoms are in one sugar molecule. The coefficient (big number) in front of CO<sub>2</sub> is what counts molecules. Try again.</p></div>`,
+    b:`<div class="note good"><span class="tag">Six, from the coefficient</span><p>You just made a prediction about your own body from one equation! Fun fact: when you burn fat, most of that mass leaves your body as CO<sub>2</sub> you breathe out. Every atom is still accounted for.</p></div>`
+  };
+  let first=true;
+  stage.querySelectorAll('.choices .choice').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k; first=false;
+    b.classList.add(k==='b'?'right':'wrong'); b.disabled=true;
+    answerSfx(k==='b');
+    if(k==='b'){ stage.querySelectorAll('.choices .choice').forEach(x=>x.disabled=true); reveal(); }
+    stage.querySelector('#fb').innerHTML=FB[k];
+  }));
+}
+
+/* ---------- step 7: calibration + recap + bonus invite ---------- */
+function s7(){
+  const checks=[
+    [!state.trapFirst,`Didn't fall for the trap`,'Took the bait'],
+    [state.hints===0,'Methane, no hints',`Methane, ${state.hints} hint${state.hints>1?'s':''}`],
+    [state.logFirst,'Nailed the campfire question','Missed the campfire at first']
+  ];
+  const score=checks.filter(c=>c[0]).length;
+  const stats=checks.map(([ok,y,n])=>`<div class="stat ${ok?'ok':'miss'}"><b>${ok?'✓':'✗'}</b><span>${ok?y:n}</span></div>`).join('');
+  const cb=state.confBefore;
+  let calib;
+  if(cb>=3 && state.trapFirst) calib=`You came in feeling <b>${CONF[cb-1][1]}</b> and still took the bait. That's not a knock on you. It's why it's called a trap: confidence and accuracy aren't the same thing, and now you can tell them apart.`;
+  else if(cb>=3 && score>=2) calib=`You came in feeling <b>${CONF[cb-1][1]}</b>, and you backed it up. Your confidence matched what you could actually do. That's a skill in itself.`;
+  else if(cb<=2 && score>=2) calib=`You came in feeling <b>${CONF[cb-1][1]}</b>, then got ${score} of 3 right on the first try. You knew more than you thought. Trust that next time.`;
+  else calib=`You came in feeling <b>${CONF[cb-1][1]}</b>, and that was honest: some of this was new. The good news is you now know exactly which move to watch for.`;
+  stage.innerHTML = `
+    <h2>Your confidence vs. what you actually did</h2>
+    <div class="stats">${stats}</div>
+    <div class="note info"><span class="tag">Calibration check</span><p>${calib}</p></div>
+    <p><b>How confident are you now?</b></p>
+    ${confPicker('ca')}
+    <div id="cmp"></div>
+    <div class="note info"><span class="tag">What you learned</span>
+      <ul class="recap">
+        <li><b>Subscripts (little numbers)</b> are the recipe for one molecule. Changing them makes a different chemical.</li>
+        <li><b>Coefficients (big numbers)</b> count molecules. They're the only numbers you change.</li>
+        <li>Atoms of an element = <b>coefficient × subscript</b>, added up across that side.</li>
+        <li>To balance: count, fix one element with a coefficient, recount, repeat.</li>
+        <li>Equations must balance because <b>atoms are conserved</b>. Nothing appears or disappears.</li>
+      </ul>
+    </div>
+    <div class="note gold"><span class="tag">Optional bonus round</span><p>You start with 60 seconds. No hints, no scales. Every correct answer gives you 5 extra seconds and makes the next one harder. Every wrong answer costs you 5 seconds. Fast <i>and</i> careful wins.</p><button class="btn gold" id="bonus">Start the 60-second challenge</button></div>
+    <button class="btn ghost" id="again">Start over</button>`;
+  wireConf('ca',v=>{
+    state.confAfter=v;
+    const b=CONF[cb-1][1], a=CONF[v-1][1];
+    const line = v>cb ? 'Nice. And you have the receipts to back it up.' : v===cb ? 'Same as before, and now you know why the rule exists.' : 'Totally fine. Try the stove reaction again tomorrow, since spacing out practice helps it stick.';
+    stage.querySelector('#cmp').innerHTML=`<div class="compare"><span>${b}</span>→<span>${a}</span></div><p class="small" style="text-align:center">${line}</p>`;
+  });
+  stage.querySelector('#bonus').addEventListener('click',()=>go(8));
+  stage.querySelector('#again').addEventListener('click',()=>{reset();go(0);});
+}
+
+/* ---------- bonus: equation generator ---------- */
+const ORDER=['C','H','N','O'];
+const NAMES={C:'Carbon',H:'Hydrogen',N:'Nitrogen',O:'Oxygen'};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=atoms=>ORDER.filter(e=>atoms[e]).map(e=>e+(atoms[e]>1?atoms[e]:'')).join('');
+/* difficulty ladder: more molecules, more elements, bigger answers */
+const TIERS=[
+  {sp:3,el:2,sub:2,need:2,cap:2},
+  {sp:3,el:2,sub:2,need:2,cap:2},
+  {sp:3,el:2,sub:2,need:2,cap:3},
+  {sp:3,el:2,sub:3,need:3,cap:4},
+  {sp:4,el:3,sub:3,need:2,cap:4},
+  {sp:4,el:3,sub:3,need:3,cap:6},
+  {sp:4,el:3,sub:4,need:4,cap:8},
+  {sp:5,el:4,sub:3,need:3,cap:6},
+  {sp:5,el:4,sub:4,need:5,cap:9}
+];
+/* null space of the atom-count matrix; returns the unique smallest whole-number answer or null */
+function solve(species,nl,els){
+  const n=species.length;
+  const M=els.map(e=>species.map((s,j)=>(s[e]||0)*(j<nl?1:-1)));
+  const piv=[]; let r=0;
+  for(let col=0;col<n&&r<M.length;col++){
+    let p=-1; for(let i=r;i<M.length;i++) if(Math.abs(M[i][col])>1e-9){p=i;break;}
+    if(p<0) continue;
+    [M[r],M[p]]=[M[p],M[r]];
+    const d=M[r][col]; for(let k=0;k<n;k++) M[r][k]/=d;
+    for(let i=0;i<M.length;i++) if(i!==r&&Math.abs(M[i][col])>1e-9){const f=M[i][col]; for(let k=0;k<n;k++) M[i][k]-=f*M[r][k];}
+    piv.push(col); r++;
+  }
+  if(n-piv.length!==1) return null;
+  const free=[...Array(n).keys()].find(c=>!piv.includes(c));
+  const v=Array(n).fill(0); v[free]=1;
+  piv.forEach((c,i)=>{v[c]=-M[i][free];});
+  if(v.some(x=>x<=1e-9)) return null;
+  for(let k=1;k<=360;k++){
+    const w=v.map(x=>x*k);
+    if(w.every(x=>Math.abs(x-Math.round(x))<1e-6)){
+      let ints=w.map(Math.round); const g=ints.reduce(gcd); return ints.map(x=>x/g);
+    }
+  }
+  return null;
+}
+function makePuzzle(level){
+  const t=TIERS[Math.min(level,TIERS.length-1)];
+  for(let tries=0;tries<4000;tries++){
+    const n=t.sp;
+    const nl=n===3?ri(1,2):n===4?2:ri(2,3);
+    const els=shuffle(ORDER).slice(0,t.el);
+    const species=[], seen=new Set();
+    let bad=false;
+    for(let j=0;j<n;j++){
+      const k=Math.min(els.length,Math.random()<.25?3:ri(1,2));
+      const pick=shuffle(els).slice(0,k), atoms={};
+      pick.forEach(e=>atoms[e]=ri(1,t.sub));
+      if(k===1) atoms[pick[0]]=pick[0]==='C'?1:2; // pure elements look like the real ones: H2, N2, O2, C
+      const f=fmt(atoms); if(seen.has(f)){bad=true;break;} seen.add(f); species.push(atoms);
+    }
+    if(bad) continue;
+    const L=species.slice(0,nl), R=species.slice(nl);
+    if(!els.every(e=>L.some(s=>s[e])&&R.some(s=>s[e]))) continue;
+    const ans=solve(species,nl,els);
+    if(!ans) continue;
+    const mx=Math.max(...ans);
+    if(mx>t.cap||mx<t.need) continue;
+    return {level, nl, els, species, ans};
+  }
+  return null;
+}
+
+/* ---------- bonus: 60-second round ---------- */
+function s8(){
+  const DUR=60, PEN=5, GAIN=5, MAXC=9;
+  let left=DUR, solved=0, score=0, streak=0, misses=0, running=true, puzzle=null, c=[];
+  let last=performance.now();
+  stage.innerHTML = `
+    <span class="kicker" style="color:var(--gold)">Bonus round</span>
+    <div class="hud"><div id="hT"><b id="t">60</b><span>Seconds</span></div><div><b id="sc">0</b><span>Score</span></div><div><b id="st">0</b><span>Streak</span></div></div>
+    <div class="timebar"><i id="tb" style="width:100%"></i></div>
+    <div id="pz"></div>`;
+  const pz=stage.querySelector('#pz');
+  const tick=setInterval(()=>{
+    const now=performance.now(); left-=(now-last)/1000; last=now;
+    if(left<=0){left=0; end();}
+    drawHud();
+  },100);
+  cleanup=()=>{clearInterval(tick);running=false;stopMusic();};
+  startMusic();
+  function drawHud(){
+    if(!running) return; // the results screen has replaced the HUD
+    stage.querySelector('#t').textContent=Math.ceil(left);
+    stage.querySelector('#hT').classList.toggle('low',left<=10);
+    stage.querySelector('#tb').style.width=Math.min(100,left/DUR*100)+'%';
+    stage.querySelector('#sc').textContent=score;
+    stage.querySelector('#st').textContent=streak;
+  }
+  function next(){
+    puzzle=makePuzzle(solved);
+    if(!puzzle){ puzzle=makePuzzle(Math.max(0,solved-1)); }
+    c=puzzle.species.map(()=>1);
+    draw('');
+  }
+  function draw(msg,cls){
+    const p=puzzle;
+    const spHTML=(s,i)=>`<div class="sp"><div class="step"><button data-i="${i}" data-d="-1" aria-label="Fewer ${fmt(s)}" ${c[i]<=1?'disabled':''}>−</button><output>${c[i]}</output><button data-i="${i}" data-d="1" aria-label="More ${fmt(s)}" ${c[i]>=MAXC?'disabled':''}>+</button></div><span class="f">${F(fmt(s))}</span></div>`;
+    const side=(a,b)=>p.species.slice(a,b).map((s,j)=>spHTML(s,j+a)).join('<span class="op">+</span>');
+    const tier=Math.min(p.level,TIERS.length-1)+1;
+    pz.innerHTML=`<div class="bal">
+      <p class="small" style="text-align:center">Level ${p.level+1}${tier===TIERS.length?' · final boss':''} · worth ${10*tier} pts</p>
+      <div class="eqrow"><div class="grp">${side(0,p.nl)}</div><div class="grp"><span class="op">→</span>${side(p.nl,p.species.length)}</div></div>
+      <p class="status ${cls||''}" id="msg">${msg}</p>
+      <button class="btn gold" id="lock" style="align-self:center">Lock it in</button>
+      <p class="small" style="text-align:center">Count it yourself. Smallest whole numbers only.</p></div>`;
+    pz.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;c[i]=Math.max(1,Math.min(MAXC,c[i]+ +b.dataset.d));draw('');}));
+    pz.querySelector('#lock').addEventListener('click',lock);
+  }
+  function lock(){
+    if(!running) return;
+    const p=puzzle, sum={};
+    p.species.forEach((s,j)=>{for(const e in s) sum[e]=(sum[e]||0)+s[e]*c[j]*(j<p.nl?1:-1);});
+    const bad=p.els.find(e=>sum[e]!==0);
+    const minimal=c.reduce(gcd)===1;
+    if(!bad&&minimal){
+      const tier=Math.min(p.level,TIERS.length-1)+1;
+      streak++; solved++; score+=10*tier+5*(streak-1); left+=GAIN; sfx('right');
+      next(); pz.querySelector('#msg').innerHTML=`+${10*tier+5*(streak-1)} pts · +${GAIN} seconds${streak>1?` · ${streak} in a row`:''}. Next one's harder.`; pz.querySelector('#msg').className='status ok';
+    } else {
+      streak=0; misses++; left=Math.max(0,left-PEN); sfx('wrong');
+      const why=bad?`${NAMES[bad]} doesn't match.`:'Balanced, but not the smallest numbers.';
+      draw(`${why} −${PEN} seconds.`,'bad');
+      stage.querySelector('.hud').classList.remove('penalty'); void stage.offsetWidth; stage.querySelector('.hud').classList.add('penalty');
+      if(left<=0) end();
+    }
+    drawHud();
+  }
+  function end(){
+    if(!running) return;
+    running=false; clearInterval(tick); stopMusic(); sfx('gameend');
+    let best=0; try{best=+localStorage.getItem('subscript-trap-best')||0; if(score>best) localStorage.setItem('subscript-trap-best',score);}catch(e){}
+    const acc=solved+misses?Math.round(solved/(solved+misses)*100):0;
+    const verdict = misses===0&&solved>0 ? 'Zero misses. Careful and fast. That\'s the whole game.' :
+      misses>solved ? 'More misses than solves. Speed is costing you: slow down and count each element once before you lock it in.' :
+      'Solid. Every correct answer bought you 5 seconds and every miss cost you 5, so a careful recount usually beats a fast guess.';
+    stage.innerHTML=`
+      <span class="kicker" style="color:var(--gold)">Bonus round</span>
+      <h2>Time! ${solved} solved</h2>
+      <div class="stats"><div class="stat"><b>${score}</b><span>Score</span></div><div class="stat"><b>${solved?Math.min(solved,TIERS.length):'–'}</b><span>Highest level</span></div><div class="stat"><b>${acc}%</b><span>Accuracy</span></div></div>
+      ${score>best&&best>0?`<div class="note good"><span class="tag">New best</span><p>You beat your old score of ${best}.</p></div>`:best?`<p class="small">Your best: ${Math.max(best,score)}</p>`:''}
+      <div class="note gold"><span class="tag">Speed vs. care</span><p>${verdict}</p></div>
+      <div class="row"><button class="btn gold" id="again">Run it back</button><button class="btn ghost" id="home">Back to the lesson</button></div>`;
+    stage.querySelector('#again').addEventListener('click',()=>go(8));
+    stage.querySelector('#home').addEventListener('click',()=>go(7));
+  }
+  next(); drawHud();
+}
+
+const STEPS=[s0,sCount,s1,s2,s3,s4,s6,s7,s8];
+go(0);
+})();
+</script>
+</body>
+</html>
+
+
