@@ -9,11 +9,13 @@ Current build: `2026-05-06.01`
 - Home (student submit page): `/submit/` (served by `index.html`)
 - Admin panel: `/submit/admin.php`
 - Student queue view: `/submit/stats.php`
+- Shorts library (search tutorial videos by topic): `/submit/shorts.html`
+- Video requests (admin): `/submit/video-requests.php`
 
 ## How It Works
 
 1. A student submits a username + image from `index.html` to `upload.php`.
-2. `upload.php` validates security checks, stores the image in `uploadedImages/`, classifies the screenshot server-side with OpenAI, and appends an entry to `logs/submissions.json`.
+2. `upload.php` validates security checks, stores the image in `uploadedImages/`, classifies the screenshot server-side with the `gpt-6-astra` deployment on Azure, and appends an entry to `logs/submissions.json`.
 3. Students view the live queue in `stats.php`, which polls `queue.php` every few seconds.
 4. Admins manage the queue in `admin.php` (mark done, delete entries, post to Discord forum, or run lottery spin).
 5. Queue and spin state are file-based JSON in `logs/` (no database required).
@@ -32,8 +34,8 @@ Current build: `2026-05-06.01`
 
 - `homework_classifier.php` provides `classifyHomeworkScreenshot($imageInput)`.
 - Classification happens only server-side after upload validation and after the image is saved.
-- The OpenAI API key is read from `chatGPTKey`; it is never sent to browser JavaScript.
-- The classifier uses `gpt-5.4-mini` with low verbosity and strict JSON schema output.
+- The Azure API key is read from `azureOpenAIKey`; it is never sent to browser JavaScript.
+- The classifier calls the `gpt-6-astra` deployment on the `officehoursmay2026-resource` Azure resource (Responses API) with low verbosity and strict JSON schema output. The endpoint and deployment name are the `HOMEWORK_CLASSIFIER_ENDPOINT` and `HOMEWORK_CLASSIFIER_MODEL` constants in `homework_classifier.php`.
 - The model is instructed to classify only. It must not solve the submitted homework problem.
 - Successful classifications are stored on the queue entry as `homework_classification`.
 - Failed classifications are stored as `homework_classification_error`, so uploads can still enter the queue even if classification fails.
@@ -80,6 +82,19 @@ Current build: `2026-05-06.01`
 - Supports public upvotes via `POST queue.php?upvote=1`.
 - Upvotes have a per-question global 3-minute cooldown. Once a specific question is upvoted, only that question is locked until its timer expires.
 - If a winner is selected by admin, the page animates a spin wheel based on saved `logs/spin.json` data.
+
+## Shorts Library (`shorts.html`)
+
+Students search Actual Education's YouTube Shorts and TikToks by topic, and ask for a video when the topic is missing.
+
+- The library is `shorts-library.json`, a hand-grouped static file: one entry per topic, with its YouTube parts (`yt`), TikTok videos (`tt`), search keywords (`k`) and transcript text (`t`). Each video has a label (`l`), id and length in seconds (`s`).
+- New videos do not appear on their own. Add them to `shorts-library.json`. Text in `t` is lowercased, with common words dropped and a trailing plural "s" trimmed, to match how `shorts.html` reads the search box.
+- Searching happens in the browser: topic titles and keywords first (typos tolerated), then topics whose transcript mentions the phrase.
+- `shorts.html?q=chain+rule` opens with that search already run.
+- When nothing matches, the request box leads the page. Requests post to `request-video.php` (CSRF token, honeypot, 3 to 80 characters, no links, 8 requests per hour per IP).
+- Requests are counted per topic in `logs/video_requests.json`. Similar wordings share one topic ("the chain rule", "chain rules video please"), and each requester counts once per topic. Requester IPs are stored only as salted hashes.
+- Admins see the ranked list at `video-requests.php` (same login as `admin.php`), can download it as CSV, and remove a topic once the video is made.
+- `video_requests_lib.php` holds the storage helpers shared by both PHP files.
 
 ## Admin Side (`admin.php`)
 
@@ -144,6 +159,11 @@ The queue prioritizes shorter and lower-grade questions after normal time-growth
 - `GET upload.php?action=csrf` -> `{ "token": "..." }`
 - `POST upload.php` -> HTML success/error page
 
+### `request-video.php`
+
+- `GET request-video.php?action=csrf` -> `{ "token": "..." }`
+- `POST request-video.php` (`topic`, optional `subject`, `csrf`) -> `{ "ok": true, "count": N, "already": false }`
+
 ### `queue.php`
 
 - `GET queue.php` -> sanitized public queue entries
@@ -165,6 +185,8 @@ Public queue responses include only safe classification fields:
 - `logs/submissions.json` - queue source of truth
 - `logs/spin.json` - latest spin event for wheel animation
 - `logs/upvote_rate.json` - upvote cooldown timestamps keyed by question entry key
+- `logs/video_requests.json` - requested video topics and their counts
+- `shorts-library.json` - the shorts library (tracked in git, edited by hand)
 - `rate_limit/` - submit cooldown marker files by IP
 - `logs/*.log` - operational/error logs
 
@@ -217,12 +239,14 @@ Define these in your server environment (or via a `.env` loader if your stack us
   - YouTube Data API key used to build timestamped live links in admin Discord posts.
 - `YOUTUBE_CHANNEL_ID` (optional)
   - Channel ID paired with `YOUTUBE_API_KEY` for live stream lookup.
-- `chatGPTKey` (required for classification)
-  - OpenAI API key used only by server-side PHP classification.
+- `azureOpenAIKey` (required for classification)
+  - Azure resource key (Keys and Endpoint, KEY 1) used only by server-side PHP classification.
+- `chatGPTKey` (no longer used)
+  - OpenAI direct API key the classifier used before the move to Azure; kept only for rollback.
 
 Notes:
 - At least one admin key must exist: `CONNECT_QUEUE_ADMIN_KEY` or `CONNECT_ADMIN_SECRET`.
-- If `chatGPTKey` is configured through PHP-FPM pool `env[...]`, restart PHP-FPM after changing it.
+- If `azureOpenAIKey` is configured through PHP-FPM pool `env[...]`, restart PHP-FPM after changing it.
 - Keep all webhook URLs and keys out of source control.
 
 ## Notes

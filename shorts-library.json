@@ -1,0 +1,2154 @@
+{
+ "updated": "2026-12-03",
+ "subjects": [
+  "Algebra & Precalc",
+  "Trigonometry",
+  "Calculus",
+  "Physics",
+  "Chemistry",
+  "SAT & College"
+ ],
+ "topics": [
+  {
+   "id": "chain-rule",
+   "title": "Chain Rule",
+   "subject": "Calculus",
+   "k": [
+    "derivative",
+    "derivatives",
+    "differentiation",
+    "composite functions",
+    "double chain rule",
+    "nested functions",
+    "outside inside",
+    "power rule",
+    "ap calculus ab"
+   ],
+   "views": 265042,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "_SuBqYj9EKE",
+     "s": 59
+    },
+    {
+     "l": "Part 2: double chain rule",
+     "id": "fk72XyYxdao",
+     "s": 60
+    },
+    {
+     "l": "Complete guide",
+     "id": "NIywqBn4gyU",
+     "s": 160
+    }
+   ],
+   "tt": [
+    {
+     "l": "Chain rule",
+     "id": "7299746006034402602",
+     "s": 159
+    },
+    {
+     "l": "Double chain rule",
+     "id": "7300676570165857579",
+     "s": 86
+    }
+   ],
+   "t": "taking derivative sometime youll run complicated function way foil entire expression power rule each term see get stupid messy dealing higher exponent better way tackle derivative using chain rule sure youve seen described fancy math equation kind scary dont worry here trick make easy anytime see messy expression take derivative try think make derivative easier replace box example dont know derivative 4x squared plus 3 fifth know derivative something fifth 5 time something fourth thank power rule replace 4x squared plus 3 box take derivative lot easier give 5 time box fourth everything come price price pay using trick must multiply answer derivative what inside box case pretty easy since derivative 4x squared plus 3 8x last step plug back 4x squared plus 3 box done try taking derivative sin cubed 10 x 2 type trig function rewrite sin cubed s 10 x 2 thir make easier see outermost operation case see life lot easier taking derivative something thir call box s 10 x 2 take derivative give 3 box 2 after plugging back 3 sin 2 10 x 2 dont forget still multiply derivative inside box taking derivative inside box isnt simple dont know derivative s 10 x 2 however know derivative s something cosine something call 10x s new box take derivative s box give cosine box plug 10 x 2 back dont forget still multiply derivative new box luckily derivative 10 x2 easy become 20x left bring everything together combine some term give final answer below here understand chain rule calculus taking derivative sometime youll run complicated function way foil entire expression power rule each term see get stupid messy dealing higher exponent better way tackle derivative using chain rule sure youve seen described fancy math equation kind scary dont worry here trick make easy anytime see messy expression take derivative try think make derivative easier replace box example dont know derivative 4x 3 fifth know derivative something fifth 5 something fourth thank power rule replace 4x 3 box take derivative lot easier give 5 box fourth everything come price price pay using trick must multiply answer derivative what inside box case pretty easy since derivative 4x 3 8x last step plug back 4x 3 box done note did same formal math definition chain rule found derivative y respect x first finding derivative y boxe multiplying derivative inside box xs make little harder sometime run even more complicated expression require double triple chain rule dont worry process still same start outermost operation keep track deep chain try taking derivative sin 10x type trig function rewrite sin sin 10x third make easier see outermost operation case see life lot easier taking derivative something third call box sin 10x take derivative give 3 box second after plugging back 3 sin 10x dont forget still multiply derivative inside box case taking derivative inside box isnt simple dont know derivative sine 10x squared however know derivative sine something cosine something call 10x squared new box take derivative sine box give cosine box plug 10x squared back dont forget still multiply derivative new box luckily derivative 10x squared easy become 20x left bring everything together combine some term give final answer below note using nested boxe same using formal chain rule definition case add another level chain end still cancel dy dx use chain rule calculus nice use chain rule calculus apcalc apcalculusab apcalculusbc calc tutor math mathtrick mathtrick math tutorial mathtutor derivative use double chain rule calculus calculus apcalcab apcalculus apcalc apcalculusbc tutor mathtutor mathtutorial mathtutorial"
+  },
+  {
+   "id": "implicit-differentiation",
+   "title": "Implicit Differentiation",
+   "subject": "Calculus",
+   "k": [
+    "derivative",
+    "derivatives",
+    "dy/dx",
+    "dy dx",
+    "implicit",
+    "differentiate"
+   ],
+   "views": 273352,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "tulk0-Xnig8",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7000834406889917701",
+     "s": 58
+    }
+   ],
+   "t": "simple implicit differentiation math mathtrick mathtutor mathtutorial calculus derivative calc apcalc apcalculus"
+  },
+  {
+   "id": "limit-definition-derivative",
+   "title": "Limit Definition of a Derivative",
+   "subject": "Calculus",
+   "k": [
+    "derivative",
+    "derivatives",
+    "limits",
+    "difference quotient",
+    "first principles",
+    "f(x+h)",
+    "definition of the derivative",
+    "slope of tangent line"
+   ],
+   "views": 88184,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "zGJ_ha8XLsg",
+     "s": 60
+    },
+    {
+     "l": "Part 2",
+     "id": "FfjnKRHXUTM",
+     "s": 60
+    },
+    {
+     "l": "Complete guide",
+     "id": "mWSeSvx8lTo",
+     "s": 159
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7339918050302414122",
+     "s": 158
+    }
+   ],
+   "t": "consider function f point located some x coordinate x such yvalue f ofx consider another point b located distance h x coordinate x plus h yvalue f x plus h draw line between point point b called secant line slope secant line equal average rate change function between point point b wanted write slope formula y2 y1 f ofx h x x2 x1 x h x equal h while average slope good estimate overall rate change point point b see pretty bad estimating slope closer point function isnt increasing nearly quickly way better estimate slope point move point b closer did until b next each other formula give slope tangent line instantaneous rate change value derivative point getting b close mean making horizontal distance between point h smaller smaller until basically zero actually zero way represent math writing slope equation limit h approache zero end same thing limit definition derivative consider using limit definition find derivative 3x 2 first thing write f ofx 3x 2 mean f x h equal 3 x h 2 plug limit formula see set h equal 0 0 0 bad happen mean more work try some algebra trick first kick thing off first expanding x plus h 2 x 2 2xh h 2 distribute three cancel term point factor h every term top end canceling h denominator set h equal z longer dividing 0 get nice answer derivative 6x here understand limit definition derivative know probably used seeing written scary math hieroglyphic look piece piece actually pretty easy consider function f point located some x coordinate x such y value f ofx wanted see general direction function consider another point b located distance h x coordinate x plus h y value f x plus h draw line between point point b called seeant line slope seeant line equal average rate change function between point point b wanted write slope formula y2 y1 fx plus h fx x2 x1 x h x equal h while average slope good estimate overall rate change point point b see pretty bad estimating slope closer point function isnt increasing nearly quickly way better estimate slope point move point b closer did until b next each other formula give slope tangent line instantaneous rate change value derivative point getting b close mean making horizontal distance between point h smaller smaller until basically zero actually zero cant find slope between point top each other turn way represent math writing slope equation limit h approache zero end same thing limit definition derivative enough theory actual homework problem consider using limit definition find derivative 3x 2 first thing write f ofx 3x 2 mean f x h equal 3 x h 2 plug limit formula see set h equal zero 0 bad happen mean more work try some algebra trick first kick thing off first expanding x h 2 x 2 2 xh h2 distribute 3 cancel term point factor h every term top end canceling h denominator set h equal zero longer dividing zero get nice answer derivative 6x spoiler alert same answer using super simple power rule polomial give 6x dont ask why make learn hard way first supposed build character something understand limit definition derivative nice understand limit definition derivative apcalc apcalculus calculus apcalculusab apcalculusbc apcalcexam math mathtutor tutorial derivative slope graphing mathematic mathhack limit"
+  },
+  {
+   "id": "what-a-derivative-is",
+   "title": "What a Derivative Is",
+   "subject": "Calculus",
+   "k": [
+    "derivative",
+    "derivatives",
+    "slope",
+    "rate of change",
+    "tangent line",
+    "intro to derivatives"
+   ],
+   "views": 151900,
+   "yt": [],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7333666678380727594",
+     "s": 57
+    }
+   ],
+   "t": "understand derivative follow onlocklearning part 2 more great ai celebrity explanation calculus apcalcab apcalculus apcalculusbc apcalculusab math mathtutor tutor ai"
+  },
+  {
+   "id": "graph-derivative",
+   "title": "Graphing f'(x) from f(x)",
+   "subject": "Calculus",
+   "k": [
+    "derivative graph",
+    "graph the derivative",
+    "f prime",
+    "sketch derivative",
+    "slope graph",
+    "derivatives",
+    "graphing derivatives"
+   ],
+   "views": 339445,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "zMg8giysJ5E",
+     "s": 58
+    },
+    {
+     "l": "Part 2",
+     "id": "zuDSbVXgQOw",
+     "s": 42
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7337276903860030766",
+     "s": 103
+    }
+   ],
+   "t": "important thing remember making graph f prime x derivative slope f x graph say value f prime graph whatever slope f graph looking graph f x figure slope doing different point whenever see type problem first instinct find graph f x flat since slope zero value f prime graph zero sneak peek call critical point calculus example see graph flat part both x equal 3 x equal 0 x equal 3 since slope zero value f prime graph zero next step see slope doing between critical point look between x equal 3 x equal 0 see slope start increase positive before decreasing again back zero graph f prime show curve whose value same behavior growth positive number decreasing back zero between xal 0 xal positive 3 see slope goe zero more negative before coming back zero graph f prime show curve whose value start zero goe negative come back zero x equal pos 3 graphing nend behavior pretty clear see xal pos3 slope get more more positive graphing frime x after xal positive3 value end more more positive looking left xal 3 slope get more more negative graph value frime x more more negative left x3 graph fime x f ofx graph nice graph f x f x apcalc apcalculus calculus apcalculusab apcalculusbc apcalcexam math mathtutor tutorial derivative slope graphing mathematic"
+  },
+  {
+   "id": "related-rates",
+   "title": "Related Rates",
+   "subject": "Calculus",
+   "k": [
+    "derivatives",
+    "word problems",
+    "rate of change",
+    "ladder",
+    "balloon",
+    "dv/dt",
+    "implicit differentiation"
+   ],
+   "views": 271322,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "S2GSx1cicgs",
+     "s": 38
+    },
+    {
+     "l": "Part 2",
+     "id": "xonyA0eHF4w",
+     "s": 58
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7062469916745731374",
+     "s": 107
+    }
+   ],
+   "t": "here solve related rate inverted cone radius 5 inche top height seven inche figure rate water drained water level three inche deep surface level falling rate negative eight inche per second best strategy solving related rate problem first draw picture label variable figure rate given rate trying case trying figure rate water drained change volume change time dvdt given rate height water container falling dhdt negative eight once rate variable v h find equation relate case volume cone know third pi r squared h however before go any further make sure equation only rate variable v h order rid other variable r find another relation put term either v h case go way back geometry remember inscribed triangle ratio side triangle same looking triangle created water level within cone compared whole cone mean r h equal 5 7 give r equal 5 7 h plug r original equation volume simplify little bit next step implicitly take derivative both side derivative v become dv derivative h cubed become 3h squared dh next step divide both side dt rate dv dt dh dt problem know change height water level htt 8 plug trying figure change volume height equal three plug h solve dv dt mean water leaving cone 115 inche per second solve related rate calculus math mathtrick mathtutor mathtutorial calculus apcalc apcalculus calculus1 derivative relatedrate"
+  },
+  {
+   "id": "mean-value-theorem",
+   "title": "Mean Value Theorem (MVT)",
+   "subject": "Calculus",
+   "k": [
+    "mvt",
+    "rolle's theorem",
+    "rolles theorem",
+    "average rate of change",
+    "theorems"
+   ],
+   "views": 58920,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "W6-68kdDqVg",
+     "s": 45
+    },
+    {
+     "l": "Part 2",
+     "id": "x6g8Er8u6YE",
+     "s": 30
+    }
+   ],
+   "tt": [
+    {
+     "l": "MVT and Rolle's theorem",
+     "id": "7107101183872978218",
+     "s": 75
+    }
+   ],
+   "t": "here make sense mean value theorem lot time youll given technical definition bunch different fancy math word honestly kind hard understand break down simpler term make sense mean value theorem say function f continuous differentiable mean function doesnt break either dividing zero taking square root negative number look point function x value b y value f f b must some point between x value c such slope function c same thing derivative function c equal average slope between point b called slope secant line remember equation slope between point y2 minus y1 x2 minus x1 case f b minus f b minus get useful special case called roll theorem point b same y value f equal f b since average slope between point equal zero mean must exist another point x equal c slope function equal zero remember slope equal zero called critical point useful proving must some sort min max critical point between b there simpler way understand mean value theorem rule mean value theorem mvt rolle theorem math calculus calc apcalc apcalculus apcalculusbc mathhack mathtrick mvt mathematic"
+  },
+  {
+   "id": "intermediate-value-theorem",
+   "title": "Intermediate Value Theorem (IVT)",
+   "subject": "Calculus",
+   "k": [
+    "ivt",
+    "continuity",
+    "continuous function",
+    "theorems"
+   ],
+   "views": 86008,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "Be00vxRULAY",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7122141189419044138",
+     "s": 60
+    }
+   ],
+   "t": "here make sense intermediate value theorem intermediate value theorem ivt say function f continuous between x value x equal x equal b consider y value point f f b any y value between f f b call c exist some value x between b such y value function f x equal c may asking yourself why useful ivt pretty dope proving function root root function crosse x axis y value function equal zero prove function continuous between point b those point b above below x axis ivt say x axis y equal zero between y value f f b must exist some value x between b such y value function equal zero theorem only guarantee least x value happen see example happen multiple time make sense intermediate value theorem understand intermediate value theorem ivt math calculus calc apcalc apcalculus mathtrick mathhack mathematic ivt simplemath"
+  },
+  {
+   "id": "u-substitution",
+   "title": "U-Substitution for Integrals",
+   "subject": "Calculus",
+   "k": [
+    "u sub",
+    "usub",
+    "u-sub",
+    "integration",
+    "integral",
+    "integrals",
+    "antiderivative",
+    "substitution",
+    "integration by substitution"
+   ],
+   "views": 47639,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "n5me4bNbcks",
+     "s": 59
+    },
+    {
+     "l": "Part 2",
+     "id": "r9lE7WSJvgg",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7073944171479846186",
+     "s": 121
+    }
+   ],
+   "t": "given pretty complicated looking integral trying solve goal u substitution turn integral more simple already know solve case know integral cosine x sine x while dont know integral cosine 4x cubed call 4x cubed u implicitly derive both side d u equal 12x squared dx solve dx dividing both side 12x squared next step replace 4x cubed u replace dx d u 12x squared pick u notice x squared du term cancel other x squared integral simplifying bit 2 3 integral cosine u d u point havent rid xs didnt choose u mean may another technique called integration part important plug back u until after weve done integral simple integral evaluate integral cosine u sine u since original integral had nothing u term x plug back 4x cubed answer 2 3 sine 4x cubed plus c try something little bit more difficult huge cluster integral again use u substitution make simple case kind tricky determine thing choose good trick pick u such derivative d u show somewhere else integral case choose x fourth plus 5 u mean d u 4x third dx solving dx d u 4x third substituting u x fourth plus five d u four x third dx notice again x cubed du term cancel x cubed top integral lot simpler 1 4 integral d u u seventh alway write integral straight exponent call u negative seven easy integral use power rule mean raise power 1 divide new power give 1 4 u negative 6 negative six plug back x fourth plus five simplifying little bit final answer negative 1 24 time x fourth plus five sixth use u substitution messy interval u substitution messy integral calculus math mathtrick mathtutor calculus apcalc apcalculus calculus1 calculus2 integral"
+  },
+  {
+   "id": "area-between-curves",
+   "title": "Area Between Two Curves",
+   "subject": "Calculus",
+   "k": [
+    "integral",
+    "integrals",
+    "integration",
+    "area under a curve",
+    "definite integral",
+    "top minus bottom"
+   ],
+   "views": 71582,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "MOxcF2OfMMY",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7065448006514117935",
+     "s": 80
+    }
+   ],
+   "t": "general strategy take integral b top function minus bottom function first thing figure endpoint b endpoint function intersect set function equal each other notice quadratic factor x plus 6 x minus 1 intersection point occur negative six endpoint determine function top function bottom order pick x value between endpoint case choose 0 check see higher value first function come negative wherea second function come positive five since second function greater value y point zero top function y equal x minus 1 bottom function plug endpoint integral alway make sure smaller endpoint bigger endpoint plug top function minus bottom function simplify little bit evaluate definite integral get plugging endpoint 19 6 plugging other endpoint negative 6 negative 54 subtracting 2 final answer 343 6 find area between curve math mathtrick mathtutor mathtutorial calculus apcalc apcalculus calculus1 integral integration"
+  },
+  {
+   "id": "volumes-of-revolution",
+   "title": "Volumes of Revolution (Washer Method)",
+   "subject": "Calculus",
+   "k": [
+    "washer method",
+    "disk method",
+    "disc method",
+    "solids of revolution",
+    "solid of revolution",
+    "volume",
+    "integral",
+    "integrals",
+    "rotate around axis",
+    "axis of rotation",
+    "calc 2",
+    "ap calculus bc"
+   ],
+   "views": 124818,
+   "yt": [
+    {
+     "l": "Part 1: simple",
+     "id": "k9CtMvfMvaI",
+     "s": 110
+    },
+    {
+     "l": "Part 2: harder",
+     "id": "S0yihVLeMds",
+     "s": 84
+    },
+    {
+     "l": "Part 3: even harder",
+     "id": "LTMKLAebWOM",
+     "s": 63
+    },
+    {
+     "l": "Part 4: vertical axis",
+     "id": "8AHP2cI8hHE",
+     "s": 89
+    }
+   ],
+   "tt": [
+    {
+     "l": "Part 1",
+     "id": "7602402997984939319",
+     "s": 109
+    },
+    {
+     "l": "Part 2: harder",
+     "id": "7603462412250909966",
+     "s": 83
+    },
+    {
+     "l": "Part 3: even harder",
+     "id": "7606941304014048525",
+     "s": 63
+    },
+    {
+     "l": "Part 4: vertical axis",
+     "id": "7607740991411408141",
+     "s": 89
+    }
+   ],
+   "t": "here solve volume revolution example use washer method cuz honestly shell method suck cope avoiding tricky integral anyway hardest part type problem setting integral break down three easy step figure differential bound inner outer radius start simple example first job find differential usually either dx dy choosing depend axis rotation easy remember axis horizontal x axis use dx axis rotation vertical y axis use dy axis rotation horizontal mean use dx move bound describe same variable differential case bound given x equal 1 x equal 3 matche same variable using dx gucci final step determine inner outer radius measure distance axis rotation edge shape revolved question gap between region axis rotation gap alway inner radius simple shape connect axis rotation wont hollow middle part case inner radius zero looking outer radius find y distance rotation axis outer edge function y equal x squared plus four key thing remember whatever radius only use same type variable differential since using dx outer radius term x x squared plus four plug basically done absolute last step simplify integral sometime messy lock crank through calculus golden nice make thing slightly harder case given bound ops flipped script shifting axis rotation dont trip covered first determine differential axis rotation horizontal mean use dx find bound since using dx find x point describe shape rotated set function equal each other some light work find intersection point case intersect x 1 x 1 bound last part thing tricky figuring put down inner outer radius remember both measure distance axis rotation using dx distance only use x variable inner radius see distance alway least three x axis plus y distance x axis lower function since y distance x axis same y value lower function x 2 2 mean inner radius total 3 x 2 2 x 2 5 use same strat finding outer radius 3 y value outer function 4 x 2 give 7 x 2 left plug everything formula grind bit through integral done nice here another example finding volume revolution make student rage quit start off problem look easy mode since revolving around horizontal line mean use dx frie already bag gave bound x equal zero x equal three thing spicy trying figure inner outer radius drawing picture come clutch graph see light work figure inner radius distance top function y equal 12 axis rotation y equal 15 alway distance three outer radius sweatier though distance axis rotation down lower function see total distance axis rotation down x axis 15 distance lower function down x axis same y coordinate function 9 minus x squared subtract big distance smaller distance missing outer radius end 6 plus x squared left plug everything maybe chat gpt integral done nice rotate around vertical axis run same strat switch thing variable starting off know differential dy since dealing vertical axis rotation find bound might tempted put 0 3 dont take bait 0 3 term x using dy mean bound term y draw region see 0 3 term x lead 0 9 term y bound y 0 y 9 moving inner outer radius pretty easy see distance axis rotation first function alway 2 put down inner radius trying figure outer radius however little harder see distance outer function alway least y axis plus whatever x distance y axis outer function x distance y axis same xcoordinate function y 9 x 2 rearrange function solve x give unk 9 y mean total outer radius 2 plus unk 9 y notice outer radius only use y variable matche nicely dy using integral mix xs ys integral something sus go back check work final step plug everything steamroll through integral done volume revolution solve volume revolution calculus pt 1 math precalc mathtutor mathtrick function tutor mathhack ap mathtrick calculus apcalculus apcalc solve harder volume revolution mathtutor ap apcalculus apcalc video continue washer method more advanced setup bound arent given axis rotation shifted setup usually break problem one short youll learn choose correct differential axis shifted find bound solving intersection measure inner outer radius moved axis why radii must use same variable differential avoid most common washer method mistake walk through using dx axis rotation horizontal finding bound setting function equal measuring radius total distance rotation axis building inner outer radius expression correctly plugging everything washer formula finishing strong perfect calculus 2 ap calculus bc college calculus exam homework prep pro tip radius alway mean distance axis function itself save before next calc test calculus apcalculus calc2 mathhelp student mathshort math precalc solve even harder volume revolution mathtutor ap apcalculus apcalc video continue washer method more advanced setup bound arent given axis rotation shifted setup usually break problem one short youll learn choose correct differential axis shifted find bound solving intersection measure inner outer radius moved axis why radii must use same variable differential avoid most common washer method mistake walk through using dx axis rotation horizontal finding bound setting function equal measuring radius total distance rotation axis building inner outer radius expression correctly plugging everything washer formula finishing strong perfect calculus 2 ap calculus bc college calculus exam homework prep pro tip radius alway mean distance axis function itself save before next calc test calculus apcalculus calc2 mathhelp student mathshort math precalc vertical volume revolution washer method calculus mathtutorial mathtutor ap apcalculus apcalc calc2 mathhelp student mathshort math tutor volume revolution around vertical axis washer method start breaking brain video fixe running same strategy before switching variable smart way short youll learn why vertical axis mean must use dy why cant use x bound integrating respect y convert x bound y bound correctly find inner outer radius axis shifted why radii must match differential rearrange function solve x term y walk through avoiding classic x bound trap finding correct y bound measuring radius distance axis solving y function x building clean washer integral only ys finishing integral without mixing variable pro tip see both x y inside final integral something sus go back fix perfect calculus 2 ap calculus bc college calculus exam homework prep save before next calc test calculus volumesofrevolution washermethod apcalculus calc2 mathhelp student mathshort"
+  },
+  {
+   "id": "horizontal-asymptotes-limits",
+   "title": "Horizontal Asymptotes Using Limits",
+   "subject": "Calculus",
+   "k": [
+    "limits at infinity",
+    "limit",
+    "limits",
+    "end behavior",
+    "rational functions",
+    "asymptote",
+    "infinity"
+   ],
+   "views": 98748,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "pR8563-Dg-o",
+     "s": 59
+    },
+    {
+     "l": "Part 2",
+     "id": "65-YJPo2AVA",
+     "s": 31
+    },
+    {
+     "l": "Part 3",
+     "id": "GY099AM1-lM",
+     "s": 56
+    },
+    {
+     "l": "Part 4",
+     "id": "Ca2KyrHPC0Q",
+     "s": 56
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7157547578836405546",
+     "s": 237
+    }
+   ],
+   "t": "trick finding horizontal asymptote figure happen function x get big fancy math language written taking limit function x approache infinity limit mean plug infinity x see happen example something pretty messy simplify remembering some rule infinity anything involving infinity whether adding subtracting multiplying dividing still infinity important exception dividing number infinity alway zero long infinity divided infinity undefined case limit simplifie infinity divided infinity undefined whenever limit undefined usually mean more work algebra trick rewrite way defined good algebra trick divide both top bottom highest effective power x case x third after simplifying fraction bit take limit plugging infinity x see lot term zero since number divided infinity say function approach y equal zero thus function horizontal asymptote y equal zero here different example end having non zero horizontal asymptote time start off algebra trick divide everything highest effective power x x fourth simplify take limit infinity plugging infinity x notice far term go zero since number divided infinity leave three divided 6 simplifie 1 2 say function approach y 1 2 go far thus function horizontal asymptote y 1 2 there special case look finding horizontal asymptote occur highest effective power x top exactly more highest effective power bottom happen polynomial long division first before taking limit infinity example highest effective power top bottom difference rewrite fraction doing polynomial long division doing get look equation line 2x 4 plus remainder 12 x 2 remainder thought some error keep function away touching line focus remainder see taking limit infinity cause remainder go zero create call slant asymptote x get big remainder start disappear function look more more equation line case 2x 4 say slant asymptote y 2x 4 done keep mind even though function reduce asymptotically slanted line end behavior still infinite since line goe infinity look last type horizontal asymptote first glance seem highest effective power x eight since biggest number see exponent however square root bottom x eight end cutting effective power four square root same raising number half remember exponent rule raising power power multiplie power together mean new highest effective power 6 still more greater four bottom dont polynomial long division start dividing both top bottom x sixth simplify fraction take limit plugging infinity x doing rid lot term dividing infinity left 3 top zero bottom technically three divided zero undefined since positive negative infinity depend whether 3 divided small positive number small negative number either case function approach real number go far x become infinity say horizontal asymptote done find horizontal asymptote using limit infinity math mathhack mathtutor algebra algebra2 mathtutorial mathematic mathtrick"
+  },
+  {
+   "id": "horizontal-asymptotes-trick",
+   "title": "Horizontal Asymptotes (Quick Trick)",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "rational functions",
+    "asymptote",
+    "end behavior",
+    "degree of numerator and denominator",
+    "graphing rational functions"
+   ],
+   "views": 386938,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "GwkTXs-TH-8",
+     "s": 57
+    },
+    {
+     "l": "Part 2",
+     "id": "BIEn7f8hdrg",
+     "s": 31
+    },
+    {
+     "l": "Part 3",
+     "id": "U58X03JAegU",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7168775840698895662",
+     "s": 153
+    }
+   ],
+   "t": "here quick way find horizontal asymptote rational function warning video show four simple trick finding horizontal asymptote understand why work watch other video find using limit infinity anyway rational function fraction polynomial top bottom key finding horizontal asymptote compare highest effective power x top highest effective power x bottom case top power bottom power three top power smaller bottom power mean horizontal asymptote y equal zero next type horizontal asymptote occur highest effective power x top equal highest effective power x bottom looking function highest power both top bottom four look leading coefficient number front highest power each x take those number divide top bottom give three divided negative six simplifie negative half say horizontal asymptote y equal negative half third type asymptote occur highest effective power x top exactly more highest effective power x bottom example power top 2 power bottom happen called slant asymptote basically mean function trie approach line find equation slant asymptote line divide top bottom using polynomial long division result ignore remainder case 2x minus 4 12 divided x plus 2 remainder say slant asymptote y equal 2x minus 4 may wondering why keep saying highest effective power x cant look biggest number exponent take function example first glance seem highest effective power x both top bottom four since biggest number see exponent however square root bottom x fourth end cutting effective power only square root same raising number half remember exponent rule raising power power multiplie power together highest effective power top bigger highest effective power bottom more happen mean horizontal asymptote sum thing finding horizontal asymptote rational function look highest effective power x top versus bottom top less bottom horizontal asymptote y equal zero top equal bottom non zero horizontal asymptote dividing leading coefficient top leading coefficient bottom top bigger bottom slant asymptote find using polynomial long division finally top more power bigger bottom horizontal asymptote quick trick find horizontal asymptote rational function math mathhack mathtutor algebra algebra2 mathtutorial mathematic mathtrick"
+  },
+  {
+   "id": "vertical-asymptotes",
+   "title": "Vertical Asymptotes",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "rational functions",
+    "asymptote",
+    "holes",
+    "denominator equals zero",
+    "graphing rational functions"
+   ],
+   "views": 187785,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "AZv-kPP0EDw",
+     "s": 58
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7152234642270211374",
+     "s": 102
+    }
+   ],
+   "t": "lot time youll given function asked identify any vertical asymptote key finding vertical asymptote figure value x cause function break divide zero example see x equal whole denominator become zero dividing zero cause function blow called discontinuity say vertical asymptote x equal done sometime function little tricky require some extra work however strategy still same try find value x make denominator equal zero case factor bottom see turn x plus x minus lead believe function vertical asymptote x equal negative x equal positive since either number make denominator equal zero however careful factor top make sure nothing cancel case numerator factor x minus three x minus cancel x minus bottom called removable discontinuity see function only vertical asymptote x equal negative done find vertical asymptote function math mathematic mathtrick mathtutorial mathhack algebra prealgebra precalc tutor algebra1"
+  },
+  {
+   "id": "domain-of-functions",
+   "title": "Domain of Functions",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "domain",
+    "domain and range",
+    "interval notation",
+    "square root",
+    "denominator",
+    "restrictions",
+    "without graphing"
+   ],
+   "views": 367197,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "Ga5kFHzqIiU",
+     "s": 58
+    },
+    {
+     "l": "Part 2",
+     "id": "6eDcD0lcmVQ",
+     "s": 56
+    },
+    {
+     "l": "Part 3",
+     "id": "w2Exwjme7dY",
+     "s": 53
+    },
+    {
+     "l": "Part 4",
+     "id": "_cqqrHUT7cw",
+     "s": 28
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7435153496107650350",
+     "s": 198
+    }
+   ],
+   "t": "find domain figure number put x dont break function most high school math question only way break function first way dividing zero second taking square root negative number neither thing happening function put any number x domain real number interval notation same thing negative infinity positive infinity take look more interesting function 1x 2 see dividing zero happen x equal 2 2 only number allowed put x write domain real number except xal 2 mean writing domain interval notation skip writing negative infinity comma 2 union connect other side comma positive infinity note used parenthese interval nothing actually equal infinity nor x allowed equal make slightly harder see function another fraction check denominator see value x make divide 0 since quadratic little factoring bottom x 1 x 3 mean either xal 1 x 3 cause divide zero domain real number except 1 3 write interval notation connect three different region negative infinity tog3 union 3 to1 union1 positive infinity last rule look figuring domain making sure dont take square root negative number making sure something isnt negative number same thing checking greater equal zero trick whenever see radical take whatever inside write inequality greater equal zero solve x domain example square root 2x 6 2x 6 must greater equal zero break function doing little algebra solve x get x must greater equal 3 drawing number line pretty easy see interval notation three positive infinity three bracket x allowed equal three since squ 0 zero put together final boss battle square root fraction remembering before know write whatever inside radical inequalitie greater equal zero exception allowed divide 0 cant bottom square root equal zero writing inequality denominator greater zero working top get answer before x greater equal 3 while bottom x less five domain gotten little tricky allowed value x satisfy both condition draw inequalitie separately number line look number overlap see happen x between three five actually equal 5 writing interval notation use 3 comma 5 bracket first parenthesis end figure domain function without graphing nice find domain function without graphing precalc precalculustok math mathematic mathhack mathtutor tutor tutorial precalcus polynomial factor graphing domain function"
+  },
+  {
+   "id": "inverse-functions",
+   "title": "Inverse Functions",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "inverse",
+    "f inverse",
+    "f^-1",
+    "switch x and y",
+    "one to one",
+    "find the inverse"
+   ],
+   "views": 192447,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "sOEiNlkl79w",
+     "s": 60
+    },
+    {
+     "l": "Part 2",
+     "id": "Vmi3A19O8qs",
+     "s": 48
+    },
+    {
+     "l": "Part 3",
+     "id": "jZmVwvQdFvE",
+     "s": 40
+    },
+    {
+     "l": "Complete guide",
+     "id": "Fdtfd5pLR9c",
+     "s": 150
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7427373602263092526",
+     "s": 150
+    }
+   ],
+   "t": "lot time given function such asked find inverse first step replace f ofx left side y next step swap xs ys between both side use some fancy algebra rearrange thing solve new y case get y x 2 5 last step make sure dont lose any point replace y f the1 x inverse done inverse function basically uno reverse regular function regular function take input x plug output f ofx usually called y thought function freezer consider input x water output y ice inverse function opposite take y input output original x created using same analogy inverse function oven took ice y input output original water x illustrate fancy math language consider function f t equal c describe number crumb c left table after eating t minute case input function minute ate t output number crumb left c saw math expression f 5 equal 20 translate irl eating 5 minute leave 20 crumb table wanted know many minute ate based number crumb left table inverse function f inverse c equal t take number crumb c input give time spent eating t output case f inverse 20 equal 5 translate irl 20 crumb left table must eating 5 minute another way think inverse function operator cancel regular function take math expression example f ofx equal y make sense input x regular function f ofx produce output y operate inverse function both side inverse function left cancel regular function free x left while inverse function trap y give f inverse y equal x make sense input y inverse function produce original value x output understand inverse function nice here quick rundown inverse function lot time given function such asked find inverse first step replace f ofx left side y next step swap xs ys between both side use some fancy algebra rearrange thing solve new y case get y x 2 5 last step make sure dont lose any point replace y f the1 ofx inverse done inverse function basic basically uno reverse regular function regular function take input x plug output f ofx usually called y thought function freezer consider input x water output y ice inverse function opposite take y input output original x created using same analogy inverse function oven took ice y input output original water x illustrate fancy math language consider function f t equal c describe number crumb c left table after eating t minute case input function minute ate t output number crumb left c saw math expression f 5 equal 20 translate irl eating 5 minute leave 20 crumb table wanted know many minute ate based number crumb left table inverse function f inverse c equal t take number crumb c input give time spent eating t output case f inverse 20 equal 5 translate irl 20 crumb left table must eating 5 minute another way think inverse function operator cancel regular function take math expression example f ofx equal y make sense input x regular function f ofx produce output y operate inverse function both side inverse function left cancel regular function free x left while inverse function trap y give f inverse y equal x make sense input y inverse function produce original value x output understand inverse function nice inverse function made easy math math precalc mathtutor algebra mathematic mathhack function mathtrick mathtrick apexam calculus tutorial"
+  },
+  {
+   "id": "graph-polynomials-factored",
+   "title": "Graphing Polynomials in Factored Form",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "polynomial",
+    "polynomials",
+    "zeros",
+    "roots",
+    "multiplicity",
+    "end behavior",
+    "x intercepts",
+    "sketch graph",
+    "bounce or cross"
+   ],
+   "views": 416559,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "7n7Z_J0FIyI",
+     "s": 59
+    },
+    {
+     "l": "Part 2",
+     "id": "vhslWWlxUmk",
+     "s": 56
+    },
+    {
+     "l": "Part 3",
+     "id": "RtQ8yslB80Y",
+     "s": 56
+    },
+    {
+     "l": "Complete guide",
+     "id": "c5BwlK3EKKQ",
+     "s": 178
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7417782065447423275",
+     "s": 178
+    }
+   ],
+   "t": "first thing back root called x intercept value x make each factor equal zero usually form xus root case see root x 3 x 1 x ne 1 next thing know multiplicitie each route pretty simple require looking exponent above each factor isnt exponent remember same thing exponent see multiplicitie 3 x 3 1 x 1 2 x 1 reason theyre called multiplicitie expanded exponent see multiple same repeated root figure y intercept graph pretty easily setting x equal 0 give 3 3r 1 1 pos 27 point graph x y intercept lead last step connecting dot before connecting dot together see happen function goe off abyss otherwise known m behavior left xal negative infinity x positive infinity figure determine whether overall degree function odd even pretty simple require adding multiplicitie root 3 1 2 equal six since overall degree function even mean end behavior left same either function positive down down negative front degree function odd number n behavior different each side either down function positive down function negative since degree six even there negative front mean n behavior draw line leftmost rightmost route looking function each root consider multiplicity root multiplicity root even function bounce off x axis hit multiplicity odd cross other side multiplicity odd higher such three five seven still crosse weird looking flat part between first root x equal 1 know multiplicity even function bounce off connect y intercept 0 27 before heading back down root x equal 1 multiplicity odd function crosse heading back root x equal 3 know multiplicity three odd however odd multiplicity greater instead drawing crossing little bit flat part first here graph polinomial already factored form first thing back root called x intercept value x make each factor equal zero usually form x minus root case see root xal 3 x 1 x 1 next thing know multiplicitie each route pretty simple require looking exponent above each factor isnt exponent remember same thing exponent see multiplicitie 3 x 3 1 x 1 2 x 1 reason theyre called multiplicitie expanded exponent see multiple same repeated root figure y intercept graph pretty easily setting x equal 0 give 3 3r 1 1 positive 27 point graph x y intercept lead last step connecting dot before connecting dot together see happen function goe off abyss otherwise known m behavior left x negative infinity x positive infinity figure determine whether overall degree function odd even pretty simple require adding multiplicitie root 3 1 2 equal 6 since overall degree function even mean end behavior left same either function positive down down negative front degree function odd number n behavior different each side either down function positive down function negative since degree six even there negative front mean n behavior draw line leftmost rightmost route looking function each root consider multiplicity root multiplicity root even function bounce off x axis hit multiplicity odd cross other side multiplicity odd higher such 3 5 7 still crosse weird looking flat part between first route xal 1 know multiplicity even function bounce off connect y intercept 027 before heading back down root x pos1 multiplicity odd function crosse heading back root x pos3 know multiplicity three odd however odd multiplicity greater instead drawing crossing little bit flat part first graph polinomial factor point nice graph polynomial factored form precalc precalculustok math mathematic mathhack mathtutor tutor tutorial precalcus polynomial factor graphing"
+  },
+  {
+   "id": "factor-big-polynomials",
+   "title": "Factoring Big Polynomials",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "factoring",
+    "factor",
+    "polynomial",
+    "polynomials",
+    "synthetic division",
+    "rational root theorem",
+    "rational zero theorem",
+    "long division",
+    "cubic",
+    "quartic",
+    "higher degree",
+    "zeros",
+    "roots"
+   ],
+   "views": 175588,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "TakMGDgvsCQ",
+     "s": 60
+    },
+    {
+     "l": "Part 2",
+     "id": "6mm35VphOfE",
+     "s": 58
+    },
+    {
+     "l": "Part 3",
+     "id": "pO3CZbrobjA",
+     "s": 59
+    },
+    {
+     "l": "Full video",
+     "id": "PFMw3ymMhm4",
+     "s": 178
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7431270184905739562",
+     "s": 180
+    }
+   ],
+   "t": "plus sized polinomial asked write factored form biggest exponent x s use some easy factoring trick quadratic formula figure however polinomial goe way x 4th use synthetic division some smart guessing break down first thing guess root called zero make function equal zero find use rational root theorem figure one possible however give dumb amount possibility such plus 1 2 1 3v 2 3 4 6 12 instead take shortcut check easy root first use polinomial division sus bigger one any polinomial trying factor check see positive 1 negative root first plug x see function goe zero case trust math aa pick xal 1 indeed make function equal zero know 1 root write factor xus root know must multiplied slightly smaller polinomial equal original big polinomial find smaller polinomial use basic algebra divide both side factor found divide big polinomial factor couple option since generation full microplastic use synthetic division doing give answer 2x cub 15x 2 16x 12 go work smaller polinomial found again guess root see plus minus doesnt work time move checking next biggest route positive2 see make smaller polinomial equal zero pro tip last coefficient isnt even asked shitty question test wont work use rational root theorem test even weirder root anyway since teacher didnt wake choose violence morning work root know x 2 factor use synthetic division again divide both side x 2 find even smaller polynomial after letting math little mathing end 2x squared 11x 6 point nice quadratic lot easier factor tackle splitting middle term 12x 1x doing grouping give 2x 1 x 6 other way use quadratic equation find zero 6 1 2 however careful doing forget additional 2 multiplier writing 1 2 factor factored way down put piece back together final answer x 1 x 2 2x 1 x 6 factor big polynomial nice plus sized polinomial asked write factored form biggest exponent x s use some easy factoring trick quadratic formula figure however polinomial goe way x 4th use synthetic division some smart guessing break down first thing guess root called zero make function equal zero find use rational root theorem figure one possible however give dumb amount possibility such plus 1 2 1 3v 2 3 4 6 12 instead take shortcut check easy root first use polinomial division sus bigger one any polinomial trying factor check see positive negative root first plug x see function goe zero case trust math aa pick x1 indeed make function z know1 root write factor xus root know must multiplied slightly smaller polinomial equal original big polinomial find smaller polinomial use basic algebra divide both side factor found divide big polinomial factor couple option since generation full microplastic use synthetic division doing give answer 2x cub 15 x 2 16x 12 go work smaller polinomial found again guess rout see plus minus doesnt work time move checking next biggest route positive2 see make smaller polinomial equal zero pro tip last coefficient isnt even asked shitty question test wont work use rational root theorem test even weirder root anyway since teacher didnt wake choose violence morning work root know x 2 factor use synthetic division again divide both side x 2 find even smaller polinomial after letting math little mathing end 2x 2 11x 6 point nice quadratic lot easier factor tackle splitting middle term 2x pos 1x doing grouping give 2x 1 x 6 other way use quadratic equation find zero 6 2 however careful doing forget additional time 2 multiplier writing 1 2 factor factored way down put piece back together final answer x 1 x 2 2 x 1 x 6 factor big polinomial nice factor huge polynomial completely precalc precalculustok math mathematic mathhack mathtutor tutor tutorial precalcus polynomial factor graphing"
+  },
+  {
+   "id": "factor-quadratics",
+   "title": "Factoring Quadratics (Leading Coefficient Not 1)",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "factoring",
+    "factor",
+    "quadratic",
+    "quadratics",
+    "trinomial",
+    "trinomials",
+    "ac method",
+    "a is not 1",
+    "ax^2+bx+c"
+   ],
+   "views": 93617,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "rvPjx-ZkFrY",
+     "s": 60
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7018075079208619270",
+     "s": 68
+    }
+   ],
+   "t": "quadratic equation take first term three multiply last 16 get 48 goal figure number multiply 48 add middle number 22 starting write some factor 48 know need negative since 48 case 24 multiply 48 add 22 draw punnett square take those number had put diagonal x 2x 24x top left put first term 3x bottom put last term 16 puzzle figure what biggest thing factor row column looking first row see biggest thing factor 3x figure number row column multiply number middle looking 3x 3x x 3x 24x 8 looking lower x 2x alway check last number seeing 2 8 16 factor x 8 3x 2 factor quadratic equation first term isnt 1 math mathtrick mathtutor mathtutorial precalc algebra mathematic mathmeme"
+  },
+  {
+   "id": "completing-the-square",
+   "title": "Completing the Square",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "complete the square",
+    "quadratic",
+    "quadratics",
+    "solve quadratics",
+    "vertex form",
+    "quadratic equation"
+   ],
+   "views": 95947,
+   "yt": [
+    {
+     "l": "Completing the square",
+     "id": "7gTuKbUyZgk",
+     "s": 129
+    },
+    {
+     "l": "Hard mode",
+     "id": "IuFEhWHdmjU",
+     "s": 130
+    }
+   ],
+   "tt": [
+    {
+     "l": "Completing the square",
+     "id": "7446754508476091694",
+     "s": 129
+    },
+    {
+     "l": "Hard mode",
+     "id": "7447858258242440491",
+     "s": 129
+    }
+   ],
+   "t": "here easy way complete square solve quadratic quadratic looking equation asked solve x first step thing standard form x 2 x another number equal zero example mean adding both side x2 3x 1 equal 0 solve try factoring cooked since integer multiply 1 add three other method using ohio tier quadratic equation kind mid try completing square lowkey based other useful stuff putting quadratic vertex form anyway after equation standard form next step push term side little bit focus first term since there number front x 2 complete square easy way take middle number divide square dont actually figure thing squared yet trust process leave squared form add subtract middle term safe function harmed making video since adding subtracting same number doesnt anything change value function look first three number perfect square trinomial write first thing squared plus minus last thing squared together happy family inside parenthese squared next step simplify lonely number left outside parenthese actually doing squaring reuniting together finding common denominator add get 54s point expression easy solve algebra graph function equal z y equal vertex form quadratic solving x little algebra move 54s square root both side dont forget put plus minus after rooting finally subtract three halve both side since same denominator combine fraction answer x 3 plus 5 2 3 minus 5 done complete square root quadratic nice look complete square thing harder first coefficient isnt alway dive converting equation standard form mean subtracting 8x both side putting middle 4x squared 8x 3 0 next thing push 3 little bit focus first term goal factor whatever order make first coefficient equal case mean pulling four both term give four outside x squared 2x inside some big parenthese know drill completing square work number inside big parenthese mean taking middle number dividing putting square before adding subtracting little bit warning make sure adding subtracting still doing inside big parenthese dont simplify square yet focus first three term convert term squared take first thing squared either add subtract last thing squared package together under smaller parenthese make whole thing squared keep mind still minus squared chilling outside theyre inside big parenthese next step simplify squared rid big parenthese distributing four outside inside both thing case four stick front small parenthese while multiplying minus minus four big bad parenthese gone minus four plus three free meet simplifie minus nice algebraic expression easy solve solve x working outside mean first adding both side dividing four taking square root both side dont forget plus minus rooting finally add each side give solution x 1 1 2 1 1 2 3 2 1 2 solve harder quadratic completing square nice complete square solve quadratic precalc precalculustok math mathematic mathhack mathtutor tutorial tutor polynomial function algebra precalcus mathtrick mathtrick factoring harder completing square tutorial precalc precalculustok math mathematic mathhack mathtutor tutorial tutor polynomial function algebra precalcus mathtrick mathtrick factoring"
+  },
+  {
+   "id": "simplify-radicals",
+   "title": "Simplifying Radicals with Variables and Exponents",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "radical",
+    "radicals",
+    "square root",
+    "square roots",
+    "cube root",
+    "roots",
+    "simplify",
+    "exponents"
+   ],
+   "views": 83219,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "f1ORUhcFNmY",
+     "s": 130
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7463646891582999851",
+     "s": 130
+    }
+   ],
+   "t": "here quick way simplify radical there messy variable exponent first example root x 8 y 2 first thing put missing above radical math get lazy sometime assumed naked radical square root look term multiplied inside radical see many time goe each exponent see pull outside house case goe 8 four time write x 4th outside goe time write y 1st y outside give final answer x 4th y done make thing harder cube root some trickier exponent use same strategy see many time three go each exponent however time there remainder mean leave inside house starting off x 7th know 3 goe 7 time mean pull x squ remainder 3 7 1 mean leave x inside y 6 3 goe six time remainder pull y squ there y left inside finally looking z 2 3 doesnt go cant pull any zs z 2 stay inside house give final answer x 2 y 2 cubed root x z 2 happen there regular number inside such example use same strat write 54 something power three doing some simple math know 54 same thing 2 27 27 same thing 3 3r moving same thing seeing many time three goe each exponent lonely same thing 2 1st three doesnt go leave inside three go three time pull 3 1st working rest variable same last example give 3x 2 y 2 cub root 2x z 2 simplify radical messy variable exponent nice simplifying radical variable exponent precalc math precalculustok mathtutor tutor polynomial algebra mathhack exponent radical mathematic tutorial"
+  },
+  {
+   "id": "rational-exponents",
+   "title": "Rational (Fraction) Exponents in Radical Form",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "fractional exponents",
+    "fraction exponents",
+    "rational exponent",
+    "exponents",
+    "radical",
+    "radicals",
+    "roots",
+    "exponent rules"
+   ],
+   "views": 68302,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "UcYMGYkfwAw",
+     "s": 122
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7466673691427032366",
+     "s": 121
+    }
+   ],
+   "t": "here see exponent fraction whenever see something raised fraction dont panic trust process remember rewrite root regular exponent hack b c same thing c root b same expression different vibe example asked rewrite x 3 4s radical form use trick before write fourth root x 3r remember exponent negative basically same thing slap divided top whatever end what move youve actual number getting hit fraction exponent asked evaluate run back write 125 2 3 usual way cube root 125 squ however evaluating way aint calculating 125 squ head lowkey impossible even able lock figure 15 625 any normal human humbled pretty quick trying figure cube root fridge number 200 iq play type problem switch order root first raise exponent case know cube root 125 five light work exponent part 5 2 power get 25 done reason why math mathing rewrite exponent b c exponent multiplying each other b 1 c multiplying exponent same thing stacking aka raising exponent another exponent get usual answer raised b rooted c however since commutative property say b 1 c same thing 1 c b flip order such get raised 1 c get raised b mean c through first raise power figure exponent fraction nice rewriting fraction rational exponent radical form math tutor mathtutor algebra exponent mathematic tutorial precalc precalculustok mathtrick struggling rational exponent fraction scary dont worry youve come place quick math tutorial ill show exactly tackle exponent fraction rewriting radical form learn simple trick turn fraction exponent root regular power making complex problem breeze plus ill reveal handle negative fractional exponent panic necessary youll see why switching order root exponent thank commutative property 200 iq play perfect simplifying number 125 2 3 without doing huge calculation head ready save time avoid mental math overload boost problem solving confidence student teacher math enthusiast who want fast clear explanation fractional exponent video make sure watch way through crucial tip dont forget share follow more quick math hack study tip"
+  },
+  {
+   "id": "log-rules",
+   "title": "Log Rules",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "logarithm",
+    "logarithms",
+    "logs",
+    "log properties",
+    "properties of logs",
+    "product rule",
+    "quotient rule",
+    "power rule",
+    "ln",
+    "natural log"
+   ],
+   "views": 25417,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "nbPgurJMHmE",
+     "s": 110
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7487751040079596846",
+     "s": 109
+    }
+   ],
+   "t": "four major rule know expanding condensing logarithm first log rule know called power rule learn log c same thing c log bringing exponent top down front next product rule say log thing multiplied each other split separate log adding each other mean log b same thing log plus log b another similar rule come quotient rule say log thing dividing each other broken separate log subtracting each other log b equal log minus log b quotient rule actually come product power rule since b written 1 b use product rule split multiplication separate adding log log plus log 1 b since 1 b same thing b 1 follow power rule bring negative 1 exponent down front give same answer quotient rule did log minus log b final rule called change base formula come clutch using calculator find log weird base example far weve ignoring base writing plain log usually assumed log base 10 however base technically whatever long same base every plane log write down end reason work any log base b written generic log divided generic log b choice decide base generic log type log calculator itll default log base 10 important log rule expanding condensing nice logarithm rule made easy math math precalc mathtutor algebra mathematic mathhack function mathtrick mathtrick apexam calculus tutorial"
+  },
+  {
+   "id": "expand-condense-logs",
+   "title": "Expanding and Condensing Logs",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "logarithm",
+    "logarithms",
+    "logs",
+    "expand",
+    "condense",
+    "log properties",
+    "log rules",
+    "ln",
+    "natural log"
+   ],
+   "views": 64227,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "geTryMPP4Nw",
+     "s": 134
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7491964303579385134",
+     "s": 134
+    }
+   ],
+   "t": "easy logarithm expanding condensing math math math precalc mathtutor algebra mathematic mathhack logarithm mathtrick mathtrick apexam calculus tutorial"
+  },
+  {
+   "id": "multiply-binomials",
+   "title": "Multiplying Binomials Without FOIL",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "foil",
+    "binomial",
+    "binomials",
+    "distribute",
+    "box method",
+    "area model",
+    "multiplying polynomials",
+    "expand"
+   ],
+   "views": 7671,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "2m7tZfgVVLI",
+     "s": 60
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "6952281545134607622",
+     "s": 59
+    }
+   ],
+   "t": "here quick trick multiplying binomial binomial x plus 3 x minus four theyre called binomial bi mean nomial mean basically number each thing number multiply together common way use foil method honestly dont here better way draw line put term first binomial term second binomial left look intersection between left top multiply together x time x end x squared x time minus 4 negative 4x x time 3 3x minus 4 time positive three b minus 12 next step take term write x squared plus 3x minus 4x minus 12 final step combine term thing both x plus 3x minus 4x give minus 1x write final expression x squared minus x minus 12 nice multiply binomial without using foil method math algebra tutorial mathtrick mathteacher mathtutorial mathtutor binomial"
+  },
+  {
+   "id": "what-a-function-is",
+   "title": "What a Function Is",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "function",
+    "functions",
+    "input output",
+    "f(x)",
+    "vertical line test",
+    "function notation"
+   ],
+   "views": 529417,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "8QFGfM3nJBo",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7136005904310406446",
+     "s": 59
+    }
+   ],
+   "t": "here understand function think function microwave both take input create output microwave take packet kernel some weird voodoo magic create popcorn function take variable x some math produce output called f x little bonus input x called independent variable wherea output f x called dependent variable f x depend x common example function youve probably seen however instead y equal written y x equal 3x plus 2 math get lazy sometime reality doesnt matter letter call function f g y x 12 matter variable parenthese same variable find equation lot time youll asked evaluate function such example ask f negative 3 mean wherever see x equation replace negative 3 parenthese around final step simplify expression doing correct order operation pemda done make sense function simple way understand function math math mathematic mathtutor mathtutorial algebra algebra1"
+  },
+  {
+   "id": "solve-for-x",
+   "title": "Solving for x with Basic Algebra",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "solve for x",
+    "solving equations",
+    "linear equations",
+    "isolate the variable",
+    "algebra 1",
+    "one step two step equations"
+   ],
+   "views": 99094,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "Fm5338E-fv4",
+     "s": 58
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7059522592155176239",
+     "s": 58
+    }
+   ],
+   "t": "solve x basic algebra math mathtrick mathtutor mathtutorial algebra algebra1 mathematic mathmeme"
+  },
+  {
+   "id": "dot-products",
+   "title": "Dot Products",
+   "subject": "Algebra & Precalc",
+   "k": [
+    "dot product",
+    "vector",
+    "vectors",
+    "scalar product",
+    "components",
+    "linear algebra"
+   ],
+   "views": 63829,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "mopRGsJ8Y5Q",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7203592277422329131",
+     "s": 76
+    }
+   ],
+   "t": "dot product take amount vector pointing same direction vector b multiply together think shadow vector create vector b time length b good way start breaking vector component amount vector point same direction vector b call parallel find parallel pretty easy weve created triangle parallel adjacent side hypotenuse length call magnitude remember sohcahtoa cosine angle equal adjacent hypotenuse rearrange adjacent equal hypotenuse time cosine theta plugging magnitude hypotenuse theta angle between vector parallel equal cosine theta multiply parallel length vector b some rearranging see same classic equation dot product magnitude time magnitude b time cosine theta left plug number remember unit circle done understand dot product math physic math mathematic vector mathtutor mathtutorial multivariablecalculus physic math"
+  },
+  {
+   "id": "graph-sinusoidals",
+   "title": "Graphing Sinusoidals (Sine and Cosine Graphs)",
+   "subject": "Trigonometry",
+   "k": [
+    "sine",
+    "cosine",
+    "sin",
+    "cos",
+    "sinusoid",
+    "sinusoidal",
+    "amplitude",
+    "period",
+    "phase shift",
+    "midline",
+    "vertical shift",
+    "trig graphs",
+    "graphing trig functions"
+   ],
+   "views": 308352,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "tZyyLJgejSU",
+     "s": 59
+    },
+    {
+     "l": "Part 2",
+     "id": "yXE2k5IKwJg",
+     "s": 58
+    },
+    {
+     "l": "Part 3",
+     "id": "e3Mp3MEV7cM",
+     "s": 57
+    },
+    {
+     "l": "Part 4",
+     "id": "jnDAOoMDyjk",
+     "s": 49
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7347012972860001578",
+     "s": 229
+    }
+   ],
+   "t": "lot time youll given some sort sine cosine function such know lot number here quick trick make graphing easy first step graphing find center line equal whatever number added subtracted end function case plus draw dashed line y equal positive next step find min max function center line plus minus amplitude find amplitude look whatever number front multiplying make positive case amplitude three give max line three unit y equal four minimum three unit down y equal 2 dont worry labeling tick mark x axis coming next hard part usually teacher memorize some weird equation use period trie combine phase shift honestly suck hard remember easier way using quarter point find x value first step find starting ending point setting whatever inside parenthese equal zero setting equal 2 pi doing some algebra get pi 12 first starting point 9 pi 12 ending point dont worry reducing fraction yet trust make thing lot easier next step find midpoint between starting ending point isnt easy see average point find average adding point together dividing add 1 pi 12 9 pi 12 10 pi 12 dividing get 5 pi 12 once midpoint find quarter point halfway between midpoint either starting point ending point use averaging trick again first quarter point 1 pi 12 plus 5 pi 12 equal 6 pi 12 divided 3 pi 12 third quarter point 5 pi 12 plus 9 pi 12 equal 14 pi 12 divided 7 pi 12 know x value quarter point multiple pi 12 choose tick mark scale start labeling x axis final step calculate y value each special x value sure fire way plug each x value back original function solve however here even faster way require way less algebra remember before find x value starting point set whatever inside parenthese equal zero point already know sign doing sign zero zero see y value equal starting point x equal pi 12 same ending point x equal 9 pi 12 remember midpoint halfway between beginning end whatever inside parenthese equal halfway between zero 2 pi 1 pi since sign doing sign 1 pi know equal zero figuring rest equation give y value x equal 5 pi 12 equal first quarter point what inside parenthese halfway between zero pi pi 2 since s pi 2 1 mean y value 3 1 1 equal 2 third quarter point what inside parenthese halfway between pi 2 pi 3 pi 2 since sign 3 pi 2 ne 1 mean yval 3 1 1 equal pos4 note follow pattern whatever result sign part oscillate 0 0 negative 1 back zero there similar pattern cosine except shifted goe 1 0 nega 1 0o back keep mind save even more time final step plot point reduce any fraction x axis much possible done graph sinusoidal nice graph sinusoidal easily math math mathhack mathtutor mathtutorial precalc trig trigonometry trigonometria tutorial precalculustok mathtrick mathematic"
+  },
+  {
+   "id": "law-of-sines",
+   "title": "Law of Sines and the Ambiguous Case",
+   "subject": "Trigonometry",
+   "k": [
+    "sine rule",
+    "solving triangles",
+    "oblique triangles",
+    "ambiguous case",
+    "ssa",
+    "triangle",
+    "triangles",
+    "sin"
+   ],
+   "views": 108901,
+   "yt": [
+    {
+     "l": "Part 1: solving triangles",
+     "id": "kL-efaCp8Tc",
+     "s": 59
+    },
+    {
+     "l": "Part 2: the ambiguous case",
+     "id": "KwQADikZrAQ",
+     "s": 58
+    },
+    {
+     "l": "Solving the ambiguous case",
+     "id": "W4p0KaSdfTc",
+     "s": 59
+    },
+    {
+     "l": "Quick trick",
+     "id": "7AVhmbQ-Glk",
+     "s": 30
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7362226627683618091",
+     "s": 211
+    }
+   ],
+   "t": "here use law science solve tricky triangle problem including ambiguous case given triangle doesnt 90 somewhere mean cant use pythagorean theorem basic trig function solve triangle however new meta use either law sign law cosin figure missing side angle determining law use depend combination thing thing looking looking include three side angle use law cosin however looking include side angle use law sign law sign set fraction sign angle top length opposite side each angle bottom little bit algebra solve whatever variable missing while pretty easy most case watch solving missing angle take major l dont recognize ambiguous case triangle side angle know use law sine setting fraction sine x 25 equal sine 37 19 multiplying both side 25 using calculator give sine x equal approximately 0 79 next step take arc sine both side free x give x equal approximately 52 however looking diagram see look kind sus since angle x supposed obtuse more 90 even more solved other missing angle doing 180 52 37 give 91 third angle even bigger angle x even though definitely smaller reason why happy accident math god decided taking arc sine number only give angle 90 90 quick fix use know angle more 90 180 angle done know why work consider happened before took arc sign algebra problem sin x equal 0 79 basically asking angle x such sign angle 0 79 remember unit circle same thing asking angle x ratio opposite hypotenuse equal 0 79 since hypotenuse 1 mean opposite postive 0 79 first calculation using arc sign calculated angle 52 quadrant 1 however there another place opposite equal pos 0 79 quadrant 2 same reference angle 52 correspond total angle 180 minus 52 give correct answer 128 hidden using arc sign calculator only give angle quadrant 1 four luckily arc cosine defined quadrant 1 wont problem finding angle 90 using law cosiness doing law sign solving missing angle check see 180 minus angle arc sign make more sense another way see bigger angle even fit take example doing ark sign give 24 did 180 minus 24 156 156 plus 30 already 180 limit triangle 156 impossible use law sign wrecked ambiguous case nice use law sine ambiguous case math mathtutor precalc calculus tutorial mathhack apcalc apcalculus trigonometry mathematicstour sine cosine"
+  },
+  {
+   "id": "inverse-trig",
+   "title": "Inverse Trig Functions",
+   "subject": "Trigonometry",
+   "k": [
+    "arcsin",
+    "arccos",
+    "arctan",
+    "inverse sine",
+    "inverse cosine",
+    "inverse tangent",
+    "sin^-1",
+    "cos^-1",
+    "tan^-1",
+    "trig functions",
+    "unit circle"
+   ],
+   "views": 46952,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "wbq_P_8ry1Q",
+     "s": 36
+    },
+    {
+     "l": "Part 2",
+     "id": "iokCLeC43dk",
+     "s": 84
+    },
+    {
+     "l": "Part 3",
+     "id": "JFdFsh4xxJI",
+     "s": 60
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7597232311876275470",
+     "s": 179
+    }
+   ],
+   "t": "here deal trig function laughter inverse trig function key thing remember regular trig function look angle give ratio side wherea inverse trig function look ratio side give angle start easy mode y equal inverse sine 1 2 asking angle y such take sine angle 1 2 lock unit circle know sine 30 1 2 case angle y equal 30 radian pi six done look something slightly more spicy asked find regular cosine inverse sign 35th look pretty chopped trick think big picture what first off know inverse sign give angle call angle y taking coine angle y give ratio side triangle cosine adjacent hypotenuse figure angle y unit circle cooked isnt any angle taking sign 35th however turn dont even know angle y once take regular cosine angle y go back dealing ratio side triangle life hack whenever see regular trig inverse trig function together draw triangle based what inside inverse trig function regular trig function thing same triangle since s opposite hypotenuse inverse trig function tell triangle angle y such opposite side 3 hypotenuse 5 moving find cosine same angle y soa mean adjacent hypotenuse adjacent gone forgotten use pagorean theorem find missing side big brain move realize special 345 triangle solve final part cosine y 4 5 happen dont number stuck nightmare fuel variable turn run same strat start looking inverse part drawing triangle angle y such tangent equal x since tangent opposite adjacent x same x 1 mean opposite x adjacent 1 find sign angle y hypotenuse didnt load remembering use pythagorean theorem 1 2 x 2 c 2 taking root hypotenuse square unk 1 x 2 gg calculating sign opposite hypotenuse give x unk 1 x 2 done final boss try solving own quick hint use double angle identity first try know comment earn bonus reward discord solve regular trig function inverse trick function inverse trig regular trig function made easy math precalc mathtutor mathtrick function tutor mathhack ap trigonometry mathtutor"
+  },
+  {
+   "id": "unit-circle",
+   "title": "Trig Functions Without Memorizing the Unit Circle",
+   "subject": "Trigonometry",
+   "k": [
+    "unit circle",
+    "sin",
+    "cos",
+    "tan",
+    "sine",
+    "cosine",
+    "tangent",
+    "reference angle",
+    "reference angles",
+    "special angles",
+    "degrees",
+    "quadrants",
+    "trig values",
+    "sohcahtoa"
+   ],
+   "views": 58924,
+   "yt": [
+    {
+     "l": "Why sin(90°) = 1",
+     "id": "p8jYoRvd1-Y",
+     "s": 58
+    },
+    {
+     "l": "Why cos(180°) = -1",
+     "id": "3lGfaTIQ68M",
+     "s": 59
+    },
+    {
+     "l": "Part 1",
+     "id": "Fzt_QS1HdLs",
+     "s": 56
+    },
+    {
+     "l": "Part 2",
+     "id": "zIfPh6C_oKQ",
+     "s": 52
+    },
+    {
+     "l": "Part 3",
+     "id": "BRd92W1u8Zk",
+     "s": 55
+    },
+    {
+     "l": "Part 4: over 180°",
+     "id": "tQKTPUWhWNs",
+     "s": 47
+    }
+   ],
+   "tt": [
+    {
+     "l": "Why sin(90°) = 1",
+     "id": "6954237485723553030",
+     "s": 58
+    },
+    {
+     "l": "Why cos(180°) = -1",
+     "id": "6957030863561346309",
+     "s": 59
+    },
+    {
+     "l": "Part 1",
+     "id": "6968741813364493574",
+     "s": 56
+    },
+    {
+     "l": "Part 2",
+     "id": "6971321716589006085",
+     "s": 51
+    },
+    {
+     "l": "Part 3",
+     "id": "6974476449843580166",
+     "s": 54
+    },
+    {
+     "l": "Part 4",
+     "id": "6978736348530281733",
+     "s": 46
+    },
+    {
+     "l": "Conclusion",
+     "id": "6978781520249031942",
+     "s": 36
+    }
+   ],
+   "t": "another way remember why sin 90 1 w o memorizing unit circle math trig trigonometry mathematic mathtrick cosine tutor tutorial part 2 remember cos 180 1 w o memorizing unit circle math trig trigonometry mathematic mathtrick cosine tutor tutorial part 1 another way remember trig function w o memorizing unit circle math trig trigonometry mathematic mathtrick tutor tutorial part 2 another way remember trig function w o memorizing unit circle math trig trigonometry mathematic mathtrick tutor tutorial part 3 another way remember trig function w o memorizing unit circle math trig trigonometry mathematic mathtrick tutor tutorial part 4 another way remember trig function w o memorizing unit circle math trig trigonometry mathematic mathtrick tutor tutorial conclusion another way remember trig function w o memorizing unit circle math trig trigonometry mathematic mathtrick tutor tutorial"
+  },
+  {
+   "id": "position-time-graphs",
+   "title": "Position vs. Time Graphs",
+   "subject": "Physics",
+   "k": [
+    "kinematics",
+    "motion graphs",
+    "x vs t",
+    "x-t graph",
+    "displacement",
+    "position graph",
+    "slope is velocity",
+    "ap physics 1"
+   ],
+   "views": 83017,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "diut15PvpWo",
+     "s": 53
+    },
+    {
+     "l": "Part 2",
+     "id": "PS39w5UnD1E",
+     "s": 60
+    },
+    {
+     "l": "Part 3",
+     "id": "ZqZPxRzm__Y",
+     "s": 33
+    },
+    {
+     "l": "Original, part 1",
+     "id": "Db-icjWmwm4",
+     "s": 59
+    },
+    {
+     "l": "Original, part 2",
+     "id": "YdEVIloJ3LE",
+     "s": 58
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7231379618622639403",
+     "s": 148
+    },
+    {
+     "l": "Original, part 1",
+     "id": "6960747441507372294",
+     "s": 59
+    },
+    {
+     "l": "Original, part 2",
+     "id": "6963513950692461830",
+     "s": 58
+    }
+   ],
+   "t": "here draw position versus time graph physic lot time youll given some sort word problem such dog rocket accelerating toward moon four second after taking off rocket engine run fuel take another second dog reach maximum height 25 meter before dog deploy parachute fall back down earth constant speed 5 second draw label position versus time graph know look lot information break down specific time point first thing draw position versus time graph height why versus time t first critical time point dog ground t equal zero next critical time point four second later dog somewhere air rocket engine run fuel third critical time point second later dog reached maximum height 25 meter final time point 5 second later dog safely made back down ground connect time point three way connect time point either draw straight line between draw concave curve look happy face draw concave down curve look sad face trick knowing connecting line use look acceleration acceleration positive youll use concave curve acceleration negative youll use concave down curve there acceleration use straight line since dog rocket accelerating mean positive acceleration use concave curve connect point between t 0 t 4 second connect next time point rocket engine stopped working three option connect time point either draw straight line concave curve concave down curve consider acceleration since dog longer force rocket engine accelerating still air dog call state free fall any object free fall only acceleration due gravity 9 8 m s since acceleration negative use concave down curve final step connect last time point dog maximum height reache ground again three option draw straight line draw concave curve happy face draw concave down curve sad face since word problem state dog fall back down ground constant speed mean acceleration zero since acceleration zero use straight line connect last time point draw position versus time graph physic nice draw position vs time graph physic tutor tutorial physicsteacher physicsfun physicslesson kinematic apphysic apphysics1 apphysicscmech part 1 draw position vs time graph physic tutor tutorial physicsteacher physicsfun physicslesson kinematic doge freefall part 2 draw position vs time graph physic tutor tutorial physicsteacher physicsfun physicslesson kinematic doge freefall"
+  },
+  {
+   "id": "velocity-time-graphs",
+   "title": "Velocity vs. Time Graphs",
+   "subject": "Physics",
+   "k": [
+    "kinematics",
+    "motion graphs",
+    "v vs t",
+    "v-t graph",
+    "velocity graph",
+    "slope is acceleration",
+    "area is displacement",
+    "ap physics 1"
+   ],
+   "views": 152111,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "Dxrif7gYSyg",
+     "s": 58
+    },
+    {
+     "l": "Part 2",
+     "id": "jHBdXemOOHA",
+     "s": 46
+    },
+    {
+     "l": "Complete guide",
+     "id": "Ulkk4vT2Pmo",
+     "s": 108
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7232819451249413419",
+     "s": 107
+    }
+   ],
+   "t": "key drawing velocity graph remember velocity equal change position change time remember way back early algebra rise run slope position versus time graph may seem lot effort calculate slope everywhere position graph some quick trick save lot time consider previous problem drew position graph dog rocket ship use critical time point mark dog movement changing velocity graph use same critical time point look slope each point looking first critical time point t equal zero see slope position graph basically horizontal line mean slope zero since velocity slope position mean velocity t equal zero zero make sense most rocket ship start rest next critical time point t equal 4 rocket engine run fuel notice slope positive approximate positive 15 meter per second velocity graph t equal four put dot v equal 15 looking next critical time point t equal six dog reached maximum height slope position graph goe back horizontal line mean slope zero t equal six velocity graph put dot v equal zero look past t equal six until final time point t equal 11 dog reache ground notice slope position graph negative even more same slope way t equal six t equal 11 slope negative five velocity graph past t equal six put dot v equal negative five another dot v equal negative five t equal 11 left connect critical time point velocity graph straight line done draw velocity versus time graph position versus time graph nice here draw velocity versus time graph position versus time graph key drawing velocity graph remember velocity equal change position change time remember way back early algebra rise run slope position versus time graph may seem lot effort calculate slope everywhere position graph some quick trick save lot time consider previous problem drew position graph dog rocket ship used critical time point mark dog movement changing velocity graph use same critical time point look slope each point looking first critical time point t equal 0 see slope position graph basically horizontal line mean slope 0 since velocity slope position mean velocity t equal 0 0 make sense most rocket ship start rest next critical time point t equal 4 rocket engine run fuel notice slope positive approximate positive 15 m s velocity graph t equal 4 put dot v equal 15 looking next critical time point t equal 6 dog reached maximum height slope position graph goe back horizontal line mean slope 0 t equal 6 velocity graph put dot v equal 0 look past t equal 6 until final time point t equal 11 dog reache ground notice slope position graph negative even more same slope way t equal 6 t equal 11 slope 5 velocity graph past t equal 6 put dot v equal 5 another dot v equal 5 t equal 11 left connect critical time point velocity graph straight line done draw velocity versus time graph position versus time graph nice draw velocity vs time graph physic tutor tutorial physicstok physicsteacher physicsfun physicslesson kinematic apphysic apphysics1 apphysicsc apphysicscmechanic"
+  },
+  {
+   "id": "acceleration-time-graphs",
+   "title": "Acceleration vs. Time Graphs",
+   "subject": "Physics",
+   "k": [
+    "kinematics",
+    "motion graphs",
+    "a vs t",
+    "a-t graph",
+    "acceleration graph",
+    "ap physics 1"
+   ],
+   "views": 69755,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "D7T9_YzxTho",
+     "s": 58
+    },
+    {
+     "l": "Part 2",
+     "id": "wKzKsWePqTE",
+     "s": 58
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7240506716457143595",
+     "s": 132
+    }
+   ],
+   "t": "here draw acceleration versus time graph first thing trying draw acceleration versus time graph velocity versus time graph weve already done previous video key drawing acceleration graph remember acceleration equal change velocity change time remember way back early algebra rise run slope velocity versus time graph may seem lot effort calculate slope everywhere velocity graph some quick trick save lot time consider previous problem drew velocity graph dog rocket ship use critical time point mark dog velocity changing behavior acceleration graph use same critical time point look slope between each point look between first critical time point t equal zero t equal four notice slope velocity graph positive constant approximate slope 4 meter per second squared acceleration graph draw horizontal line between t equal 0 t equal 4 second equal four quick tip most physic classe only use horizontal line acceleration acceleration usually constant acceleration did slope change acceleration change time called jerk like jerk looking between next critical time point t equal four t equal six see slope velocity graph constant negative approximate negative eight meter per second squared draw horizontal line t equal four t equal six equal negative eight may wondering why time point t equal four slope velocity technically discontinuous t equal four slope change almost instantaneously positive slope positive four negative slope negative eight looking final time point between t equal six t equal 11 notice velocity graph horizontal line slope constant zero finishing draw straight line between t equal six t equal 11 equal zero done draw acceleration versus time graph draw acceleration vs time graph physic tutor tutorial physicstok physicsteacher physicsfun physicslesson kinematic apphysic apphysics1 apphysicsc apphysicscmechanic"
+  },
+  {
+   "id": "projectile-motion-1d",
+   "title": "1D Projectile Motion (Free Fall)",
+   "subject": "Physics",
+   "k": [
+    "kinematics",
+    "free fall",
+    "freefall",
+    "kinematic equations",
+    "thrown straight up",
+    "dropped",
+    "gravity",
+    "one dimensional motion",
+    "projectile",
+    "ap physics 1"
+   ],
+   "views": 180346,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "K9O5iqk78kk",
+     "s": 59
+    },
+    {
+     "l": "Part 2",
+     "id": "xSYeiRyOK6Y",
+     "s": 53
+    },
+    {
+     "l": "Complete guide",
+     "id": "q2buN6vYEI0",
+     "s": 169
+    }
+   ],
+   "tt": [
+    {
+     "l": "Part 2",
+     "id": "7224637209666735403",
+     "s": 51
+    },
+    {
+     "l": "Longer version",
+     "id": "7252906413138283822",
+     "s": 169
+    }
+   ],
+   "t": "example ball launched directly upward asked figure maximum height reache total time ball spend air know problem look kind scary especially massive formula sheet clue equation use some quick trick make easy trick knowing equation use see variable given problem trying solve first part problem given initial velocity 20 m s trying solve maximum height change position ground delta x last bit information given might obvious final velocity zero ball maximum height zero velocity y direction acceleration y direction 9 8 m s through formula use kinematic equation initial velocity final velocity acceleration change position left plug number little algebra solve unknown change position youll find ball reache maximum height 20 4 m try find total time ball stay air technically couple different way solve use quick trick total time object stay air equal twice amount time take object reach maximum height warning trick only work starting ending height object same since ball start ground end ground good solving time take ball reach maximum height know initial velocity final velocity acceleration due gravity looking formula only solving time given initial velocity final velocity acceleration first left plug number little algebra solve unknown time youll find ball reache maximum height 2 0 second double total time ball back down ground four second 1d projectile motion physic nice here solve 1d projectile motion problem physic example ball launched directly upward asked figure maximum height reache total time music ball spend air know problem look kind scary especially massive formula sheet clue equation use some quick trick make easy anytime see distance velocity time problem probably use four formula call kinematic equation special note delta x equation refer change position dimension specific direction dimension while x usually mean only left problem dealing down direction think delta x delta y make easier anyway trick knowing equation use see variable given problem trying solve first part problem given initial velocity 20 m s trying solve maximum height change position ground delta x last bit information given might obvious final velocity zero ball maximum height zero velocity y direction acceleration y direction 9 8 m s squared any projectile moving freely air alway experience downward acceleration due gravity through formula use kinematic equation initial velocity final velocity acceleration change position notice each formula different variable missing given solving missing variable equation use first part question find maximum height given nor trying find time t use third equation solve problem left plug number little algebra solve unknown change position youll find ball reache maximum height 20 4 m try find total time ball stay air technically couple different way solve use quick trick total time object stay air equal twice amount time take object reach maximum height warning trick only work starting ending height object same since ball start ground end ground good solving time take ball reach maximum height know initial velocity final velocity acceleration due gravity looking formula only solving time given initial velocity final velocity acceleration first left plug number little algebra solve unknown time youll find ball reache maximum height 2 0 0 second double total time ball back down ground 4 second 1d projectile motion made easy physic part 2 physic apphysic apphysics1 tutor tutorial mechanic projectilemotion kinematic 1d projectile motion made easy physic part 2 physic apphysic apphysics1 tutor tutorial mechanic projectilemotion kinematic"
+  },
+  {
+   "id": "projectile-motion-2d",
+   "title": "2D Projectile Motion",
+   "subject": "Physics",
+   "k": [
+    "kinematics",
+    "projectile",
+    "projectiles",
+    "launch angle",
+    "horizontal and vertical components",
+    "range",
+    "time of flight",
+    "launched off a cliff",
+    "two dimensional motion",
+    "kinematic equations",
+    "ap physics 1"
+   ],
+   "views": 366302,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "qKRGEkjsYbY",
+     "s": 60
+    },
+    {
+     "l": "Part 2",
+     "id": "eR-i-n-h3qA",
+     "s": 57
+    },
+    {
+     "l": "Part 3",
+     "id": "6vwRUJRiJIc",
+     "s": 39
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7254479029753875754",
+     "s": 155
+    }
+   ],
+   "t": "here solve 2d projectile motion problem physic example ball launched angle top building asked figure far ball land base building know lot number problem here general strat make easy anytime object moving both down left direction key write kinematic equation separately each direction solve time t direction plug same t other case looking distance ball travel x direction related time take ball fall y direction top building ground choosing kinematic equation solve use second problem given nor asked find final velocity next step write kinematic equation each direction writing youll notice initial velocitie x direction y direction however question given only value initial velocity 20 m s velocity point both x y direction trick break initial velocity separate x y component making triangle using trig function initial velocity x direction 20 cosine 30 degree while initial velocity y direction 20 sine 30 degree next plug variable know see solve variable dont know final x position starting x direction call initial position equal zero plug value initial velocity looking acceleration x direction zero force acting ball x direction f equal m net force zero acceleration looking y direction know final y ball hit ground equal zero while initial y top building y equal 40 again plug initial velocity looking acceleration use negative 9 8 meter per second squared any object moving freely through air feel downward acceleration y direction due gravity after simplifying little bit easier equation solve final x once time t use y direction equation solve t since time ball hit ground same time maximum distance building x final using quadratic equation get solution t equal negative t equal positive four case pick positive t value since negative t value doesnt make any sense guess unless time machine last step plug t equal 4 x direction equation give final distance 69 3 meter solve 2d project motion problem physic nice 2d projectile motion made easy physic physic apphysic apphysics1 tutor tutorial mechanic projectilemotion kinematic"
+  },
+  {
+   "id": "projectile-motion-2d-harder",
+   "title": "Harder 2D Projectile Motion",
+   "subject": "Physics",
+   "k": [
+    "kinematics",
+    "projectile",
+    "projectiles",
+    "launched at an angle",
+    "components",
+    "range",
+    "max height",
+    "two dimensional motion",
+    "kinematic equations",
+    "ap physics 1"
+   ],
+   "views": 136806,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "zRi06Mq4Urw",
+     "s": 53
+    },
+    {
+     "l": "Part 2",
+     "id": "mXFOdXQkEVs",
+     "s": 55
+    },
+    {
+     "l": "Part 3",
+     "id": "LUAn68K_rtQ",
+     "s": 55
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7258839321266949418",
+     "s": 163
+    }
+   ],
+   "t": "here solve different type 2d projectile motion problem physic example baseball hit speed 45 meter per second angle 16 degree asked figure baseball clear 2 meter tall fence 100 meter away score home run know lot number problem here general strat make easy anytime object moving both down left direction key write kinematic equation separately each direction solve time t direction plug same t other case looking y position ball make fence y position greater height fence meter home run y position related time take ball move x direction home plate fence choosing kinematic equation solve use second equation problem given nor asked find final velocity next step write kinemax equation each direction writing youll notice initial velocitie x direction y direction however question given only value initial velocity 45 meter per second velocity point both x y direction trick break initial velocity separate x y component making triangle using trig function initial velocity x direction 45 cosine 16 degree while initial velocity y direction 45 sine 16 degree next plug variable know see solve variable dont know final y position starting x direction looking ball made fence x final 100 call initial position equal zero plug value initial velocity looking acceleration x direction zero force acting ball x direction f equal m net force zero acceleration looking y direction final y actually looking while initial y equal zero again plug initial velocity looking acceleration use negative 9 8 meter per second squared any object moving freely through air feel downward acceleration y direction due gravity after simplifying little bit easier equation solve final y once time t use x direction equation solve t since time ball take travel x direction fence same time determine above fence calculating y final solving t get t equal 2 3 second last step plug t equal 2 3 y direction equation give final height 2 6 meter since 2 6 meter higher height fence 2 meter mean ball clear fence home run solve another 2d projectile motion problem physic nice harder 2d projectile motion made easy physic physic projectilemotion tutor tutorial kinematic apphysic apphysics1 physicstok physicsfun physicsteacher"
+  },
+  {
+   "id": "friction",
+   "title": "Friction",
+   "subject": "Physics",
+   "k": [
+    "static friction",
+    "kinetic friction",
+    "coefficient of friction",
+    "mu",
+    "normal force",
+    "forces",
+    "newton's laws",
+    "inclined plane",
+    "ap physics 1"
+   ],
+   "views": 186534,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "ngJQc3hJeCE",
+     "s": 46
+    },
+    {
+     "l": "Part 2",
+     "id": "EIedS7oTrBs",
+     "s": 32
+    },
+    {
+     "l": "Part 3",
+     "id": "Gt7ANgn9R0g",
+     "s": 37
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7190290839715777838",
+     "s": 115
+    }
+   ],
+   "t": "here friction physic lot time youll given object sitting rough surface asked find acceleration force friction another force applied first step draw free body diagram label force object there gravity alway point straight down equal mass time 9 8 normal force point perpendicular surface balance gravity pushing force 40 newton force friction fs alway point opposite object trying go next step calculate maximum static friction fs max determine fs max multiplying coefficient static friction mu s normal force fn give 59 newton since 40 newton pushed block less maximum static friction 59 mean block stay stuck acceleration zero calculating force friction common mistake student say must 59 newton since fs max wrong added force x direction net force negative 19 newton f equal m mean block accelerating left stuck turn static friction smart force mean only applie much need whatever direction need keep object still case static friction only need act 40 newton left balance pushing force 40 newton keep block still force friction 40 newton see happen double pushing force 80 newton case pushing force 80 newton greater maximum static friction 59 newton calculated before know block break free start moving case switch calculating kinetic friction same equation before use kinetic coefficient friction mu k following formula calculate kinetic friction equal 29 newton add force diagram solve acceleration block using sum force equal mass time acceleration 51 10 5 1 m s squared solve friction physic nice solver friction physic physic apphysic apphysics1 physicsfun physicstok physicsteacher physicsquestion tutor tutorial"
+  },
+  {
+   "id": "force-diagrams",
+   "title": "Force Diagrams and Pulleys (Newton's Second Law)",
+   "subject": "Physics",
+   "k": [
+    "free body diagram",
+    "free body diagrams",
+    "fbd",
+    "forces",
+    "newton's laws",
+    "newtons second law",
+    "f=ma",
+    "tension",
+    "pulley",
+    "pulleys",
+    "atwood machine",
+    "blocks",
+    "net force",
+    "ap physics 1"
+   ],
+   "views": 437410,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "Ae23zJwSXWU",
+     "s": 56
+    },
+    {
+     "l": "Part 2",
+     "id": "ODXCoO-P-iU",
+     "s": 60
+    },
+    {
+     "l": "Complete guide",
+     "id": "o7Kb2sI0S5I",
+     "s": 135
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7284000325722328362",
+     "s": 135
+    }
+   ],
+   "t": "block hang massless pulley while other block pulled left force 90 newton theyre asking find tension rope best way start type problem drawing force diagram each block looking first block force gravity pointing down normal force ground pointing pulling force left force tension rope trying drag back tension rope pulling back kind confusing think caused weight hanging block making more difficult pull first block left nothing connected rope thus tension rope zero lot easier pull first block looking hanging block force gravity pulling down tension rope pulling note normal force since hanging block air resting any surface next step ride newton second law sum force each direction however before good idea come some rule way positive way negative call sign convention case draw arrow combined movement both block since attached together rope call moving counterclockwise positive first block mean left positive negative looking hanging block mean positive down negative write sum force each block each direction see variable trying solve case force tension clever using physic notice any movement x direction first block same movement y direction hanging block block connected rope move together mean acceleration same other bit physic remember force tension rope same each block only difference force point opposite direction make sense newton third law talk equal opposite force using fact rearrange equation acceleration set equal each other last step some algebra solve tension rope give final answer 69 5 newton here use newton law solve force problem physic example given 5 kg block connected rope block hang massless pulley while other block pulled left force 90 newton theyre asking find tension rope best way start type problem drawing force diagram each block looking first block force gravity pointing down normal force ground pointing pulling force left force tension rope trying drag back tension rope pulling back kind confusing think caused weight hanging block making more difficult pull first block left nothing connected rope thus tension rope zero lot easier pull first block looking hanging block force gravity pulling down tension rope pulling note normal force since hanging block air resting any surface next step write newton second law sum force each direction however before good idea come some rule way positive way negative call sign convention turn doesnt matter direction call positive long same direction each block case draw arrow combined movement both block since attached together rope call moving counterclockwise positive first block mean left positive negative looking hanging block mean positive down negative write sum force each block each direction see variable trying solve case force tension clever using physic notice any movement x direction first block same movement y direction hanging block block connected rope move together mean acceleration same other bit physic remember force tension rope same each block only difference force point opposite direction make sense newton third law talk equal opposite force using fact rearrange equation acceleration set equal each other last step some algebra solve tension rope give final answer 69 5 newton use newton law solve force problem physic nice solve force diagram using newton law physic physicstok apphysic apphysics1 newtonslaw apphysicsc force tutor tutorial tutorial"
+  },
+  {
+   "id": "apparent-weight-elevators",
+   "title": "Apparent Weight in Elevators (Normal Force)",
+   "subject": "Physics",
+   "k": [
+    "normal force",
+    "elevator",
+    "elevators",
+    "scale reading",
+    "forces",
+    "newton's second law",
+    "weight",
+    "free body diagram",
+    "ap physics 1"
+   ],
+   "views": 61627,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "B447wP96AyQ",
+     "s": 59
+    },
+    {
+     "l": "Part 2",
+     "id": "CL9IldgKUao",
+     "s": 55
+    },
+    {
+     "l": "Part 3",
+     "id": "oY1ZwjlqwvA",
+     "s": 40
+    },
+    {
+     "l": "Complete guide",
+     "id": "5ApAZcsLOrk",
+     "s": 156
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7278509072226307371",
+     "s": 155
+    }
+   ],
+   "t": "lot time youll given some sort problem involving elevator either accelerating decelerating asked heavy person feel scale read key solving type problem remember normal force what measured step scale force directly related heavy person feel apparent weight consider first case 70 kg person standing scale elevator elevator rest first thing draw force diagram force gravity pointing straight down m g unknown normal force pointing straight keep person falling through elevator floor use newton second law fal ma add force set equal mass time acceleration case call anything pointing positive anything pointing down negative adding force give normal force fn minus force gravity mg equal mass time acceleration since elevator rest mean acceleration zero therefore normal force equal force gravity 686 newton note still case elevator moving constant velocity acceleration still zero last step take normal force divide g give apparent weight 70 kilogram make sense someone mass 70 kilogram feel weigh same 70 kilogram elevator isnt moving say elevator start moving upward accelerate 2 meter per second squared again draw force diagram same force gravity however normal force different acceleration isnt zero since elevator accelerating draw acceleration arrow direction look formula see sum force positive since force gravity alway constant mean normal force must bigger force gravity plugging value solvent normal force 826 newton dividing 9 8 give apparent weight 84 3 kilogram case 70 kilogram person feel weigh heavier 14 3 kilogram say elevator start slowing down reache top such decelerating meter per second squared again draw force diagram same force gravity however time acceleration negative velocity decreasing mean looking force formula normal force must less force gravity order negative acceleration plugging number normal force 546 newton dividing 9 8 get apparent weight 55 7 kilogram 14 3 kilogram lighter regular weight 70 kilogram why feel easier jump top rising elevator solve apparent weight moving elevator nice here solve apparent weight moving elevator lot time youll given some sort problem involving elevator either accelerating decelerating asked heavy person feel scale read key solving type problem remember normal force what measured step scale force directly related heavy person feel apparent weight consider first case 70 kg person standing scale elevator elevator rest first thing draw force diagram force gravity pointing straight down m g unknown normal force pointing straight keep person falling through elevator floor use newton second law f ma add force set equal mass time acceleration case call anything pointing positive anything pointing down negative adding force give normal force fn minus force gravity mg equal mass time acceleration since elevator rest mean acceleration zero therefore normal force equal force gravity 686 n note still case elevator moving constant velocity acceleration still zero last step take normal force divide g give apparent weight 70 kg make sense someone mass 70 kg feel weigh same 70 kg elevator isnt moving say elevator start moving upward accelerate 2 m s squared again draw force diagram same force gravity however normal force different acceleration isnt zero since elevator accelerating draw acceleration arrow direction look formula see sum force positive since force gravity alway constant mean normal force must bigger force gravity plugging value solving normal force 826 n dividing 9 8 give apparent weight 84 3 kg case 70 kg person feel weigh heavier 14 3 kg say elevator start slowing down reache top such decelerating 2 m s squared again draw force diagram same force gravity however time acceleration negative velocity decreasing mean looking force formula normal force must less force gravity order negative acceleration plugging number normal force 546 n dividing 9 8 get apparent weight 55 7 kg 14 3 kg lighter regular weight 70 kg why feel easier jump top rising elevator solve apparent weight moving elevator nice solve apparent weight moving elevator physic physicstok physicsfun apphysicsc apphysic tutor tutorial kinematic sciencetok"
+  },
+  {
+   "id": "impulse-collisions",
+   "title": "Impulse and Collisions",
+   "subject": "Physics",
+   "k": [
+    "impulse",
+    "momentum",
+    "average force",
+    "collision",
+    "collisions",
+    "change in momentum",
+    "impulse momentum theorem",
+    "force vs time",
+    "ap physics 1"
+   ],
+   "views": 79590,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "KvzliyVmr1U",
+     "s": 60
+    },
+    {
+     "l": "Part 2",
+     "id": "5wLaMuBcMzw",
+     "s": 45
+    },
+    {
+     "l": "Complete guide",
+     "id": "c1YdZj6MRFQ",
+     "s": 108
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7265914815032364331",
+     "s": 108
+    }
+   ],
+   "t": "anytime question talking average force applied duration collision probably use equation call impulse formula quick trick ever forget formula alway rederive newton second law f equal m rewrite acceleration change velocity change time move delta t other side cool thing impulse allow calculate average force applied object order change velocity such question kilogram ball thrown wall speed 10 meter per second bounce back same speed after contact wall 20 millisecond find average force exerted ball wall use impulse formula solve average force f plugging 2 mass 20 millisecond 0 02 second delta t since duration collision however determining delta v careful remember since velocity goe positive 10 negative 10 meter per second total change velocity actually negative 20 give f equal negative 2 000 newton make sense force wall opposite original direction ball impulse get cool showing average force collision time duration collision inversely proportional mean same object colliding coming complete stop time collision greater average force exerted during collision less vice versa why modern day car look flimsy designed crumple break many piece event crash more time take bend weaker metal mean less average force felt driver turn stronger steel car past actually less safe driver since rigid car doesnt spend any time bending lead much higher average force felt driver understand impulse physic nice here solve impulse physic anytime question talking average force applied duration collision probably use equation call impulse formula quick trick ever forget formula alway rederive newton second law f ma rewrite acceleration change velocity change time move delta t other side cool thing impulse allow calculate average force applied object order change velocity such question 2 kg ball thrown wall speed 10 m s bounce back same speed after contact wall 20 millisecond find average force exerted ball wall use impulse formula solve average force f plugging 2 mass 20 millisecond 002 second delta t since duration collision however determining delta v careful remember since velocity goe positive 10 10 m s total change velocity actually 20 give f 2 000 n make sense force wall opposite original direction ball impulse get cool showing average force collision time duration collision inversely proportional mean same object colliding coming complete stop time collision greater average force exerted during collision less vice versa why modern day car look flimsy designed crumple break many piece event crash more time take bend weaker metal mean less average force felt driver turn stronger steel car past actually less safe driver since rigid car doesnt spend any time bending lead much higher average force felt driver understand impulse physic nice understand impulse physic physic apphysic apphysics1 apphysicscmechanic physicstok physicsfun physicsteacher tutor tutorial mathtutor"
+  },
+  {
+   "id": "conservation-of-energy",
+   "title": "Conservation of Energy",
+   "subject": "Physics",
+   "k": [
+    "kinetic energy",
+    "potential energy",
+    "mechanical energy",
+    "energy conservation",
+    "work",
+    "roller coaster",
+    "ke pe",
+    "mgh",
+    "ap physics 1"
+   ],
+   "views": 132352,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "Ylqec3jKx70",
+     "s": 56
+    },
+    {
+     "l": "Part 2",
+     "id": "r4g3nctU3Xc",
+     "s": 60
+    },
+    {
+     "l": "Part 3",
+     "id": "hWlLRSL7mVQ",
+     "s": 36
+    },
+    {
+     "l": "Complete guide",
+     "id": "h6BhxNamjGc",
+     "s": 152
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7289567567847476522",
+     "s": 152
+    }
+   ],
+   "t": "here use conservation energy physic example 80 kg roller coaster start point height 200 m speed 20 m s asked figure fast roller coaster moving reache bottom point b fast moving goe back point c height 160 m key solving type problem calculate total energy point both speed height known set equal total energy another point either speed height unknown simple problem type energy kinetic potential later example add more type energy such rotational friction spring kinetic energy thought energy related fast something moving potential energy related height turn roller coaster travel point point c trade off much energy kinetic much potential conservation energy total energy alway remain same first thing calculate kinetic energy point equal 1 2 mass time velocity squar next calculate potential energy equal mass time gravity time height quick note putting number height technically measure any spot long consistent measure same spot both point point b case measure height ground call zero may see other problem height measured somewhere air thus height negative moving add con potential energy together total energy point 173 000 looking point b asked find velocity figure writing equation kinetic potential energy kinetic again 1 12 mv s v unknown leave variable potential mgh since roller coaster ground h equal z whole potential zero show potential energy transferred kinetic energy total energy point b equal 1 12 mb s conservation energy total energy point b must equal 173 000 jew total energy point left solve v give speed 65 8 m s looking point c roller coaster regained some height mean some kinetic energy shift back potential energy writing expression kinetic potential energy add together again set equal total energy point left little algebra youll see velocity point c 34 5 m use conservation energy physic nice solve physic problem using conservation energy follow friend kudu edu more full length physic tutorial free online prep classe physic physicstok apphysic apphysics1 apphysicsc apphysicscmechanic tutorial tutorial tutor science stem mathtutor physicstutor physicstutoring"
+  },
+  {
+   "id": "centripetal-acceleration",
+   "title": "Centripetal Acceleration and Circular Motion",
+   "subject": "Physics",
+   "k": [
+    "centripetal force",
+    "circular motion",
+    "uniform circular motion",
+    "v^2/r",
+    "v squared over r",
+    "banked curve",
+    "car on a curve",
+    "ap physics 1"
+   ],
+   "views": 197831,
+   "yt": [
+    {
+     "l": "Made easy",
+     "id": "lFQQ-fn63_M",
+     "s": 52
+    },
+    {
+     "l": "Example, part 1",
+     "id": "3BHTw6t9cd8",
+     "s": 55
+    },
+    {
+     "l": "Example, part 2",
+     "id": "nkBLEYlc_Z8",
+     "s": 59
+    },
+    {
+     "l": "Complete guide",
+     "id": "-_AGAhf0rrI",
+     "s": 180
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7312740401578904878",
+     "s": 196
+    }
+   ],
+   "t": "first thing learn doing typee problem cental acceleration work say car moving circle constant speed remember before acceleration equal change velocity change time may tempted say since speed constant acceleration however careful remember velocity both magnitude speed direction case direction car alway changing goe around circle mean velocity changing give rise call centripetal acceleration wanted value centuple acceleration use formula ac equal velocity squ id radius circular path looking direction acceleration think velocity changing move around circle case see velocity alway trying pulled toward center circle say centripetal acceleration point directly inward toward center rotation another cool thing having acceleration fal ma must net force same direction case moving car force friction between road tire keep moving circle wherea roller coaster normal force track pushe person heavy feel roller coaster problem start bottom drawing force diagram force gravity pointing down normal force track pointing next step draw direction acceleration since point toward center circle directly value v 2 r v 32 m s bottom write sum force equal mass time acceleration plug number after doing little algebra normal force equal 4 880 newton divide normal force 9 8 give apparent weight 498 kg much heavier original 80 kg looking find normal force top roller coaster find velocity remember before use conservation energy equate total energy bottom roller coaster total energy top mean some kinetic energy bottom converted potential energy reache top set equation little math give velocity 15 5 m s top drawing force diagram top same force gravity pointing down normal force track point down draw arrow acceleration see pointing center circle point negative direction writing sum force equal masstime acceleration everything negative plugging v squ r new velocity 15 5 doing little algebra able solve normal force 177 newton dividing 9 8 give apparent weight only 18 kg much lighter original 80 kg important note whatever speed cause normal force zero minimum speed needed keep person falling seat here understand centrial acceleration physic lot time youll given some sort roller coaster problem such 80 kg person roller coaster traveling 32 m s bottom 20 m radius loop asked determine normal force person both bottom top loop first thing learn doing type problem centrial acceleration work say car moving circle constant speed remember before acceleration equal change velocity change time may tempted say since speed constant acceleration however careful remember velocity both magnitude speed direction case direction car alway changing goe around circle mean velocity changing give rise call centrial acceleration wanted value centrial acceleration use formula ac equal velocity squar radius circular path looking direction acceleration think velocity changing move around circle case see velocity alway trying pulled toward center circle say centrial acceleration point directly inward toward center rotation another cool thing having acceleration f ma must net force same direction case moving car force friction between road tire keep moving circle wherea roller coaster normal force track pushe person heavy feel roller coaster problem start bottom drawing force diagram force gravity pointing down normal force track pointing next step draw direction acceleration since point toward center circle directly value v 2 r v 32 m s bottom write sum force equal mass time acceleration plug number after doing little algebra normal force equal 4 880 nton divide normal force 9 8 give apparent weight 498 kg much heavier original 80 kg looking find normal force top roller coaster find velocity remember before use conservation energy equate total energy bottom roller coaster total energy top mean some kinetic energy bottom converted potential energy reache top set equation little math give velocity 15 5 m s top drawing force diagram top same force gravity pointing down normal force track point down draw arrow acceleration see pointing center circle point negative direction writing sum force equal mass time acceleration everything negative plugging v 2 r new velocity 15 5 doing little algebra able solve normal force 177 newton dividing 9 8 8 give apparent weight only 18 kg much lighter original 80 kg centripetal acceleration circular motion made easy physic physicstok apphysic apphysicsc apphysics1 tutor tutorial stem centripetalforce science"
+  },
+  {
+   "id": "mirrors-and-lenses",
+   "title": "Mirrors and Lenses (Optics)",
+   "subject": "Physics",
+   "k": [
+    "optics",
+    "mirror",
+    "lens",
+    "concave",
+    "convex",
+    "converging",
+    "diverging",
+    "real image",
+    "virtual image",
+    "focal length",
+    "ray diagrams",
+    "ray diagram",
+    "thin lens equation",
+    "ap physics 2"
+   ],
+   "views": 28036,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "ZVr7uIBQEvc",
+     "s": 55
+    },
+    {
+     "l": "Part 2",
+     "id": "nWkIqFo3f94",
+     "s": 59
+    },
+    {
+     "l": "Part 3: concave vs. convex",
+     "id": "tP6LtqcX1Qw",
+     "s": 59
+    },
+    {
+     "l": "Part 4: concave vs. convex",
+     "id": "w_SCC6JhTsQ",
+     "s": 33
+    },
+    {
+     "l": "Part 5: real and virtual images",
+     "id": "aoRt2nnfWaY",
+     "s": 46
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7378984611788918059",
+     "s": 262
+    }
+   ],
+   "t": "hate trying figure mirror lense here last explanation youll finally make sense lot time youll given question there object front optical device such mirror len asked figure image key equation use trying solve problem thin len formula say object distance plus image distance equal focal length make formula super confusing figuring direction positive one negative knowing number mean determining image real virtual upright inverted trick remember whenever measuring object image direction origin measuring same direction light moving distance positive opposite negative work both mirror lense without having memorize different equation convention either light journey involving object other involving image focus object first light moving away object toward optical device measuring object compared optical device direction measure object opposite direction light moving mean object distance alway negative second phase after light hit optical device create image optical device mirror light bounce back image created left front mirror positive image distance since same direction light image created behind mirror negative image distance since measuring direction opposite light optical device len light continue move same direction started image created len positive image distance image created left len negative image distance last thing remember using trick whether focal length negative positive easy way remember anything converging f positive anything diverging f negative make weird instead saying converging diverging physic sometime f suck use word concave convex describe mirror len problem something concave converging diverging depending whether mirror len trick again think light remember parallel ray light alway bounce bend line focus optic concave think something look cave concave mirror light bounce back converge single point focus hence why called converging mirror however concave lense light keep passing through get bent different direction make diverging len note draw imaginary line backward light goe still pass through focus other side convex thing shaped other way light hit convex mirror bounce off scatter different direction make diverging mirror again draw imaginary line backward light goe still pass through focus convex len however light keep passing through bend converge single point focus similar magnifying glass make converging len beside asking image another bit information ask whether image real imaginary easy remember convention any image distance positive real while any image distance negative imaginary finally determining whether image upright inverted look magnification image distance divided object distance magnification positive image upright magnification negative image inverted use magnification see image bigger smaller whether absolute value greater bigger less smaller understand lense mirror nice lense mirror finally make sense physic apphysic physicstok tutorial physicstutor optic mirror lense"
+  },
+  {
+   "id": "balancing-equations",
+   "title": "Balancing Chemical Equations",
+   "subject": "Chemistry",
+   "k": [
+    "balance equations",
+    "balancing reactions",
+    "chemical reactions",
+    "coefficients",
+    "odd numbers",
+    "stoichiometry"
+   ],
+   "views": 773302,
+   "yt": [
+    {
+     "l": "Simple equations",
+     "id": "HZRHwIXeDOc",
+     "s": 59
+    },
+    {
+     "l": "Harder, with odd numbers",
+     "id": "P6Cucxu9vS4",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Simple equations",
+     "id": "6995256844180589829",
+     "s": 59
+    },
+    {
+     "l": "Harder, with odd numbers",
+     "id": "6996764444172782853",
+     "s": 59
+    }
+   ],
+   "t": "balance simple chemical equation tutor tutorial chemistry chemistryteacher chemistryclass quimica balance chemical reaction odd number tutor tutorial chemistry chemistryteacher chemistryclass quimica"
+  },
+  {
+   "id": "lewis-dot-structures",
+   "title": "Lewis Dot Structures",
+   "subject": "Chemistry",
+   "k": [
+    "lewis structures",
+    "lewis structure",
+    "lewis diagram",
+    "electron dot",
+    "valence electrons",
+    "octet rule",
+    "double bonds",
+    "bonding",
+    "molecules"
+   ],
+   "views": 765810,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "UHD8jGA6nAw",
+     "s": 59
+    },
+    {
+     "l": "Part 2",
+     "id": "Giupr6hcNq8",
+     "s": 42
+    },
+    {
+     "l": "Part 3: double bonds",
+     "id": "LH_k0jLaqus",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7146136405285113130",
+     "s": 165
+    }
+   ],
+   "t": "here easier way draw lewis dot structure chemistry given chemical formula first step identify individual element add total number valence electron figure many valence electron each element looking periodic table seeing column case carbon four valence electron chlorine seven since four chlorine give 28 add four single carbon total 32 valence electron take total divide give 16 bar use draw lewis diagram first step draw central atom usually first element chemical formula case carbon next step connect other element around single bar case chlorine doing see weve used four bar mean 12 left work general every atom want four bar touching while carbon already four place remaining bar around chlorine each four weve used bar done last step replace bar dont connect element together dot call unpaired electron try something harder n2h4 same thing adding total number valence electron dividing getting seven bar work starting drawing off nitrogen center connect together bar drawing hydrogen connect each nitrogen nature usually want thing symmetric see used total five bar mean bar left remember said chemistry exception hydrogen only want bar touching hydrogen diagram happy however nitrogen normal still want four place bar each nitrogen weve used seven bar every element last step again replace non connecting bar dot done sometime youll use multiple bar connect element together called double bond triple bond example no2 minus 17 valence electron nitrogen oxygen minus whole formula mean there extra electron hanging around give minus charge 18 total valence electron dividing give 9 bar work start connect central nitrogen outer oxygen next step try use remaining bar first placing outside oxygen central nitrogen weve placed enough bar oxygen each four problem run bar make nitrogen happy only three trick whenever run bar try barring non connecting bar outside element use create double triple bond central element case borrow bar oxygen doesnt matter create double bond nitrogen nitrogen four bar oxygen both four bar everyone happy perfect last step draw dot done draw lewis dot structure chemistry easier way draw lewis dot structure chemistry chemistry chem apchem apchemistry chemistry101 chemistryteacher highschool college"
+  },
+  {
+   "id": "limiting-reactants",
+   "title": "Limiting Reactants",
+   "subject": "Chemistry",
+   "k": [
+    "limiting reagent",
+    "limiting reagents",
+    "limiting reactant",
+    "excess reactant",
+    "stoichiometry",
+    "moles",
+    "mole ratio",
+    "theoretical yield",
+    "ap chemistry"
+   ],
+   "views": 108889,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "-FvRW_Ttcj0",
+     "s": 51
+    },
+    {
+     "l": "Part 2",
+     "id": "-wOeUdVwSaY",
+     "s": 54
+    },
+    {
+     "l": "Part 3",
+     "id": "qD_NNm4dpFY",
+     "s": 39
+    },
+    {
+     "l": "Complete guide",
+     "id": "CDohkDBJLMo",
+     "s": 141
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7304367035415514414",
+     "s": 141
+    }
+   ],
+   "t": "here solve limiting reactant chemistry limiting reactant baking cake recipe simple chemical equation say take egg cup flour bake cake given four egg three cup flour starting amount pretty obvious see only make cake even though enough flour make three cake run egg first use four egg bake only cake case call egg limiting reactant flour excess wanted see much flour left know cup flour mixed four egg only cup flour remain chemistry question use same strategy use stoichiometry see much final product make given starting reactant compare much final product make other starting reactant whichever reactant give less final product reaction occur limiting reactant nice starting off first pick final product calculate quick tip usually question multiple part theyre ask much certain product made while use any final product find limiting reactant check ahead see theyre ask later pick product save yourself some time example try find amount so2 made each starting reactant try using 30 g o2 first remember use stoichiometry give 40 g so2 produced instead use 35 g cs2 initial amount work give 59 g so2 produced since first reaction gave less final product reaction actually happen thus o2 limiting reactant cs2 excess second part question weve already calculated since smart picked so2 final product gave 40 g so2 nice moving third part asked amount left first see much excess reactant cs2 used use actual reaction occur instead solving amount so2 made solve amount cs2 used swap end part sto geometry equation little math solve give 24 g cs2 last step take 24 g cs2 used reaction subtract initial 35 g cs2 started give 11 g amount excess cs2 remain solve limiting reactant chemistry nice here solve limiting reactant chemistry limiting reactant baking cake recipe simple chemical equation say take egg cup flour bake cake given four egg three cup flour starting amount pretty obvious see only make cake even though enough flour make three cake run egg first use four egg bake only cake case call egg limiting reactant flour excess wanted see much flour left know cup flour mix four egg only cup flour remain chemistry question use same strategy use stochometry see much final product make given starting reactant compare much final product make other starting reactant whichever reactant give less final product reaction occur limiting reactant starting off first pick final product calculate quick tip usually question multiple part theyre ask much certain product made while use any final product find limiting reactant check ahead see theyre ask later pick product save yourself some time example try find amount so2 made each starting reactant try using 30 g o2 first remember use stochometry give 40 g so2 produced instead use 35 g cs2 initial amount work give 59 g so2 produced since first reaction gave less final product reaction actually happen thus o2 limiting reactant cs2 excess second part question weve already calculated since smart picked so2 final product gave 40 g so2 moving third part ask amount left first see much excess reactant cs2 used use actual reaction occur instead solving amount so2 made solve amount cs2 used swap end part stochometry equation little math solve give 24 g cs2 last step take 24 gram cs2 used reaction subtract initial 35 g c2 started give 11 g amount excess co2 remain solve limiting reactant chemistry nice solve limiting reactant chemistry tutor tutorial chemistry apchem apchemistry limitingreactant chem chemhelp"
+  },
+  {
+   "id": "rate-constant-units",
+   "title": "Rate Constant Units",
+   "subject": "Chemistry",
+   "k": [
+    "kinetics",
+    "rate law",
+    "rate laws",
+    "units of k",
+    "reaction order",
+    "first order",
+    "second order",
+    "zero order",
+    "ap chemistry"
+   ],
+   "views": 50669,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "B8t3PeWu9V4",
+     "s": 128
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7469474392905354539",
+     "s": 127
+    }
+   ],
+   "t": "here quick way determine unit rate constant chemistry given chemical reaction kinetic youll usually asked calculate rate constant most common mistake ops try mark point off choosing wrong unit constant way avoid phantom tax memorize unit each different reaction order honestly kind whack already way many other thing memorize chem here easy clap way live first thing first determine overall reaction order looking rate law adding exponent reactant once quick trick finding unit k take molar second divide molar whatever power reaction order example overall reaction order three third order unit k molar second divided molar third doing some light work algebra get 1 second molarity squared reason why work given rate law left side equation rate concentration reactant consumed measured molar per second mean side total unit molar per second general rate law reactant term concentration molarity measured molar figure unit k such total unit become molar per second example had molar time molar squared gave molar third mean k need 1 second molarity squared plugging check second bottom molar squared cancel molar top get answer molar second work any other reaction order such zeroth order reaction unit reactant term unit k molar second first order reaction there least molarity provided reactant term k need second get mole second done figure unit rate constant chemistry nice solve rate constant unit chemistry chemistry chemtutor chemistryteacher apchem apchemistry tutor tutorial"
+  },
+  {
+   "id": "significant-figures",
+   "title": "Significant Figures",
+   "subject": "Chemistry",
+   "k": [
+    "sig figs",
+    "sig fig",
+    "significant digits",
+    "rounding",
+    "measurement",
+    "scientific notation"
+   ],
+   "views": 71984,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "LV_ebFv0Smk",
+     "s": 59
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7208378729888894251",
+     "s": 71
+    }
+   ],
+   "t": "trick determine sig fig first see whether there decimal case decimal pretty easy start through digit left hit first non zero number place starting marker place end marker number furthest number between significant example first non zero digit hit five last digit hit final zero counting between total six significant figure here another example first digit place starting marker three decimal place place end marker last zero mean five total significant figure happen decimal number still go left place starting marker first non zero number case three however find n marker look way furthest number zero case count number between four significant figure note different previous example decimal made final zero significant determine significant figure determine significant figure science math math chemistry chemistrytutor physic physicstutor apchem mathtrick science tutorial tutor"
+  },
+  {
+   "id": "sat-speedrun",
+   "title": "SAT Speedrun Tips",
+   "subject": "SAT & College",
+   "k": [
+    "sat",
+    "sat prep",
+    "sat tips",
+    "test prep",
+    "college board",
+    "digital sat",
+    "test strategy"
+   ],
+   "views": 22684,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "3wB4lXN09HY",
+     "s": 50
+    },
+    {
+     "l": "Part 2",
+     "id": "kd3vQ_inV-s",
+     "s": 36
+    },
+    {
+     "l": "Part 3",
+     "id": "l251GVHmQ9k",
+     "s": 45
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7396933807812709674",
+     "s": 130
+    }
+   ],
+   "t": "here quick trick speedrunning sat most time read question first solve answer however sat special sometime make more sense read answer first solve question take example see scatter plot line best fit before even reading question look answer choice first notice theyre similar slope intercept equation line only difference between whether slope positive negative y inter cep positive negative looking back actual question see theyre asking equation line since line slope positive mean cant choice b d furthermore y intercept positive eliminate choice c only choice left correct answer choice figured long way picking point line 7 comma 15 3 comma 8 calculating slope equal 7 over4 1 75 plugging point find intercept 11 over4 2 75 give final equation best fit line y 1 75x 2 75 look most answer choice however take lot time honestly dont even calculate exact slope intercept since number answer choice same figure what positive what negative lot quicker happen lot sat important use skill through question quick especially earlier one more time solve harder one end take other example again number slope intercept same dont calculate look sign each negative slope positive y intercept answer must choice b sum thing save some time check answer first before solve question answer choice look basically same solve little thing make different more trick tip join discord nonprofit hosting free review session three time week twitch win 200 gift card participating answering question nice sat speedrun tip join discord free review livestream win prize sat satprep satexam sattip collegeboard apexam apcalc sattest"
+  },
+  {
+   "id": "sat-math-equations",
+   "title": "Key Math Equations for the SAT",
+   "subject": "SAT & College",
+   "k": [
+    "sat",
+    "sat math",
+    "sat prep",
+    "formulas",
+    "formula sheet",
+    "equations to memorize",
+    "test prep"
+   ],
+   "views": 43066,
+   "yt": [
+    {
+     "l": "Part 1",
+     "id": "3UlWv2xxFsg",
+     "s": 42
+    },
+    {
+     "l": "Part 2",
+     "id": "elVngOLiZXc",
+     "s": 60
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7401723055162035502",
+     "s": 101
+    }
+   ],
+   "t": "four absolutely op math weapon use shoot shot first discriminant baby brother quadratic formula hella useful solving anything involving x squ x ever see question mention phrase exactly point exactly solution set off spidey sense write discriminant equal zero solve whatever missing answer next equation rip finding x y point vertex parabola once equation standard form xo netive b 2 solve y point plugging whatever found x quick shortcut find smallest biggest value something y min max occur x third heater involve special triangle 454590 306090 memorize side 454590 go 1 squ square square 1 306090 theyre bit harder trust remember 1 2 3 1 12 1 3 blow past type question fast watch remember order matter bigger side opposite bigger angle speaking triangle last hack know pythagorean triple absolutely shred find missing side triangle instead using clunky pythagorean theorem most common one 345 51213 multiple each work 6810 91215 1024 26 valid more trick tip join discord nonprofit hosting free review session three time week twitch win 200 gift card participating answering question nice sat math equation must know guarantee perfect 800 sat satexam sattest sattestprep math math mathtutor mathtutorial mathhack mathematic"
+  },
+  {
+   "id": "college-admissions-persian-move",
+   "title": "Saving Money on College (the 'Persian Move')",
+   "subject": "SAT & College",
+   "k": [
+    "college admissions",
+    "college",
+    "tuition",
+    "community college",
+    "transfer",
+    "save money",
+    "admissions"
+   ],
+   "views": 4924,
+   "yt": [
+    {
+     "l": "Watch",
+     "id": "C9wJCYQ_JEk",
+     "s": 112
+    }
+   ],
+   "tt": [
+    {
+     "l": "Watch",
+     "id": "7475423033499421998",
+     "s": 112
+    }
+   ],
+   "t": "best school country william college princeton university best school country school thrive doesnt matter favorite thing talk time la refer persian move what move realize said wait second dont engage insanity around getting college extracurricular community know thing yeah dont deal any sort bs go enroll either pasadena city college santa monica college smc y 4 0 3 9 literally waltz ucla usc tell something did go did go school went university texa undergrad went ucla phd great last time some someone said hey gio did go ut four year one ever asked ive never asked once life persian realize save oh much intro coure 150 000 point same degree everyone else getting yep genius bargain yeah genius tell student go community college those intro classe cal 101 chem 101 dont go fancy college honestly worse lecture hall 400 kid ucla trying learn cal 1 wherea smc class 30 paying much less honestly best way college show college hey already college course mile better any sat score any gpa whatever yeah nice save 150k college persian move admission guru yourcollegeguru explain collegeadmission college collegeapp college admission guru perry kalmus drop bombshell trick getting dream school without playing high stake admission game eye opening clip learn community college transfer waltz elite universitie dodge giant lecture hall save fortune along way dont miss life changing tip any student aiming beat system"
+  }
+ ]
+}

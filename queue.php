@@ -181,6 +181,7 @@ foreach ($entries as $e) {
     'vote_growth_updated_ts' => isset($e['vote_growth_updated_ts']) ? (int)$e['vote_growth_updated_ts'] : 0,
     'vote_share_divisor' => isset($e['vote_share_divisor']) ? (int)$e['vote_share_divisor'] : 1,
     'vote_speed_multiplier' => isset($e['vote_speed_multiplier']) ? (float)$e['vote_speed_multiplier'] : 1.0,
+    'classification_default_rate' => function_exists('entry_uses_default_classification_rate') ? entry_uses_default_classification_rate($e) : (!empty($e['classification_default_rate']) || !empty($e['homework_classification_default_rate'])),
     'classification_subject' => (
       isset($classification['detected_subject']) && strcasecmp((string)$classification['detected_subject'], 'Mathematics') === 0 && isset($classification['topic']) && (string)$classification['topic'] !== ''
       ? (string)$classification['topic']

@@ -460,14 +460,14 @@ if (!$okClientRL) {
 $activeForIp = queue_count_by_ip($ip);
 if ($activeForIp >= MAX_ACTIVE_PER_IP) {
   http_response_code(429);
-  $msg = 'You already have '.(int)$activeForIp.' questions in the queue. Please wait until one is resolved before submitting another.';
+  $msg = 'You already have '.(int)$activeForIp.' questions in the queue. Please wait until one is solved before submitting another.';
   return render();
 }
 // Per-client active queue cap to stop proxy rotation from one browser/device.
 $activeForClient = queue_count_by_client_id($clientId);
 if ($activeForClient >= MAX_ACTIVE_PER_CLIENT) {
   http_response_code(429);
-  $msg = 'You already have '.(int)$activeForClient.' questions in the queue from this browser. Please wait until one is resolved before submitting another.';
+  $msg = 'You already have '.(int)$activeForClient.' questions in the queue. Please wait until one is solved before submitting another.';
   return render();
 }
 
@@ -575,6 +575,10 @@ $entry = array(
 $entry['vote_base_votes'] = queue_active_count_by_owner($entry) > 0 ? 0 : 10;
 if (isset($homeworkClassification['ok']) && $homeworkClassification['ok'] && isset($homeworkClassification['classification'])) {
   $entry['homework_classification'] = $homeworkClassification['classification'];
+  if (classification_has_unreadable_problem_text($homeworkClassification['classification'])) {
+    $entry['classification_default_rate'] = true;
+    $entry['homework_classification_default_rate'] = true;
+  }
 } else if (isset($homeworkClassification['error']) && is_array($homeworkClassification['error'])) {
   $entry['homework_classification_error'] = array(
     'code' => isset($homeworkClassification['error']['code']) ? $homeworkClassification['error']['code'] : 'classification_failed',
@@ -605,70 +609,212 @@ return render();
 
 /* ===================== VIEW: PRETTY RESPONSE ===================== */
 function render(){
-  global $success, $msg;
+  global $success, $msg, $position;
+  // Place in the queue, shown large on success. 0 means "not known".
+  $queuePosition = ($success && isset($position) && (int)$position > 0) ? (int)$position : 0;
   // --------------------------- RESPONSE --------------------------------
-  // (Your original HTML, kept verbatim)
   ?>
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title><?php echo $success ? 'Success' : 'Error'; ?></title>
+  <title><?php echo $success ? 'Screenshot received' : 'Upload failed'; ?> | Office Hours</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <style>
-    :root { --bg:#0b1020; --card:#121933; --ok:#42c17b; --err:#ff6b6b; --text:#e9eefc; --muted:#a4b1d1; }
-    html,body { height:100%;}
-    body {
-      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-      background:var(--bg); color:var(--text); display:flex; align-items:center; justify-content:center;
+    /* Tokens shared with the submit and queue pages */
+    :root{
+      --bg:           #0b1020;
+      --card:         #10172b;
+      --raised:       #172038;
+      --raised-hover: #1c2743;
+      --line:         rgba(233,238,252,.08);
+      --line-strong:  rgba(233,238,252,.16);
+      --text:   #e9eefc;
+      --text-2: #a4b1d1;
+      --text-3: #8391b3;
+      --accent:       #dcb85c;
+      --accent-hover: #e6c670;
+      --accent-ink:   #1a1405;
+      --ok:  #42c17b;
+      --err: #ff6b6b;
+      --ease: cubic-bezier(.22,1,.36,1);
+      --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
     }
-    .wrap {
-      width:min(720px, 92vw); background:var(--card); border-radius:14px; padding:24px 28px;
-      box-shadow:0 12px 28px rgba(0,0,0,.35);
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    html { -webkit-text-size-adjust: 100%; }
+    body{
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 24px;
+      -webkit-font-smoothing: antialiased;
     }
-    h1 { margin:0 0 6px 0; font-size:26px; color: <?php echo $success ? 'var(--ok)' : 'var(--err)'; ?>; }
-    p  { margin:6px 0 14px 0; color:var(--muted);}
-    a.btn { display:inline-block; background:#4c79ff; color:#fff; padding:12px 16px; border-radius:12px; text-decoration:none; text-align: center; font-weight: 800; }
-    a.btn:hover { opacity:.9; }
-    a.btn2 { display:inline-block; background:#42c17b; color:#fff; padding:12px 16px; border-radius:12px; text-decoration:none; text-align: center; font-weight: 800; }
-    a.btn2:hover { opacity:.9; }
-    a.btn3 { display:inline-block; background:#42c1e0; color:#fff; padding:12px 16px; border-radius:12px; text-decoration:none; text-align: center; font-weight: 800; }
-    a.btn3:hover { opacity:.9; }
-    a.btn3.pulse {
-      box-shadow: 0 0 0 0 rgba(66,193,224,.55);
-      animation: uploadPulse 2s ease-out infinite;
+
+    .top { padding: 24px 24px 0; }
+    .wordmark{
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-2);
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 500;
+      text-decoration: none;
+      border-radius: 4px;
     }
-    @keyframes uploadPulse {
-      0% {
-        box-shadow: 0 0 0 0 rgba(66,193,224,.55), 0 0 10px rgba(66,193,224,.45);
-      }
-      70% {
-        box-shadow: 0 0 0 14px rgba(66,193,224,0), 0 0 22px rgba(66,193,224,.15);
-      }
-      100% {
-        box-shadow: 0 0 0 0 rgba(66,193,224,0), 0 0 10px rgba(66,193,224,.35);
-      }
+    .wordmark img { display: block; width: auto; height: 28px; }
+    .wordmark span { padding-left: 12px; border-left: 1px solid var(--line-strong); }
+
+    .center{
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px 64px;
     }
-    @media (prefers-reduced-motion: reduce) {
-      a.btn3.pulse { animation: none; }
+    .wrap{
+      width: 100%;
+      max-width: 560px;
+      padding: 32px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
     }
-    .small { font-size:12px; color:#8fa0cc; margin-top:8px; }
+
+    /* Small status mark: green tick or red cross */
+    .badge{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      color: var(--err);
+      background: rgba(255,107,107,.12);
+    }
+    .badge.ok { color: var(--ok); background: rgba(66,193,123,.12); }
+    .badge svg { width: 18px; height: 18px; }
+
+    h1{
+      margin: 0 0 12px;
+      font-size: 32px;
+      line-height: 36px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+    h1 .pos { color: var(--accent); font-variant-numeric: tabular-nums; }
+    p { margin: 0 0 12px; color: var(--text-2); }
+    p.lead { color: var(--text); font-size: 18px; line-height: 28px; }
+    p strong { color: var(--text); font-weight: 600; }
+    .wrap p:last-of-type { margin-bottom: 0; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    a.btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 20px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--raised);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .15s var(--ease);
+    }
+    a.btn:hover { background: var(--raised-hover); }
+    a.btn:active { transform: scale(.98); }
+    a.btn.primary{
+      border-color: transparent;
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 16px rgba(220,184,92,.32);
+    }
+    a.btn.primary:hover { background: var(--accent-hover); }
+
+    /* Colour-coded secondary buttons: Discord's own blue, green to submit, cyan for the queue */
+    a.btn.discord, a.btn.again, a.btn.queue{
+      border-color: transparent;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
+    }
+    a.btn.discord { background: #5865f2; color: #fff; }
+    a.btn.discord:hover { background: #6a76f4; }
+    a.btn.again { background: #42c17b; color: #07120c; }
+    a.btn.again:hover { background: #51cd88; }
+    a.btn.queue { background: #42c1e0; color: #062133; }
+    a.btn.queue:hover { background: #5ccbe6; }
+    /* After a successful upload the queue button glows, to pull people to it */
+    a.btn.primary.pulse { animation: uploadGlow 1.8s ease-in-out infinite; }
+    @keyframes uploadGlow {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 16px rgba(220,184,92,.32); filter: brightness(1); }
+      50%      { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 28px rgba(220,184,92,.62); filter: brightness(1.08); }
+    }
+    a.btn:focus-visible,
+    .wordmark:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    a.btn.primary:focus-visible { outline-color: var(--text); }
+
+    @media (max-width: 599.98px){
+      .top { padding: 16px 16px 0; }
+      .wordmark { gap: 8px; font-size: 14px; }
+      .wordmark img { height: 24px; }
+      .wordmark span { padding-left: 8px; }
+      .center { align-items: flex-start; padding: 24px 16px 32px; }
+      .wrap { padding: 24px 20px; }
+      h1 { font-size: 28px; line-height: 32px; }
+      .actions { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce){
+      a.btn.primary.pulse { animation: none; }
+      a.btn { transition: none; }
+    }
   </style>
 </head>
 <body>
+  <div class="top">
+    <a class="wordmark" href="index.html"><img src="assets/actual-logo-white.webp" alt="Actual" width="118" height="28"><span>Office Hours</span></a>
+  </div>
+  <div class="center">
   <div class="wrap">
-    <h1><?php echo $success ? 'Thanks! Your screenshot was received.' : 'Upload failed'; ?></h1>
-    <p><?php echo h($msg); ?></p>
     <?php if ($success): ?>
-      <p>Tip: Click <strong>View Queue</strong> and upvote your own question to improve your chances of getting picked live.</p>
+      <div class="badge ok" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <?php if ($queuePosition > 0): ?>
+        <h1>You're <span class="pos">#<?php echo $queuePosition; ?></span> in the queue</h1>
+        <p class="lead">Thanks! Your screenshot was received.</p>
+      <?php else: ?>
+        <h1>Thanks! Your screenshot was received.</h1>
+        <p class="lead"><?php echo h($msg); ?></p>
+      <?php endif; ?>
+      <p>Tip: Click <strong>View queue</strong> and upvote your own question to boost your chances of getting picked live.</p>
+      <p>Check our Discord to download a copy of the solution after the stream!</p>
+    <?php else: ?>
+      <div class="badge" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></div>
+      <h1>Upload failed</h1>
+      <p class="lead"><?php echo h($msg); ?></p>
     <?php endif; ?>
-    <p>Check our Discord to download a copy of the solution after the stream</p>
-    <?php if (!$success): ?>
-      <p class="small">See error logs for details.</p>
+    <div class="actions">
+    <?php if ($success): ?>
+      <a class="btn primary pulse" href="stats.php">View queue</a>
+      <a class="btn discord" href="https://discord.actual.education">Discord</a>
+      <a class="btn again" href="index.html">Submit another</a>
+    <?php else: ?>
+      <a class="btn primary" href="index.html">Try again</a>
+      <a class="btn queue" href="stats.php">View queue</a>
+      <a class="btn discord" href="https://discord.actual.education">Discord</a>
     <?php endif; ?>
-    <a class="btn2" href="index.html">Return</a>
-    <a class="btn" href="https://discord.actual.education">Discord</a>
-    <a class="btn3<?php echo $success ? ' pulse' : ''; ?>" href="stats.php">View Queue</a>
+    </div>
+  </div>
   </div>
 </body>
 </html>
