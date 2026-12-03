@@ -9,6 +9,8 @@ Current build: `2026-05-06.01`
 - Home (student submit page): `/submit/` (served by `index.html`)
 - Admin panel: `/submit/admin.php`
 - Student queue view: `/submit/stats.php`
+- Shorts library (search tutorial videos by topic): `/submit/shorts.html`
+- Video requests (admin): `/submit/video-requests.php`
 
 ## How It Works
 
@@ -81,6 +83,19 @@ Current build: `2026-05-06.01`
 - Upvotes have a per-question global 3-minute cooldown. Once a specific question is upvoted, only that question is locked until its timer expires.
 - If a winner is selected by admin, the page animates a spin wheel based on saved `logs/spin.json` data.
 
+## Shorts Library (`shorts.html`)
+
+Students search Actual Education's YouTube Shorts and TikToks by topic, and ask for a video when the topic is missing.
+
+- The library is `shorts-library.json`, a hand-grouped static file: one entry per topic, with its YouTube parts (`yt`), TikTok videos (`tt`), search keywords (`k`) and transcript text (`t`). Each video has a label (`l`), id and length in seconds (`s`).
+- New videos do not appear on their own. Add them to `shorts-library.json`. Text in `t` is lowercased, with common words dropped and a trailing plural "s" trimmed, to match how `shorts.html` reads the search box.
+- Searching happens in the browser: topic titles and keywords first (typos tolerated), then topics whose transcript mentions the phrase.
+- `shorts.html?q=chain+rule` opens with that search already run.
+- When nothing matches, the request box leads the page. Requests post to `request-video.php` (CSRF token, honeypot, 3 to 80 characters, no links, 8 requests per hour per IP).
+- Requests are counted per topic in `logs/video_requests.json`. Similar wordings share one topic ("the chain rule", "chain rules video please"), and each requester counts once per topic. Requester IPs are stored only as salted hashes.
+- Admins see the ranked list at `video-requests.php` (same login as `admin.php`), can download it as CSV, and remove a topic once the video is made.
+- `video_requests_lib.php` holds the storage helpers shared by both PHP files.
+
 ## Admin Side (`admin.php`)
 
 ### Authentication
@@ -144,6 +159,11 @@ The queue prioritizes shorter and lower-grade questions after normal time-growth
 - `GET upload.php?action=csrf` -> `{ "token": "..." }`
 - `POST upload.php` -> HTML success/error page
 
+### `request-video.php`
+
+- `GET request-video.php?action=csrf` -> `{ "token": "..." }`
+- `POST request-video.php` (`topic`, optional `subject`, `csrf`) -> `{ "ok": true, "count": N, "already": false }`
+
 ### `queue.php`
 
 - `GET queue.php` -> sanitized public queue entries
@@ -165,6 +185,8 @@ Public queue responses include only safe classification fields:
 - `logs/submissions.json` - queue source of truth
 - `logs/spin.json` - latest spin event for wheel animation
 - `logs/upvote_rate.json` - upvote cooldown timestamps keyed by question entry key
+- `logs/video_requests.json` - requested video topics and their counts
+- `shorts-library.json` - the shorts library (tracked in git, edited by hand)
 - `rate_limit/` - submit cooldown marker files by IP
 - `logs/*.log` - operational/error logs
 

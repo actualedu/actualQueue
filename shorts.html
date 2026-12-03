@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Find a Short | Office Hours</title>
+  <meta name="description" content="Search Actual Education's library of short lessons by topic, and watch on YouTube or TikTok. Request a video if we have not made it yet.">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <style>
+    /* ===== Tokens (shared with the submit page) ===== */
+    :root{
+      --bg:           #0b1020;
+      --card:         #10172b;
+      --raised:       #172038;
+      --raised-hover: #1c2743;
+      --line:         rgba(233,238,252,.08);
+      --line-strong:  rgba(233,238,252,.16);
+
+      --text:   #e9eefc;
+      --text-2: #a4b1d1;
+      --text-3: #8391b3;
+
+      /* One accent: the gold of the Actual cap */
+      --accent:       #dcb85c;
+      --accent-hover: #e6c670;
+      --accent-ink:   #1a1405;
+      --accent-soft:  rgba(220,184,92,.10);
+      --accent-line:  rgba(220,184,92,.45);
+
+      --ok:    #42c17b;
+      --error: #ff8a8a;
+
+      --youtube: #ff0000;
+      --tiktok:  #25f4ee;
+
+      --ease: cubic-bezier(.22,1,.36,1);
+      --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body{
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden{
+      position: absolute;
+      width: 1px; height: 1px;
+      margin: -1px; padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ===== Page layout ===== */
+    .container{
+      max-width: 800px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    .topline{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .wordmark{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--text-2);
+      text-decoration: none;
+      border-radius: 8px;
+    }
+    .wordmark img{ display: block; width: auto; height: 32px; }
+    .wordmark span{ padding-left: 12px; border-left: 1px solid var(--line-strong); white-space: nowrap; }
+
+    .back{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      color: var(--text-2);
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color .15s var(--ease), color .15s var(--ease);
+    }
+    .back:hover{ background: var(--raised); color: var(--text); }
+    .back svg{ width: 16px; height: 16px; flex: none; }
+    .back-short{ display: none; }
+
+    a:focus-visible, button:focus-visible, select:focus-visible{
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    h1{
+      margin: 0 0 12px;
+      font-weight: 700;
+      font-size: 44px;
+      line-height: 48px;
+      letter-spacing: -.02em;
+    }
+    .sub{
+      margin: 0 0 32px;
+      max-width: 36rem;
+      font-size: 18px;
+      line-height: 28px;
+      color: var(--text-2);
+    }
+
+    /* ===== Search ===== */
+    .search{ position: relative; }
+    .search svg.glass{
+      position: absolute;
+      left: 16px; top: 50%;
+      width: 20px; height: 20px;
+      margin-top: -10px;
+      color: var(--text-3);
+      pointer-events: none;
+    }
+    .search input{
+      width: 100%;
+      height: 56px;
+      padding: 0 52px 0 48px;
+      border-radius: 12px;
+      background: var(--raised);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      font: inherit;
+      font-size: 18px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color .15s var(--ease), background-color .15s var(--ease);
+    }
+    .search input::placeholder{ color: var(--text-3); }
+    .search input::-webkit-search-cancel-button{ -webkit-appearance: none; }
+    .search input:hover{ background: var(--raised-hover); }
+    .search input:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .clear{
+      position: absolute;
+      right: 8px; top: 50%;
+      width: 40px; height: 40px;
+      margin-top: -20px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-3);
+      cursor: pointer;
+      transition: background-color .15s var(--ease), color .15s var(--ease);
+    }
+    .clear:hover{ background: var(--line); color: var(--text); }
+    .clear svg{ width: 18px; height: 18px; }
+    .clear[hidden]{ display: none; }
+
+    /* ===== Subject filter ===== */
+    .chips{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .chip{
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--text-2);
+      font: inherit;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+    }
+    .chip:hover{ background: var(--raised); color: var(--text); }
+    .chip[aria-pressed="true"]{
+      background: var(--accent-soft);
+      border-color: var(--accent-line);
+      color: var(--accent);
+    }
+
+    /* ===== Results ===== */
+    .status{
+      margin: 32px 0 12px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .status strong{ color: var(--text); font-weight: 600; }
+
+    .group-label{
+      margin: 32px 0 12px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    .topics{
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .topic{
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .topic-head{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .topic h2{
+      margin: 0;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 600;
+      letter-spacing: -.005em;
+    }
+    .topic .subject{
+      flex: none;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    .platform{
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+    }
+    .platform + .platform{ margin-top: 12px; }
+    .platform-name{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .platform-name::before{
+      content: "";
+      flex: none;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--dot, var(--text-3));
+    }
+    .platform.youtube{ --dot: var(--youtube); }
+    .platform.tiktok{ --dot: var(--tiktok); }
+
+    .parts{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .part{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--raised);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color .15s var(--ease), border-color .15s var(--ease);
+    }
+    .part:hover{ background: var(--raised-hover); border-color: var(--line-strong); }
+    .part .len{
+      color: var(--text-3);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+    .part.guide{ border-color: var(--accent-line); }
+    .part.guide:hover{ border-color: var(--accent); }
+
+    .mention-note{
+      margin: 16px 0 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-3);
+    }
+
+    /* ===== Request a video ===== */
+    .request{
+      margin-top: 32px;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .request.is-lead{
+      margin-top: 0;
+      border-color: var(--accent-line);
+    }
+    .request h2{
+      margin: 0 0 4px;
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .request p.lede{
+      margin: 0 0 20px;
+      color: var(--text-2);
+      font-size: 15px;
+      line-height: 22px;
+    }
+    .request form{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 180px;
+      gap: 16px 12px;
+      align-items: end;
+    }
+    .field label{
+      display: block;
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+    }
+    .field label .optional{ color: var(--text-3); font-weight: 400; }
+    .request input[type="text"],
+    .request select{
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--raised);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+      transition: border-color .15s var(--ease);
+    }
+    .request select{
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 36px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238391b3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 18px 18px;
+    }
+    .request input[type="text"]::placeholder{ color: var(--text-3); }
+    .request input[type="text"]:hover,
+    .request select:hover{ border-color: var(--line-strong); }
+    .request input[type="text"]:focus-visible,
+    .request select:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .request button[type="submit"]{
+      grid-column: 1 / -1;
+      justify-self: start;
+      height: 48px;
+      padding: 0 24px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 16px rgba(220,184,92,.32);
+      transition: background-color .15s var(--ease), transform .15s var(--ease);
+    }
+    .request button[type="submit"]:hover:not(:disabled){ background: var(--accent-hover); }
+    .request button[type="submit"]:active:not(:disabled){ transform: scale(.98); }
+    .request button[type="submit"]:focus-visible{ outline: 2px solid var(--text); outline-offset: 2px; }
+    .request button[type="submit"]:disabled{
+      background: var(--raised);
+      border-color: var(--line);
+      color: var(--text-3);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .request-msg{
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--text-2);
+    }
+    .request-msg:empty{ display: none; }
+    .request-msg.is-ok{ color: var(--ok); }
+    .request-msg.is-error{ color: var(--error); }
+
+    .foot{
+      margin: 32px 0 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-3);
+    }
+    .foot a{ color: var(--text-2); }
+    .foot a:hover{ color: var(--text); }
+
+    .load-error{
+      margin: 32px 0 0;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--text-2);
+    }
+    .load-error button{
+      margin-left: 8px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 500;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* ===== Phones ===== */
+    @media (max-width: 599.98px){
+      .container{ padding: 16px 16px 32px; }
+      .topline{ margin-bottom: 24px; }
+      .wordmark{ gap: 8px; font-size: 14px; }
+      .wordmark img{ height: 24px; }
+      .wordmark span{ padding-left: 8px; }
+      .back{ padding: 0 8px; font-size: 14px; }
+      .back-long{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .back-short{ display: inline; }
+
+      h1{ margin-bottom: 8px; font-size: 28px; line-height: 32px; letter-spacing: -.01em; }
+      .sub{ margin-bottom: 20px; font-size: 16px; line-height: 24px; }
+
+      .search input{ height: 52px; font-size: 16px; }
+
+      /* Subjects scroll sideways instead of stacking */
+      .chips{
+        flex-wrap: nowrap;
+        margin-left: -16px; margin-right: -16px;
+        padding: 0 16px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .chips::-webkit-scrollbar{ display: none; }
+
+      .status{ margin-top: 24px; }
+      .topic{ padding: 16px; }
+      .topic-head{ flex-direction: column; gap: 0; margin-bottom: 12px; }
+      .platform{ grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .platform-name{ min-height: 24px; font-size: 13px; }
+      .part{ min-height: 40px; }
+
+      .request{ padding: 16px; }
+      .request form{ grid-template-columns: minmax(0, 1fr); }
+      .request button[type="submit"]{ justify-self: stretch; }
+    }
+
+    /* ===== Motion ===== */
+    @keyframes rise{
+      from{ opacity: 0; transform: translateY(8px); }
+      to  { opacity: 1; transform: none; }
+    }
+    .intro, .finder{ animation: rise .4s var(--ease) both; }
+    .finder{ animation-delay: .05s; }
+
+    @media (prefers-reduced-motion: reduce){
+      .intro, .finder{ animation: none; }
+      .back, .chip, .part, .clear, .search input,
+      .request input[type="text"], .request select, .request button[type="submit"]{ transition: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="topline">
+      <a class="wordmark" href="./"><img src="assets/actual-logo-white.webp" alt="Actual" width="135" height="32"><span>Office Hours</span></a>
+      <a class="back" href="./">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+        <span class="back-long">Submit a question</span><span class="back-short" aria-hidden="true">Submit</span>
+      </a>
+    </div>
+
+    <header class="intro">
+      <h1>Find a short for your topic</h1>
+      <p class="sub">Quick lessons from Actual Education, on YouTube and TikTok. If we haven't made the one you need, ask for it.</p>
+    </header>
+
+    <main class="finder">
+      <div class="search" role="search">
+        <label class="visually-hidden" for="q">Search by topic</label>
+        <svg class="glass" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="q" name="q" placeholder="Try chain rule, friction or limiting reactants" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80">
+        <button type="button" class="clear" id="clear" aria-label="Clear search" hidden>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <ul class="chips" id="chips" aria-label="Filter by subject"></ul>
+
+      <p class="status" id="status" role="status" aria-live="polite">Loading the library...</p>
+
+      <div id="lead"></div>
+      <div id="results"></div>
+      <div id="tail"></div>
+
+      <section class="request" id="request" aria-labelledby="requestTitle" hidden>
+        <h2 id="requestTitle">Don't see your topic?</h2>
+        <p class="lede" id="requestLede">Tell us what you need. The most requested topics get made first.</p>
+        <form id="requestForm" novalidate>
+          <div class="field">
+            <label for="requestTopic">Topic</label>
+            <input type="text" id="requestTopic" name="topic" maxlength="80" placeholder="Like integration by parts" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="requestSubject">Class <span class="optional">(optional)</span></label>
+            <select id="requestSubject" name="subject">
+              <option value="">Choose one</option>
+              <option>Algebra</option>
+              <option>Geometry</option>
+              <option>Precalculus</option>
+              <option>Trigonometry</option>
+              <option>Calculus</option>
+              <option>Statistics</option>
+              <option>Physics</option>
+              <option>Chemistry</option>
+              <option>Biology</option>
+              <option>SAT / ACT</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <!-- Honeypot (bots fill everything) -->
+          <input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" id="requestSend">Request this video</button>
+          <p class="request-msg" id="requestMsg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <p class="foot">New shorts go up on <a href="https://www.youtube.com/@actual.education/shorts" target="_blank" rel="noopener noreferrer">YouTube</a> and <a href="https://www.tiktok.com/@actual.education" target="_blank" rel="noopener noreferrer">TikTok</a> first.</p>
+    </main>
+  </div>
+
+<script>
+/* Shorts library: search by topic, filter by subject, request a missing video.
+   The library is a static file (shorts-library.json); searching happens in the
+   browser. Requests go to request-video.php. */
+(function () {
+  'use strict';
+
+  var LIBRARY_URL = 'shorts-library.json';
+  var REQUEST_URL = 'request-video.php';
+  var TIKTOK_USER = 'actual.education';
+
+  var qEl = document.getElementById('q');
+  var clearEl = document.getElementById('clear');
+  var chipsEl = document.getElementById('chips');
+  var statusEl = document.getElementById('status');
+  var leadEl = document.getElementById('lead');
+  var resultsEl = document.getElementById('results');
+  var tailEl = document.getElementById('tail');
+  var requestEl = document.getElementById('request');
+  var requestTitleEl = document.getElementById('requestTitle');
+  var requestLedeEl = document.getElementById('requestLede');
+  var requestForm = document.getElementById('requestForm');
+  var requestTopicEl = document.getElementById('requestTopic');
+  var requestSubjectEl = document.getElementById('requestSubject');
+  var requestSubmitEl = document.getElementById('requestSend');
+  var requestMsgEl = document.getElementById('requestMsg');
+
+  var topics = [];
+  var subjects = [];
+  var activeSubject = '';
+  var topicEdited = false;     // student typed their own wording in the request box
+  var sending = false;
+
+  /* ---------- Text handling (matches how the library file was built) ---------- */
+
+  var STOP = {};
+  ('a an and are as at be but by can do does for from get going got has have here how i if in into is it its just ' +
+   'like me my of on or our so that the then there these they this to up us was we what when where which will with you your ' +
+   'sos let lets im were youre thats okay ok now gonna really very also all about need ' +
+   'want well right because would could should them their not no yes been being than too out over one two')
+    .split(' ').forEach(function (w) { STOP[w] = true; });
+
+  function words(s) {
+    s = String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ');
+    var out = [];
+    s.split(' ').forEach(function (w) {
+      if (!w || STOP[w]) return;
+      if (w.length > 3 && /s$/.test(w) && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+      out.push(w);
+    });
+    return out;
+  }
+
+  // Words students add around the topic ("how do I find...", "...video please").
+  // They help ranking when they match, but a topic does not have to contain them.
+  var FILLER = {};
+  ('find finding solve solving calculate calculating determine use using work working video short help ' +
+   'explain explanation understand problem question make learn know figure example easy simple trick ' +
+   'please pls mean class homework lesson tutorial guide')
+    .split(' ').forEach(function (w) { FILLER[w] = true; });
+
+  // Edit distance, stopping early once it passes max
+  function distance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      var best = cur[0];
+      for (j = 1; j <= b.length; j++) {
+        var cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function wordScore(q, w, exact, prefix, fuzzy) {
+    if (w === q) return exact;
+    if (q.length >= 2 && w.indexOf(q) === 0) return prefix;
+    if (q.length >= 5) {
+      var max = q.length >= 9 ? 2 : 1;
+      if (distance(q, w, max) <= max) return fuzzy;
+      // typo while still typing: compare against the start of the word
+      if (w.length > q.length && distance(q, w.slice(0, q.length), 1) <= 1) return Math.max(0, fuzzy - 0.5);
+    }
+    return 0;
+  }
+
+  // Best score for one search word against one topic (0 = no match).
+  // Scores under SOLID are spelling guesses.
+  var SOLID = 3;
+  function tokenScore(q, topic) {
+    var best = 0, i, s;
+    for (i = 0; i < topic._title.length; i++) {
+      s = wordScore(q, topic._title[i], 12, 9, 2.5);
+      if (s > best) best = s;
+    }
+    if (best >= 12) return best;
+    for (i = 0; i < topic._keys.length; i++) {
+      s = wordScore(q, topic._keys[i], 8, 6, 1.5);
+      if (s > best) best = s;
+    }
+    if (!best) {
+      for (i = 0; i < topic._subject.length; i++) {
+        s = wordScore(q, topic._subject[i], 4, 3, 0);
+        if (s > best) best = s;
+      }
+    }
+    return best;
+  }
+
+  /* ---------- Search ---------- */
+
+  function search(query) {
+    var pool = topics.filter(function (t) { return !activeSubject || t.subject === activeSubject; });
+    var qWords = words(query);
+
+    if (!qWords.length) {
+      return { query: '', full: pool.slice().sort(byViews), close: [], mentions: [] };
+    }
+
+    var extra = qWords.filter(function (w) { return FILLER[w]; });
+    var core = qWords.filter(function (w) { return !FILLER[w]; });
+    if (!core.length) { core = qWords; extra = []; }
+    qWords = core;
+
+    var phrase = qWords.join(' ');
+    var full = [], close = [], mentions = [];
+    var need = Math.max(1, Math.ceil(qWords.length / 2));
+
+    // Score every topic for every word. A spelling guess only counts for a
+    // word that no topic matches as typed ("friction" should not pull in "function").
+    var grid = pool.map(function (t) { return qWords.map(function (q) { return tokenScore(q, t); }); });
+    qWords.forEach(function (_q, j) {
+      var solid = grid.some(function (row) { return row[j] >= SOLID; });
+      if (solid) grid.forEach(function (row) { if (row[j] < SOLID) row[j] = 0; });
+    });
+
+    pool.forEach(function (t, n) {
+      var matched = 0, score = 0;
+      grid[n].forEach(function (s) {
+        if (s) { matched++; score += s; }
+      });
+      extra.forEach(function (q) { var s = tokenScore(q, t); if (s >= SOLID) score += s / 4; });
+      if (matched === qWords.length) {
+        // words that sit together in the title, in order, come first
+        if (qWords.length > 1 && (' ' + t._title.join(' ')).indexOf(' ' + phrase) !== -1) score += 6;
+        full.push({ t: t, score: score });
+      } else if (phrase.length >= 4 && (' ' + t.t).indexOf(' ' + phrase) !== -1) {
+        mentions.push({ t: t, score: matched * 10 + score });
+      } else if (matched >= need && qWords.length > 1) {
+        close.push({ t: t, score: matched * 100 + score });
+      }
+    });
+
+    function rank(list) {
+      return list.sort(function (a, b) { return (b.score - a.score) || byViews(a.t, b.t); })
+                 .map(function (r) { return r.t; });
+    }
+    return { query: query.trim(), full: rank(full), close: rank(close), mentions: rank(mentions) };
+  }
+
+  function byViews(a, b) { return (b.views || 0) - (a.views || 0); }
+
+  /* ---------- Rendering ---------- */
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function clock(seconds) {
+    seconds = parseInt(seconds, 10) || 0;
+    if (seconds <= 0) return '';
+    var m = Math.floor(seconds / 60), s = seconds % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function platformRow(kind, name, items, topicTitle) {
+    var row = el('div', 'platform ' + kind);
+    row.appendChild(el('div', 'platform-name', name));
+    var list = el('ul', 'parts');
+    items.forEach(function (v) {
+      var a = el('a', 'part' + (/^(complete guide|full video)$/i.test(v.l) ? ' guide' : ''));
+      a.href = kind === 'youtube'
+        ? 'https://www.youtube.com/shorts/' + encodeURIComponent(v.id)
+        : 'https://www.tiktok.com/@' + TIKTOK_USER + '/video/' + encodeURIComponent(v.id);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      var len = clock(v.s);
+      a.appendChild(el('span', '', v.l));
+      if (len) a.appendChild(el('span', 'len', len));
+      a.setAttribute('aria-label', topicTitle + ', ' + v.l + ', on ' + name + (len ? ', ' + len : ''));
+      var li = el('li');
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    row.appendChild(list);
+    return row;
+  }
+
+  function topicCard(t, note) {
+    var li = el('li', 'topic');
+    var head = el('div', 'topic-head');
+    head.appendChild(el('h2', '', t.title));
+    head.appendChild(el('span', 'subject', t.subject));
+    li.appendChild(head);
+    if (t.yt && t.yt.length) li.appendChild(platformRow('youtube', 'YouTube', t.yt, t.title));
+    if (t.tt && t.tt.length) li.appendChild(platformRow('tiktok', 'TikTok', t.tt, t.title));
+    if (note) li.appendChild(el('p', 'mention-note', note));
+    return li;
+  }
+
+  function listOf(items, note) {
+    var ul = el('ul', 'topics');
+    items.forEach(function (t) { ul.appendChild(topicCard(t, note)); });
+    return ul;
+  }
+
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+  function setStatus(parts) {
+    statusEl.textContent = '';
+    parts.forEach(function (p) {
+      statusEl.appendChild(typeof p === 'string' ? document.createTextNode(p) : p);
+    });
+  }
+
+  function render() {
+    var query = qEl.value;
+    var res = search(query);
+    var hasQuery = !!res.query && words(res.query).length > 0;
+    var scope = activeSubject ? ' in ' + activeSubject : '';
+
+    clearEl.hidden = !query;
+    resultsEl.textContent = '';
+    tailEl.textContent = '';
+
+    if (!hasQuery) {
+      setStatus([plural(res.full.length, 'topic') + scope + ', most watched first']);
+      resultsEl.appendChild(listOf(res.full));
+      placeRequest(false, '');
+      return;
+    }
+
+    var quoted = el('strong', '', '“' + res.query + '”');
+
+    if (res.full.length) {
+      setStatus([plural(res.full.length, 'topic') + ' for ', quoted, scope]);
+      resultsEl.appendChild(listOf(res.full));
+      if (res.mentions.length) {
+        tailEl.appendChild(el('p', 'group-label', 'Also comes up in'));
+        tailEl.appendChild(listOf(res.mentions.slice(0, 4)));
+      }
+      placeRequest(false, res.query);
+      return;
+    }
+
+    // Nothing covers the whole search: lead with the request box
+    var near = res.mentions.concat(res.close).slice(0, 6);
+    setStatus(['No short on ', quoted, scope, ' yet']);
+    placeRequest(true, res.query);
+    if (near.length) {
+      tailEl.appendChild(el('p', 'group-label', 'Closest topics we have'));
+      tailEl.appendChild(listOf(near));
+    }
+  }
+
+  /* ---------- Request a video ---------- */
+
+  function placeRequest(lead, query) {
+    requestEl.hidden = false;
+    requestEl.classList.toggle('is-lead', lead);
+    var home = lead ? leadEl : null;
+    if (home) {
+      if (requestEl.parentNode !== home) home.appendChild(requestEl);
+    } else if (requestEl.previousElementSibling !== tailEl) {
+      tailEl.parentNode.insertBefore(requestEl, tailEl.nextSibling);
+    }
+
+    if (lead) {
+      requestTitleEl.textContent = 'Want a short on “' + query + '”?';
+      requestLedeEl.textContent = 'Ask for it. The most requested topics get made first.';
+    } else if (query) {
+      requestTitleEl.textContent = 'Not what you needed?';
+      requestLedeEl.textContent = 'Tell us the topic. The most requested ones get made first.';
+    } else {
+      requestTitleEl.textContent = 'Don’t see your topic?';
+      requestLedeEl.textContent = 'Tell us what you need. The most requested topics get made first.';
+    }
+
+    // Follow the search box until the student types their own wording
+    if (!topicEdited && document.activeElement !== requestTopicEl) {
+      requestTopicEl.value = query;
+    }
+  }
+
+  function setMessage(kind, text) {
+    requestMsgEl.className = 'request-msg' + (kind ? ' is-' + kind : '');
+    requestMsgEl.textContent = text || '';
+  }
+
+  function ordinal(n) {
+    var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  function getJson(res) {
+    return res.json().catch(function () { return {}; }).then(function (body) {
+      return { status: res.status, body: body || {} };
+    });
+  }
+
+  function sendRequest(topic, subject) {
+    return fetch(REQUEST_URL + '?action=csrf', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.token) throw new Error('no token');
+        var data = new FormData();
+        data.append('topic', topic);
+        data.append('subject', subject);
+        data.append('csrf', d.token);
+        data.append('website', requestForm.elements.website.value);
+        return fetch(REQUEST_URL, { method: 'POST', body: data, credentials: 'same-origin', cache: 'no-store' });
+      })
+      .then(getJson);
+  }
+
+  requestTopicEl.addEventListener('input', function () {
+    topicEdited = requestTopicEl.value.trim() !== '' && requestTopicEl.value !== qEl.value;
+    setMessage('', '');
+  });
+
+  requestForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (sending) return;
+
+    var topic = requestTopicEl.value.replace(/\s+/g, ' ').trim();
+    if (topic.length < 3) {
+      setMessage('error', 'Tell us the topic you need, like “chain rule” or “friction”.');
+      requestTopicEl.focus();
+      return;
+    }
+
+    sending = true;
+    requestSubmitEl.disabled = true;
+    requestSubmitEl.textContent = 'Sending...';
+    setMessage('', '');
+
+    sendRequest(topic, requestSubjectEl.value)
+      .then(function (r) {
+        var b = r.body;
+        if (r.status === 200 && b.ok) {
+          var n = parseInt(b.count, 10) || 1;
+          if (b.already) {
+            setMessage('ok', 'You already asked for this one. It’s on our list.');
+          } else if (n <= 1) {
+            setMessage('ok', 'Got it. You’re the first to ask for “' + topic + '”.');
+          } else {
+            setMessage('ok', 'Got it. You’re the ' + ordinal(n) + ' student to ask for “' + topic + '”.');
+          }
+          topicEdited = false;
+          requestTopicEl.value = '';
+          return;
+        }
+        setMessage('error', b.message || 'We couldn’t send that. Please try again.');
+      })
+      .catch(function () {
+        setMessage('error', 'We couldn’t send that. Check your connection and try again.');
+      })
+      .then(function () {
+        sending = false;
+        requestSubmitEl.disabled = false;
+        requestSubmitEl.textContent = 'Request this video';
+      });
+  });
+
+  /* ---------- Subject chips ---------- */
+
+  function buildChips() {
+    chipsEl.textContent = '';
+    [''].concat(subjects).forEach(function (name) {
+      var li = el('li');
+      var b = el('button', 'chip', name || 'All');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(name === activeSubject));
+      b.addEventListener('click', function () {
+        activeSubject = name;
+        Array.prototype.forEach.call(chipsEl.querySelectorAll('.chip'), function (c) {
+          c.setAttribute('aria-pressed', String(c === b));
+        });
+        syncUrl();
+        render();
+      });
+      li.appendChild(b);
+      chipsEl.appendChild(li);
+    });
+  }
+
+  /* ---------- URL: shorts.html?q=chain+rule can be shared ---------- */
+
+  function readUrl() {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var q = (p.get('q') || '').slice(0, 80);
+      var s = p.get('subject') || '';
+      if (q) qEl.value = q;
+      if (s && subjects.indexOf(s) !== -1) activeSubject = s;
+    } catch (_e) {}
+  }
+
+  function syncUrl() {
+    try {
+      var p = new URLSearchParams();
+      var q = qEl.value.trim();
+      if (q) p.set('q', q);
+      if (activeSubject) p.set('subject', activeSubject);
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+    } catch (_e) {}
+  }
+
+  /* ---------- Wiring ---------- */
+
+  var urlTimer = null;
+  qEl.addEventListener('input', function () {
+    render();
+    clearTimeout(urlTimer);
+    urlTimer = setTimeout(syncUrl, 400);
+  });
+  qEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && qEl.value) {
+      qEl.value = '';
+      syncUrl();
+      render();
+    }
+  });
+  clearEl.addEventListener('click', function () {
+    qEl.value = '';
+    syncUrl();
+    render();
+    qEl.focus();
+  });
+
+  function showLoadError() {
+    statusEl.textContent = '';
+    resultsEl.textContent = '';
+    var box = el('div', 'load-error', 'We couldn’t load the library.');
+    var retry = el('button', '', 'Try again');
+    retry.type = 'button';
+    retry.addEventListener('click', load);
+    box.appendChild(retry);
+    resultsEl.appendChild(box);
+  }
+
+  function load() {
+    statusEl.textContent = 'Loading the library...';
+    resultsEl.textContent = '';
+    fetch(LIBRARY_URL, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        subjects = Array.isArray(data.subjects) ? data.subjects : [];
+        topics = (Array.isArray(data.topics) ? data.topics : []).map(function (t) {
+          t._title = words(t.title);
+          t._keys = words((t.k || []).join(' '));
+          t._subject = words(t.subject);
+          t.t = t.t || '';
+          return t;
+        });
+        readUrl();
+        buildChips();
+        render();
+      })
+      .catch(showLoadError);
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

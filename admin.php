@@ -989,6 +989,7 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
   .btn-warn { background:#c43d3d; color:#fff; }
   .btn-accent { background:var(--accent); color:#fff; }
   .btn-ghost { background:transparent; color:#9fb3ff; border:1px solid #394069; }
+  a.btn { display:inline-block; margin-right:8px; font-size:13.3333px; line-height:normal; text-decoration:none; }
   .btn[disabled] { opacity:.45; cursor:not-allowed; }
   .btn:hover { opacity:.92; }
   .msg { padding:10px 14px; border-radius:10px; margin-bottom:10px; display:inline-block; }
@@ -1092,6 +1093,7 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
         <span class="small" id="updated" style="margin-left:8px;">—</span>
       </div>
       <form method="post">
+        <a class="btn btn-ghost" href="video-requests.php">Video requests</a>
         <button class="btn btn-ghost" name="action" value="logout">Log out</button>
       </form>
     </div>
