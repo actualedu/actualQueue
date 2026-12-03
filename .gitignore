@@ -17,3 +17,7 @@ submissions/*
 
 # Keep directory hardening/rules files if present
 !logs/.htaccess
+
+# Rebuilt from Discord every 6 hours by /root/officehours-question-index
+questions-index.json
+questions-stats.json

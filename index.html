@@ -126,6 +126,32 @@
       color: var(--text-2);
     }
 
+    /* How many questions Office Hours has answered (filled from questions-stats.json) */
+    .proof{
+      margin: 0;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--text-3);
+    }
+    .proof[hidden] { display: none; }
+    .proof strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .proof a { color: var(--text-2); text-underline-offset: 2px; }
+    .proof a:hover { color: var(--text); }
+
+    /* One column: the line waits below the form, so Upload stays on the first screen */
+    @media (max-width: 879.98px){
+      .proof { order: 1; }
+      .button-container { order: 2; }
+      .build-version { order: 3; }
+    }
+    /* Two columns: it sits under the headline, above the links */
+    @media (min-width: 880px){
+      .has-proof .proof { grid-column: 1; grid-row: 2; margin-top: -16px; }
+      .has-proof .panel { grid-row: 1 / span 3; }
+      .has-proof .button-container { grid-row: 3; }
+      .has-proof .build-version { grid-row: 4; }
+    }
+
     @media (min-width: 880px){
       .wordmark { margin-bottom: 48px; }
       h1 { font-size: 44px; line-height: 48px; letter-spacing: -.02em; }
@@ -359,6 +385,7 @@
     }
 
     .shorts   { --dot: #25f4ee; }
+    .questions{ --dot: #f472b6; }
     .schedule { --dot: #d5ac5a; }
     .twitch   { --dot: #9146ff; }
     .discord  { --dot: #5865f2; }
@@ -561,6 +588,8 @@
       <p class="sub">Upload a screenshot to start.</p>
     </header>
 
+    <p class="proof" id="proof" hidden><strong id="proofCount"></strong> questions answered so far. <a href="questions.html" target="_blank" rel="noopener noreferrer">See if yours is one of them</a></p>
+
     <div class="panel">
     <form id="uploadForm" action="upload.php" method="post" enctype="multipart/form-data">
       <label for="username">Username</label>
@@ -670,6 +699,7 @@
     <div class="button-container">
       <a href="stats.php" class="queue" id="liveQueueBtn" target="_blank" rel="noopener noreferrer">Live queue</a>
       <a href="shorts.html" class="shorts" target="_blank" rel="noopener noreferrer">Find a tutorial video</a>
+      <a href="questions.html" class="questions" target="_blank" rel="noopener noreferrer">Search past questions</a>
       <a href="https://calendar.actual.education" class="schedule" target="_blank" rel="noopener noreferrer">Streaming schedule</a>
       <a href="https://twitch.tv/actualeducation" class="twitch" target="_blank" rel="noopener noreferrer">Watch live on Twitch</a>
       <a href="https://discord.gg/s7R9zjSxrA" class="discord" target="_blank" rel="noopener noreferrer">Join our Discord</a>
@@ -679,7 +709,7 @@
       <a href="https://www.actualeducation.net/actualmath" class="kudu" target="_blank" rel="noopener noreferrer">Math Bootcamp</a>
     </div>
 
-    <p class="build-version">build 2026-12-03.04</p>
+    <p class="build-version">build 2026-12-03.06</p>
   </div>
 
 <script>
@@ -999,6 +1029,28 @@
       if (!document.hidden) refresh();
     });
   })();
+</script>
+<script>
+/* Proof line under the headline: how many questions have been answered.
+   questions-stats.json is rebuilt with the past-questions list every 6 hours.
+   If it cannot be read, the line stays hidden. */
+(function () {
+  var line = document.getElementById('proof');
+  var count = document.getElementById('proofCount');
+  if (!line || !count || !window.fetch) return;
+  fetch('questions-stats.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      var n = parseInt(d && d.answered, 10);
+      if (!(n > 0)) return;
+      var s = String(n);
+      try { s = n.toLocaleString('en-US'); } catch (_e) {}
+      count.textContent = s;
+      line.hidden = false;
+      line.parentNode.classList.add('has-proof');
+    })
+    .catch(function () {});
+})();
 </script>
 </body>
 </html>

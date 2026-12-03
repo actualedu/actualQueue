@@ -10,6 +10,7 @@ Current build: `2026-05-06.01`
 - Admin panel: `/submit/admin.php`
 - Student queue view: `/submit/stats.php`
 - Shorts library (search tutorial videos by topic): `/submit/shorts.html`
+- Past questions (search what has already been asked and solved): `/submit/questions.html`
 - Video requests (admin): `/submit/video-requests.php`
 
 ## How It Works
@@ -95,6 +96,23 @@ Students search Actual Education's YouTube Shorts and TikToks by topic, and ask 
 - Requests are counted per topic in `logs/video_requests.json`. Similar wordings share one topic ("the chain rule", "chain rules video please"), and each requester counts once per topic. Requester IPs are stored only as salted hashes.
 - Admins see the ranked list at `video-requests.php` (same login as `admin.php`), can download it as CSV, and remove a topic once the video is made.
 - `video_requests_lib.php` holds the storage helpers shared by both PHP files.
+
+## Past Questions (`questions.html`)
+
+Students search questions already asked in Office Hours. Each match links to the Discord thread and, when they exist, the YouTube recording at its timestamp and the solution images.
+
+- The list is `questions-index.json`, built from the Discord homework-help forum by `/root/officehours-question-index/build_index.py`. Root's crontab runs it every 6 hours (`run.sh`, log in `logs/cron.log` there). The file is git-ignored.
+- The script uses the solver bot's Discord token from the bot's `local.settings.json`. The token is never given to the web server; the site only reads the JSON.
+- Discord image links expire after 12 to 24 hours, and each run swaps in fresh ones. If thumbnails or solutions stop loading, check that the cron job is still running.
+- A thread is listed when it has text to search: the classifier's topic and subtopic (posts since May 2026), or a post a student wrote themselves. Thread titles that are just a student's username are never shown.
+- Posts that are only a screenshot (everything before May 2026, and later ones where classification failed) were read once on 2026-12-03 by `backfill.py` in the same folder. It uses the same Azure deployment, prompt and schema as `homework_classifier.php` and keeps its answers in `cache/classified.json`. It is not on cron; run it by hand to pick up new screenshot-only posts (one Azure call each, finished posts are skipped).
+- Thumbnails are built in the browser from the full image link plus the size in the file (`qw`, `qh`), using Discord's image proxy.
+- When the admin log holds the classifier's `extracted_problem_text` for a post, its words are added to the search (lowercased, common words dropped), so a pasted question can match. The text itself is not displayed.
+- The YouTube link is hidden on end-of-stream leftovers that the solver bot answered later, because nobody worked those on camera.
+- Solution images come from the host's replies in the thread (user IDs in `QUESTION_INDEX_STAFF_IDS`, default set in the script) and from the solver bot, whose solutions are labelled as AI-written.
+- The four counts at the top of `questions.html` (asked, answered, solved on video, written solutions) are counted in the browser from the list. "Answered" means a recording, a solution image or the Solved tag; about 600 of those were answered only by the AI solver.
+- The same run writes `questions-stats.json` (the four counts, git-ignored). `index.html` reads it for the "questions answered so far" line, which stays hidden if the file cannot be read. The line sits under the headline on wide screens and below the form on phones, so Upload stays on the first screen.
+- Searching happens in the browser, with the same word handling as `shorts.html`. `questions.html?q=related+rates` opens with that search already run.
 
 ## Admin Side (`admin.php`)
 
@@ -187,6 +205,8 @@ Public queue responses include only safe classification fields:
 - `logs/upvote_rate.json` - upvote cooldown timestamps keyed by question entry key
 - `logs/video_requests.json` - requested video topics and their counts
 - `shorts-library.json` - the shorts library (tracked in git, edited by hand)
+- `questions-index.json` - past questions for `questions.html` (rebuilt from Discord every 6 hours, not in git)
+- `questions-stats.json` - headline counts for the submit page (written by the same run, not in git)
 - `rate_limit/` - submit cooldown marker files by IP
 - `logs/*.log` - operational/error logs
 
