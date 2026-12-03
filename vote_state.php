@@ -109,9 +109,63 @@ if (!function_exists('entry_base_votes')) {
   }
 }
 
+if (!function_exists('classification_has_unreadable_problem_text')) {
+  function classification_has_unreadable_problem_text($classification) {
+    if (!is_array($classification) || !array_key_exists('extracted_problem_text', $classification)) {
+      return false;
+    }
+
+    $text = trim((string)$classification['extracted_problem_text']);
+    $normalized = strtolower(preg_replace('/\s+/', ' ', $text));
+    $compact = preg_replace('/[^a-z0-9]/i', '', $text);
+    if ($text === '' || strlen($compact) < 3) return true;
+
+    $unreadablePhrases = array(
+      'no readable problem text',
+      'no readable text',
+      'unreadable',
+      'blank image',
+      'blank screenshot',
+      'no problem text',
+      'cannot read',
+      'unable to read'
+    );
+    if (strlen($normalized) <= 100) {
+      for ($i = 0; $i < count($unreadablePhrases); $i++) {
+        if (strpos($normalized, $unreadablePhrases[$i]) !== false) return true;
+      }
+    }
+
+    $confidence = isset($classification['confidence']) && is_numeric($classification['confidence'])
+      ? (float)$classification['confidence']
+      : 1.0;
+    if (!empty($classification['needs_human_review']) && $confidence <= 0.25 && strlen($compact) < 12) {
+      return true;
+    }
+
+    return false;
+  }
+}
+
+if (!function_exists('entry_uses_default_classification_rate')) {
+  function entry_uses_default_classification_rate($entry) {
+    if (!is_array($entry)) return false;
+    if (!empty($entry['classification_default_rate']) || !empty($entry['homework_classification_default_rate'])) {
+      return true;
+    }
+    if (empty($entry['homework_classification']) || !is_array($entry['homework_classification'])) {
+      return false;
+    }
+    return classification_has_unreadable_problem_text($entry['homework_classification']);
+  }
+}
+
 if (!function_exists('entry_classification_priority_multiplier')) {
   function entry_classification_priority_multiplier($entry) {
     if (!is_array($entry) || empty($entry['homework_classification']) || !is_array($entry['homework_classification'])) {
+      return 1.0;
+    }
+    if (entry_uses_default_classification_rate($entry)) {
       return 1.0;
     }
 

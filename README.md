@@ -186,6 +186,7 @@ Public queue responses include only safe classification fields:
 - You can optionally configure YouTube timestamp links in admin Discord posts with:
   - `YOUTUBE_API_KEY`
   - `YOUTUBE_CHANNEL_ID`
+- If live search returns no usable video, the admin checks the channel's 50 most recent uploads and reads their broadcast details directly. Only broadcasts that have actually started and have not ended are linked; timestamps retain the 60-second offset.
 
 ## Requirements
 

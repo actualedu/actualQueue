@@ -81,6 +81,7 @@ Rules:
 - estimated_time_minutes should estimate how long a reasonably prepared 1st-year college student would take to finish the question.
 - confidence should be between 0 and 1.
 - needs_human_review should be true if the image is unclear, incomplete, contains multiple unrelated questions, or the classification confidence is low.
+- If the image is blank or has no readable problem text, set extracted_problem_text to an empty string, needs_human_review to true, confidence to 0, detected_subject to "Unreadable", and reason_for_rating to "No readable problem text."
 - Do not include markdown.
 - Do not include explanation outside the JSON.';
 }

@@ -1,6 +1,6 @@
 <?php
 header('X-Content-Type-Options: nosniff');
-$build_version = '2026-05-06.01';
+$build_version = '2026-05-12.01';
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -358,6 +358,8 @@ function growthRatePerHour(entry){
 function classificationPriorityMultiplier(entry){
   var classification = entry && (entry.homework_classification || entry.homework_classification_public);
   if (!classification || typeof classification !== 'object') return 1;
+  if (entry && (entry.classification_default_rate || entry.homework_classification_default_rate)) return 1;
+  if (classificationHasUnreadableProblemText(classification)) return 1;
 
   var timeMultiplier = 1;
   var gradeMultiplier = 1;
@@ -382,6 +384,22 @@ function classificationPriorityMultiplier(entry){
   if (multiplier < 0.25) multiplier = 0.25;
   if (multiplier > 2.5) multiplier = 2.5;
   return multiplier;
+}
+
+function classificationHasUnreadableProblemText(classification){
+  if (!classification || typeof classification !== 'object' || !Object.prototype.hasOwnProperty.call(classification, 'extracted_problem_text')) return false;
+  var text = (classification.extracted_problem_text == null ? '' : String(classification.extracted_problem_text)).replace(/\s+/g, ' ').trim();
+  var normalized = text.toLowerCase();
+  var compact = text.replace(/[^a-z0-9]/gi, '');
+  if (!text || compact.length < 3) return true;
+  var phrases = ['no readable problem text', 'no readable text', 'unreadable', 'blank image', 'blank screenshot', 'no problem text', 'cannot read', 'unable to read'];
+  if (normalized.length <= 100) {
+    for (var i=0; i<phrases.length; i++) {
+      if (normalized.indexOf(phrases[i]) !== -1) return true;
+    }
+  }
+  var confidence = classification.confidence != null ? parseFloat(classification.confidence) : 1;
+  return !!classification.needs_human_review && confidence <= 0.25 && compact.length < 12;
 }
 
 function formatPostedTime(tsUnix){

@@ -575,6 +575,10 @@ $entry = array(
 $entry['vote_base_votes'] = queue_active_count_by_owner($entry) > 0 ? 0 : 10;
 if (isset($homeworkClassification['ok']) && $homeworkClassification['ok'] && isset($homeworkClassification['classification'])) {
   $entry['homework_classification'] = $homeworkClassification['classification'];
+  if (classification_has_unreadable_problem_text($homeworkClassification['classification'])) {
+    $entry['classification_default_rate'] = true;
+    $entry['homework_classification_default_rate'] = true;
+  }
 } else if (isset($homeworkClassification['error']) && is_array($homeworkClassification['error'])) {
   $entry['homework_classification_error'] = array(
     'code' => isset($homeworkClassification['error']['code']) ? $homeworkClassification['error']['code'] : 'classification_failed',

@@ -65,7 +65,7 @@ define('UPLOAD_DIR', __DIR__ . '/uploadedImages');
 define('SUBMISSIONS_FILE', __DIR__ . '/logs/submissions.json');
 define('SPIN_FILE', __DIR__ . '/logs/spin.json');
 define('ADMIN_LOG', __DIR__ . '/logs/admin_error.log');
-define('BUILD_VERSION', '2026-05-06.01');
+define('BUILD_VERSION', '2026-05-12.01');
 define('YOUTUBE_API_KEY', env_config('YOUTUBE_API_KEY', ''));
 define('YOUTUBE_CHANNEL_ID', env_config('YOUTUBE_CHANNEL_ID', ''));
 define('SUSPICIOUS_RECENT_WINDOW_SECONDS', 2700);
@@ -101,8 +101,8 @@ alog("=== ADMIN LOAD ===");
 if ($DISCORD_FORUM_WEBHOOK === '') {
   alog("Discord forum webhook missing: DISCORD_FORUM_WEBHOOK is not set");
 }
-alog("YT env check: keyLen=" . strlen(getenv('YOUTUBE_API_KEY')) .
-     " channelId=" . getenv('YOUTUBE_CHANNEL_ID'));
+alog("YT env check: keyLen=" . strlen(YOUTUBE_API_KEY) .
+     " channelId=" . YOUTUBE_CHANNEL_ID);
 
 // === YouTube live timestamp lookup ===
 
@@ -116,14 +116,35 @@ function http_get_json($url, $timeoutSeconds) {
   curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, (int)$timeoutSeconds);
   curl_setopt($ch, CURLOPT_HTTPHEADER, array('Accept: application/json'));
   $resp = curl_exec($ch);
-  $err  = curl_error($ch);
+  $curlError = curl_errno($ch);
   $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
   curl_close($ch);
 
-  if ($err || $http < 200 || $http >= 300 || !is_string($resp) || $resp === '') return null;
-
   $data = @json_decode($resp, true);
+  if ($curlError || $http < 200 || $http >= 300 || !is_string($resp) || $resp === '') {
+    $reason = isset($data['error']['errors'][0]['reason']) ? $data['error']['errors'][0]['reason'] : '';
+    alog('YT HTTP request failed', array('http' => $http, 'curl_errno' => $curlError, 'reason' => $reason));
+    return null;
+  }
   return is_array($data) ? $data : null;
+}
+
+function youtube_timestamp_from_videos($videos, $channelId, $now) {
+  if (!is_array($videos) || empty($videos['items'])) return '';
+  $videoId = '';
+  $latestStart = 0;
+  foreach ($videos['items'] as $video) {
+    if (empty($video['id']) || empty($video['snippet']['channelId']) || $video['snippet']['channelId'] !== $channelId) continue;
+    if (empty($video['liveStreamingDetails']['actualStartTime']) || !empty($video['liveStreamingDetails']['actualEndTime'])) continue;
+    $startTs = @strtotime($video['liveStreamingDetails']['actualStartTime']);
+    if ($startTs === false || $startTs > $now || $startTs <= $latestStart) continue;
+    $videoId = $video['id'];
+    $latestStart = $startTs;
+  }
+  if ($videoId === '') return '';
+  $seconds = max(0, $now - $latestStart - 60);
+  alog('YT SUCCESS: videoId=' . $videoId . ' seconds=' . $seconds);
+  return 'https://www.youtube.com/watch?v=' . rawurlencode($videoId) . '&t=' . (int)$seconds . 's';
 }
 
 // Returns "" if not live / cannot resolve. Otherwise returns full URL with &t=123s
@@ -145,44 +166,41 @@ function youtube_live_timestamp_url($apiKey, $channelId) {
   $search = http_get_json($searchUrl, 6);
   alog("YT search response: " . json_encode($search));
 
-  if (!$search) {
-    alog("YT FAIL: search request returned null");
-    return '';
-  }
-  if (empty($search['items'][0]['id']['videoId'])) {
-    alog("YT FAIL: no live video found in search");
-    return '';
+  if (!empty($search['items'][0]['id']['videoId'])) {
+    $vidUrl = 'https://www.googleapis.com/youtube/v3/videos'
+      . '?part=snippet,liveStreamingDetails'
+      . '&id=' . rawurlencode($search['items'][0]['id']['videoId'])
+      . '&key=' . rawurlencode($apiKey);
+    $url = youtube_timestamp_from_videos(http_get_json($vidUrl, 6), $channelId, time());
+    if ($url !== '') return $url;
   }
 
-  $videoId = $search['items'][0]['id']['videoId'];
-  alog("YT live videoId=" . $videoId);
-  if (!is_string($videoId) || $videoId === '') return '';
-
-  // 2) Get actual start time so we can compute "seconds since live start"
-  $vidUrl = 'https://www.googleapis.com/youtube/v3/videos'
-    . '?part=liveStreamingDetails'
-    . '&id=' . rawurlencode($videoId)
+  alog('YT search did not resolve a live video; checking channel uploads');
+  $channelUrl = 'https://www.googleapis.com/youtube/v3/channels'
+    . '?part=contentDetails&id=' . rawurlencode($channelId)
     . '&key=' . rawurlencode($apiKey);
+  $channel = http_get_json($channelUrl, 6);
+  if (empty($channel['items'][0]['contentDetails']['relatedPlaylists']['uploads'])) return '';
 
-  $vid = http_get_json($vidUrl, 6);
-  alog("YT video details: " . json_encode($vid));
-
-  $startIso = '';
-  if ($vid && !empty($vid['items'][0]['liveStreamingDetails']['actualStartTime'])) {
-    $startIso = $vid['items'][0]['liveStreamingDetails']['actualStartTime'];
+  $playlistUrl = 'https://www.googleapis.com/youtube/v3/playlistItems'
+    . '?part=contentDetails&maxResults=50'
+    . '&playlistId=' . rawurlencode($channel['items'][0]['contentDetails']['relatedPlaylists']['uploads'])
+    . '&key=' . rawurlencode($apiKey);
+  $playlist = http_get_json($playlistUrl, 6);
+  $videoIds = array();
+  if (!empty($playlist['items'])) {
+    foreach ($playlist['items'] as $item) {
+      if (!empty($item['contentDetails']['videoId'])) $videoIds[] = $item['contentDetails']['videoId'];
+    }
   }
-  if (!is_string($startIso) || $startIso === '') return '';
+  if (empty($videoIds)) return '';
 
-  $startTs = @strtotime($startIso);
-  if (!$startTs) return '';
-
-  $now = time();
-  $seconds = $now - (int)$startTs - 60;
-  if ($seconds < 0) $seconds = 0;
-  alog("YT SUCCESS: start=" . $startIso . " seconds=" . $seconds);
-
-  // YouTube supports &t=###s
-  return 'https://www.youtube.com/watch?v=' . rawurlencode($videoId) . '&t=' . (int)$seconds . 's';
+  $vidUrl = 'https://www.googleapis.com/youtube/v3/videos'
+    . '?part=snippet,liveStreamingDetails&id=' . rawurlencode(implode(',', $videoIds))
+    . '&key=' . rawurlencode($apiKey);
+  $url = youtube_timestamp_from_videos(http_get_json($vidUrl, 6), $channelId, time());
+  if ($url === '') alog('YT FAIL: no active broadcast found in search or channel uploads');
+  return $url;
 }
 
 function _pick($arr, $keys, $fallback) {
@@ -254,6 +272,46 @@ function queue_has_winner($arr) {
     if (!empty($arr[$i]['winner'])) return true;
   }
   return false;
+}
+
+function format_elapsed_seconds($seconds) {
+  $seconds = max(0, (int)$seconds);
+  $hours = (int)floor($seconds / 3600);
+  $minutes = (int)floor(($seconds % 3600) / 60);
+  $remaining = $seconds % 60;
+
+  $parts = array();
+  if ($hours > 0) $parts[] = $hours . 'h';
+  if ($minutes > 0 || $hours > 0) $parts[] = $minutes . 'm';
+  $parts[] = $remaining . 's';
+  return implode(' ', $parts);
+}
+
+function entry_worked_seconds($entry, $now = null) {
+  if (!is_array($entry) || empty($entry['winner_ts'])) return null;
+  $started = (int)$entry['winner_ts'];
+  if ($started <= 0) return null;
+  if ($now === null) $now = time();
+  $elapsed = (int)$now - $started;
+  return $elapsed < 0 ? 0 : $elapsed;
+}
+
+function mark_current_question($arr, $idx, $now = null) {
+  if (!is_array($arr) || $idx < 0 || $idx >= count($arr)) return null;
+  if ($now === null) $now = time();
+
+  for ($i = 0; $i < count($arr); $i++) {
+    if (isset($arr[$i]['winner'])) unset($arr[$i]['winner']);
+    if (isset($arr[$i]['winner_ts'])) unset($arr[$i]['winner_ts']);
+  }
+
+  $arr[$idx]['winner'] = true;
+  $arr[$idx]['winner_ts'] = (int)$now;
+  $current = $arr[$idx];
+  array_splice($arr, $idx, 1);
+  array_unshift($arr, $current);
+
+  return array('entries' => $arr, 'current' => $current);
 }
 
 function safe_unlink($path) {
@@ -374,14 +432,20 @@ function discord_classification_lines($entry) {
   return $lines;
 }
 
-// Build Discord content with optional YouTube timestamp and public classification.
-function build_discord_content($entry = null) {
+// Build Discord content with optional YouTube timestamp, elapsed work time, and public classification.
+function build_discord_content($entry = null, $includeWorkedTime = false) {
   $content = "Forwarded from the submissions queue.";
   $yt = youtube_live_timestamp_url(YOUTUBE_API_KEY, YOUTUBE_CHANNEL_ID);
   if (is_string($yt) && $yt !== '') {
     $content .= "\nYouTube (timestamped): " . $yt;
   }
   if (is_array($entry)) {
+    if ($includeWorkedTime) {
+      $workedSeconds = entry_worked_seconds($entry);
+      if ($workedSeconds !== null) {
+        $content .= "\nTime worked: " . format_elapsed_seconds($workedSeconds);
+      }
+    }
     $classificationLines = discord_classification_lines($entry);
     if (!empty($classificationLines)) {
       $content .= "\n" . implode("\n", $classificationLines);
@@ -656,7 +720,7 @@ elseif ($action === 'mark_done') {
     $peek = $arr[0];
     $username = entry_username($peek);
     $absImage = entry_abs_image($peek);
-    $content = build_discord_content($peek);
+    $content = build_discord_content($peek, true);
     alog("Discord post content:\n" . $content);
 
     post_to_discord_forum(
@@ -670,6 +734,33 @@ elseif ($action === 'mark_done') {
     $message = 'Oldest submission cleared' . (isset($first['username']) ? ' ('.$first['username'].')' : '') . '.';
     $type = 'success';
     alog('Admin mark_done', $first);
+  }
+}
+elseif ($action === 'mark_current') {
+  $num = isset($_POST['n']) ? intval($_POST['n']) : 0;
+  $arr = read_submissions();
+  $total = count($arr);
+
+  if ($num < 1 || $num > $total) {
+    $message = 'Invalid queue number. Enter a value between 1 and ' . $total . '.';
+    $type = 'warning';
+  } else {
+    $idx = $num - 1;
+    $marked = mark_current_question($arr, $idx);
+    if ($marked === null) {
+      $message = 'Could not mark that question as current.';
+      $type = 'warning';
+    } else {
+      $currentName = entry_username($marked['current']);
+      if (write_submissions($marked['entries'])) {
+        $message = 'Marked #' . $num . ' as the current question: ' . $currentName . '.';
+        $type = 'success';
+      } else {
+        $message = 'Marked current question, but saving failed. Check log permissions in logs/.';
+        $type = 'warning';
+      }
+      alog('Admin mark_current', array('n'=>$num, 'current'=>$currentName));
+    }
   }
 }
 elseif ($action === 'post_all') {
@@ -834,11 +925,9 @@ elseif ($action === 'choose_winner') {
       }
 
       $winnerTs = time();
-      $arr[$idx]['winner'] = true;
-      $arr[$idx]['winner_ts'] = $winnerTs;
-      $winner = $arr[$idx];
-      array_splice($arr, $idx, 1);
-      array_unshift($arr, $winner);
+      $marked = mark_current_question($arr, $idx, $winnerTs);
+      $arr = $marked['entries'];
+      $winner = $marked['current'];
 
       $spinEntries = array();
       $allVotes = isset($pick['all_votes']) && is_array($pick['all_votes']) ? $pick['all_votes'] : array();
@@ -1018,6 +1107,7 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
       <button name="action" value="post_all" class="btn btn-accent" onclick="return confirm('Post ALL items in the queue to the Discord forum (no deletions)?')">Post All</button>
       <span class="small">or</span>
       <input type="number" name="n" min="1" max="<?php echo (int)$count; ?>" placeholder="Queue # (oldest=1)">
+      <button name="action" value="mark_current" class="btn btn-accent">Mark Current #</button>
       <button name="action" value="post_number" class="btn btn-ok">Post #</button>
       <button name="action" value="delete_n" class="btn btn-warn">Delete #</button>
       <button id="chooseWinnerBtn" name="action" value="choose_winner" class="btn btn-accent"<?php echo $has_winner ? ' disabled' : ''; ?>>Choose Winner</button>
@@ -1026,12 +1116,13 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
     <h2 style="margin:14px 0 6px 0; font-size:18px;">Queue Preview</h2>
     <form method="post" class="queue-table-form" id="queueTableForm">
       <input type="hidden" name="action" value="delete_selected">
+      <input type="hidden" name="n" value="">
       <div class="table-actions">
         <button id="deleteSelectedBtn" type="submit" class="btn btn-warn" disabled onclick="return confirm('Delete the selected entries and their images?');">Delete Selected</button>
         <span class="small" id="selectedCount">0 selected</span>
       </div>
     <table>
-      <thead><tr><th class="select-cell"><input class="check-all" id="checkAllRows" type="checkbox" aria-label="Select all rows"></th><th>#</th><th>User</th><th>Flags</th><th>Class</th><th>Time</th><th>File</th><th>Thumb</th><th>Votes</th><th>Supers</th><th>Rate</th><th>Odds</th></tr></thead>
+      <thead><tr><th class="select-cell"><input class="check-all" id="checkAllRows" type="checkbox" aria-label="Select all rows"></th><th>#</th><th>User</th><th>Flags</th><th>Class</th><th>Time</th><th>Thumb</th><th>Votes</th><th>Supers</th><th>Rate</th><th>Odds</th><th>Action</th></tr></thead>
       <tbody id="tbody">
         <?php
         $now = time();
@@ -1050,7 +1141,6 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
             $t = isset($e['ts']) ? date('Y-m-d H:i:s', (int)$e['ts']) : '-';
             $u = isset($e['username']) ? $e['username'] : 'Anonymous';
             if (!empty($e['winner'])) $u = '⭐ ' . $u;
-            $n = entry_image_name($e);
             $thumb = entry_thumb_url($e);
             $v = isset($previewVotes[$i]) ? (int)$previewVotes[$i] : 0;
             $upvotes = isset($e['upvotes']) ? (int)$e['upvotes'] : 0;
@@ -1079,10 +1169,9 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
             echo '<td class="flag-cell">'.$flagHtml.'</td>';
             echo '<td>'.$classButton.'</td>';
             echo '<td class="small">'.htmlspecialchars($t).'</td>';
-            echo '<td class="small">'.htmlspecialchars($n).'</td>';
             echo '<td class="thumb-cell">';
             if ($thumb !== '') {
-              echo '<img class="thumb" src="'.htmlspecialchars($thumb).'" alt="Submission thumbnail" loading="lazy">';
+              echo '<a href="'.htmlspecialchars($thumb).'" target="_blank" rel="noopener noreferrer"><img class="thumb" src="'.htmlspecialchars($thumb).'" alt="Submission thumbnail" loading="lazy"></a>';
             } else {
               echo '<span class="small">-</span>';
             }
@@ -1091,6 +1180,7 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
             echo '<td>'.(int)$upvotes.'</td>';
             echo '<td>'.htmlspecialchars('+' . $rate . '/hr').'</td>';
             echo '<td>'.htmlspecialchars($od . '%').'</td>';
+            echo '<td><button type="submit" name="action" value="mark_current" class="btn btn-accent" onclick="this.form.n.value=\''.($i+1).'\';">Mark Current</button></td>';
             echo '</tr>';
           }
         }
@@ -1185,6 +1275,8 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
     function classificationPriorityMultiplier(entry){
       var classification = entry && (entry.homework_classification || entry.homework_classification_public);
       if (!classification || typeof classification !== 'object') return 1;
+      if (entry && (entry.classification_default_rate || entry.homework_classification_default_rate)) return 1;
+      if (classificationHasUnreadableProblemText(classification)) return 1;
 
       var timeMultiplier = 1;
       var gradeMultiplier = 1;
@@ -1209,6 +1301,22 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
       if (multiplier < 0.25) multiplier = 0.25;
       if (multiplier > 2.5) multiplier = 2.5;
       return multiplier;
+    }
+
+    function classificationHasUnreadableProblemText(classification){
+      if (!classification || typeof classification !== 'object' || !Object.prototype.hasOwnProperty.call(classification, 'extracted_problem_text')) return false;
+      var text = (classification.extracted_problem_text == null ? '' : String(classification.extracted_problem_text)).replace(/\s+/g, ' ').trim();
+      var normalized = text.toLowerCase();
+      var compact = text.replace(/[^a-z0-9]/gi, '');
+      if (!text || compact.length < 3) return true;
+      var phrases = ['no readable problem text', 'no readable text', 'unreadable', 'blank image', 'blank screenshot', 'no problem text', 'cannot read', 'unable to read'];
+      if (normalized.length <= 100) {
+        for (var i=0; i<phrases.length; i++) {
+          if (normalized.indexOf(phrases[i]) !== -1) return true;
+        }
+      }
+      var confidence = classification.confidence != null ? parseFloat(classification.confidence) : 1;
+      return !!classification.needs_human_review && confidence <= 0.25 && compact.length < 12;
     }
 
     function thumbUrl(entry){
@@ -1390,8 +1498,8 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
       var e = entries[i] || {};
       var user = (e.username || 'Anonymous').toString().replace(/[<>]/g,'');
       var star = e.winner ? '⭐ ' : '';
-      var name = (e.path ? (''+e.path).split(/[\\/]/).pop() : (e.file || e.filename || e.image || '')).toString().replace(/[<>]/g,'');
       var thumb = thumbUrl(e);
+      var thumbHtml = thumb ? '<a href="'+thumb+'" target="_blank" rel="noopener noreferrer"><img class="thumb" src="'+thumb+'" alt="Submission thumbnail" loading="lazy"></a>' : '<span class="small">-</span>';
       var votes = computeVotes(e);
       var odds = totalVotes > 0 ? ((votes * 100) / totalVotes).toFixed(1) : '0.0';
       var reasons = suspiciousBehaviorReasons(e, entries);
@@ -1407,12 +1515,12 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
               '<td class="flag-cell">'+flagHtml+'</td>'+
               '<td>'+classificationButton(e)+'</td>'+
               '<td class="small">'+fmt(e.ts)+'</td>'+
-              '<td class="small">'+name+'</td>'+
-              '<td class="thumb-cell">'+(thumb ? '<img class="thumb" src="'+thumb+'" alt="Submission thumbnail" loading="lazy">' : '<span class="small">-</span>')+'</td>'+
+              '<td class="thumb-cell">'+thumbHtml+'</td>'+
               '<td>'+votes+'</td>'+
               '<td>'+(e.upvotes ? parseInt(e.upvotes, 10) : 0)+'</td>'+
               '<td>+'+growthRatePerHour(e).toFixed(0)+'/hr</td>'+
               '<td>'+odds+'%</td>'+
+              '<td><button type="submit" name="action" value="mark_current" class="btn btn-accent" onclick="this.form.n.value=\''+(i+1)+'\';">Mark Current</button></td>'+
               '</tr>';
     }
     if (limit === 0){
