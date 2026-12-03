@@ -472,6 +472,18 @@
       animation: live 2.4s ease-in-out infinite;
     }
 
+    /* The countdown breathes, like the Upload button */
+    .ss-main { animation: countdownFade 1.8s ease-in-out infinite; }
+    .ss-main .ss-time { animation: countdownGlow 1.8s ease-in-out infinite; }
+    @keyframes countdownFade {
+      0%, 100% { opacity: .7; }
+      50%      { opacity: 1; }
+    }
+    @keyframes countdownGlow {
+      0%, 100% { text-shadow: 0 0 0 rgba(220,184,92,0); }
+      50%      { text-shadow: 0 0 12px rgba(220,184,92,.6); }
+    }
+
     /* On air: the one red thing on the page */
     .stream-status.is-live{
       height: 32px;
@@ -516,7 +528,7 @@
     }
 
     @media (prefers-reduced-motion: reduce){
-      .stream-status, .stream-status.is-live, .ss-dot { animation: none; transition: none; }
+      .stream-status, .stream-status.is-live, .ss-dot, .ss-main, .ss-main .ss-time { animation: none; transition: none; }
     }
 
     /* ===== Motion ===== */
@@ -665,7 +677,7 @@
       <a href="https://www.actualeducation.net/actualmath" class="kudu" target="_blank" rel="noopener noreferrer">Math Bootcamp</a>
     </div>
 
-    <p class="build-version">build 2026-12-03.02</p>
+    <p class="build-version">build 2026-12-03.03</p>
   </div>
 
 <script>
@@ -927,7 +939,7 @@
           el.setAttribute('aria-label', 'Office Hours is starting soon. Watch on Twitch.');
         } else if (mode === 'countdown') {
           el.href = SCHEDULE_URL;
-          el.innerHTML = ICON_CLOCK + '<span><span class="ss-long">Next stream in</span><span class="ss-short">Live in</span> <span class="ss-time"></span></span><span class="ss-when"></span>';
+          el.innerHTML = ICON_CLOCK + '<span class="ss-main"><span class="ss-long">Next stream in</span><span class="ss-short">Live in</span> <span class="ss-time"></span></span><span class="ss-when"></span>';
         } else {
           el.innerHTML = '';
         }
