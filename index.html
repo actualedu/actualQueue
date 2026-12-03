@@ -429,6 +429,96 @@
       .drop-zone .formats { margin-top: 4px !important; }
     }
 
+    /* ===== Stream status: live now, or time until the next stream ===== */
+    :root { --on-air: #ff5d5d; }
+
+    .stream-status{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      border-radius: 8px;
+      color: var(--text-2);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color .15s var(--ease), background-color .15s var(--ease), border-color .15s var(--ease);
+    }
+    .stream-status[hidden] { display: none; }
+    .stream-status:hover { color: var(--text); }
+    .stream-status:focus-visible{
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    .stream-status svg{
+      flex: none;
+      width: 16px;
+      height: 16px;
+      color: var(--text-3);
+    }
+    .ss-short { display: none; }
+    .ss-time { color: var(--accent); font-weight: 600; }
+    .ss-when { color: var(--text-3); }
+    .ss-when::before { content: "\00b7"; margin-right: 8px; }
+    .ss-dot{
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: live 2.4s ease-in-out infinite;
+    }
+
+    /* On air: the one red thing on the page */
+    .stream-status.is-live{
+      height: 32px;
+      padding: 0 12px;
+      background: rgba(255,93,93,.10);
+      border: 1px solid rgba(255,93,93,.45);
+      color: var(--text);
+      box-shadow: 0 0 12px rgba(255,93,93,.20);
+      animation: onAir 1.8s ease-in-out infinite;
+    }
+    .stream-status.is-live:hover { background: rgba(255,93,93,.16); border-color: rgba(255,93,93,.7); }
+    .stream-status.is-live .ss-dot { background: var(--on-air); animation-duration: 1.2s; }
+    .stream-status.is-live svg { color: var(--text-2); }
+    .ss-live { color: var(--on-air); font-weight: 700; letter-spacing: .02em; }
+    @keyframes onAir {
+      0%, 100% { box-shadow: 0 0 12px rgba(255,93,93,.20); }
+      50%      { box-shadow: 0 0 24px rgba(255,93,93,.50); }
+    }
+
+    /* Narrow two-column layouts: the start time drops to its own line */
+    @media (min-width: 880px) and (max-width: 1099.98px){
+      .stream-status { flex-wrap: wrap; row-gap: 0; }
+      .ss-when:not(.ss-watch) { flex-basis: 100%; padding-left: 24px; }
+      .ss-when:not(.ss-watch)::before { display: none; }
+    }
+
+    /* Phones: the status sits beside the wordmark, so Upload stays on the first screen */
+    @media (max-width: 599.98px){
+      .topline{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        margin-bottom: 16px;
+      }
+      .topline .wordmark { margin-bottom: 0; }
+      .stream-status { margin: 0; gap: 6px; font-size: 13px; }
+      .stream-status svg, .ss-long, .ss-when, .ss-watch { display: none; }
+      .ss-short { display: inline; }
+      .stream-status.is-live { height: 24px; padding: 0 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .stream-status, .stream-status.is-live, .ss-dot { animation: none; transition: none; }
+    }
+
     /* ===== Motion ===== */
     @keyframes rise {
       from { opacity: 0; transform: translateY(8px); }
@@ -450,7 +540,10 @@
 <body>
   <div class="container">
     <header class="intro">
-      <p class="wordmark"><img src="assets/actual-logo-white.webp" alt="Actual" width="135" height="32"><span>Office Hours</span></p>
+      <div class="topline">
+        <p class="wordmark"><img src="assets/actual-logo-white.webp" alt="Actual" width="135" height="32"><span>Office Hours</span></p>
+        <a class="stream-status" id="streamStatus" href="https://calendar.actual.education" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
       <h1>Get your homework question answered live</h1>
       <p class="sub">Upload a screenshot to start.</p>
     </header>
@@ -572,7 +665,7 @@
       <a href="https://www.actualeducation.net/actualmath" class="kudu" target="_blank" rel="noopener noreferrer">Math Bootcamp</a>
     </div>
 
-    <p class="build-version">build 2026-12-03.01</p>
+    <p class="build-version">build 2026-12-03.02</p>
   </div>
 
 <script>
@@ -752,5 +845,146 @@
       });
     })();
   </script>
+<script>
+  /* Stream status: "LIVE NOW" while the Twitch channel is live, otherwise a
+     countdown to the next Office Hours stream on the calendar. Hidden when
+     neither is known. Separate from the upload scripts above. */
+  (function () {
+    var el = document.getElementById('streamStatus');
+    if (!el || !window.fetch) return;
+
+    var twitchLink = document.querySelector('.button-container a.twitch');
+    var scheduleLink = document.querySelector('.button-container a.schedule');
+    var TWITCH_URL = twitchLink ? twitchLink.href : 'https://twitch.tv/actualeducation';
+    var SCHEDULE_URL = scheduleLink ? scheduleLink.href : 'https://calendar.actual.education';
+
+    var ICON_CLOCK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+    var ICON_ARROW = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
+
+    var state = null;     // last good answer from stream-status.php
+    var skew = 0;         // server clock minus this device's clock, in ms
+    var busy = false;
+    var lastFetch = 0;
+    var mode = '';
+    var lastText = '';
+
+    function nowMs() { return Date.now() + skew; }
+
+    function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+    function countdown(ms) {
+      var mins = Math.max(1, Math.ceil(ms / 60000));
+      var d = Math.floor(mins / 1440);
+      var h = Math.floor((mins % 1440) / 60);
+      var m = mins % 60;
+      if (d > 0) return { short: d + 'd ' + h + 'h ' + m + 'm', long: plural(d, 'day') + ' ' + plural(h, 'hour') + ' ' + plural(m, 'minute') };
+      if (h > 0) return { short: h + 'h ' + m + 'm', long: plural(h, 'hour') + ' ' + plural(m, 'minute') };
+      return { short: m + 'm', long: plural(m, 'minute') };
+    }
+
+    // Start time in the visitor's own time zone: "Today 6:00 PM", "Thu 6:00 PM", "Dec 12, 6:00 PM"
+    function whenText(startMs) {
+      try {
+        var start = new Date(startMs);
+        var today = new Date();
+        var tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+        var time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(start);
+        if (start.toDateString() === today.toDateString()) return 'Today ' + time;
+        if (start.toDateString() === tomorrow.toDateString()) return 'Tomorrow ' + time;
+        var far = startMs - Date.now() > 6 * 86400000;
+        var day = new Intl.DateTimeFormat(undefined, far ? { month: 'short', day: 'numeric' } : { weekday: 'short' }).format(start);
+        return day + (far ? ', ' : ' ') + time;
+      } catch (_e) {
+        return '';
+      }
+    }
+
+    function pickMode(now) {
+      if (!state) return '';
+      if (state.live) return 'live';
+      var cur = state.current, next = state.next;
+      if (cur && cur.start * 1000 <= now && now < cur.end * 1000) return 'soon';
+      if (next && next.start * 1000 <= now && now < next.end * 1000) return 'soon';
+      if (next && next.start * 1000 > now) return 'countdown';
+      return '';
+    }
+
+    function render() {
+      var now = nowMs();
+      var next = pickMode(now);
+
+      if (next !== mode) {
+        mode = next;
+        lastText = '';
+        el.classList.toggle('is-live', mode === 'live');
+        if (mode === 'live') {
+          el.href = TWITCH_URL;
+          el.innerHTML = '<span class="ss-dot" aria-hidden="true"></span><span class="ss-live">LIVE NOW</span><span class="ss-watch">Watch on Twitch</span>' + ICON_ARROW;
+          el.setAttribute('aria-label', 'Office Hours is live now. Watch on Twitch.');
+        } else if (mode === 'soon') {
+          el.href = TWITCH_URL;
+          el.innerHTML = '<span class="ss-dot" aria-hidden="true"></span><span class="ss-time">Starting soon</span><span class="ss-when ss-watch">Watch on Twitch</span>';
+          el.setAttribute('aria-label', 'Office Hours is starting soon. Watch on Twitch.');
+        } else if (mode === 'countdown') {
+          el.href = SCHEDULE_URL;
+          el.innerHTML = ICON_CLOCK + '<span><span class="ss-long">Next stream in</span><span class="ss-short">Live in</span> <span class="ss-time"></span></span><span class="ss-when"></span>';
+        } else {
+          el.innerHTML = '';
+        }
+        el.hidden = (mode === '');
+      }
+
+      if (mode === 'countdown') {
+        var startMs = state.next.start * 1000;
+        var c = countdown(startMs - now);
+        if (c.short !== lastText) {
+          lastText = c.short;
+          var when = whenText(startMs);
+          el.querySelector('.ss-time').textContent = c.short;
+          var whenEl = el.querySelector('.ss-when');
+          whenEl.textContent = when ? when + ' (your time)' : '';
+          whenEl.style.display = when ? '' : 'none';
+          el.setAttribute('aria-label', 'Next Office Hours stream in ' + c.long + (when ? ', ' + when + ' your time' : '') + '. See the streaming schedule.');
+        }
+      }
+    }
+
+    function refresh() {
+      if (busy || document.hidden) return;
+      busy = true;
+      lastFetch = Date.now();
+
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timeout = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
+
+      fetch('stream-status.php', { cache: 'no-store', signal: controller ? controller.signal : undefined })
+        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+        .then(function (data) {
+          if (!data || !data.ok) return;
+          state = data;
+          if (data.now > 0) skew = data.now * 1000 - Date.now();
+          render();
+        })
+        .catch(function () { /* keep showing the last good answer */ })
+        .then(function () {
+          if (timeout) clearTimeout(timeout);
+          busy = false;
+        });
+    }
+
+    // Check more often around the start time, when the answer is about to change
+    function tick() {
+      render();
+      var soon = mode === 'soon' || (mode === 'countdown' && state.next.start * 1000 - nowMs() < 5 * 60000);
+      if (Date.now() - lastFetch >= (soon ? 20000 : 60000)) refresh();
+    }
+
+    refresh();
+    setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) refresh();
+    });
+  })();
+</script>
 </body>
 </html>
