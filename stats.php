@@ -1,256 +1,474 @@
 <?php
 header('X-Content-Type-Options: nosniff');
-$build_version = '2026-05-12.01';
+$build_version = '2026-12-03.01';
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Office Hours Submissions Queue</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
+  /* ===== Tokens (shared with the submit page) ===== */
   :root{
-    --bg:#070d1a;
-    --card:#121a32;
-    --card-2:#0e152b;
-    --text:#e9eefc;
-    --muted:#9fb0d6;
-    --accent:#63d7ff;
-    --gold:#f9c74f;
-    --header-h:86px;
+    --bg:           #0b1020;
+    --card:         #10172b;
+    --raised:       #172038;
+    --raised-hover: #1c2743;
+    --line:         rgba(233,238,252,.08);
+    --line-strong:  rgba(233,238,252,.16);
+
+    --text:   #e9eefc;
+    --text-2: #a4b1d1;
+    --text-3: #8391b3;
+
+    /* One accent: the gold of the Actual cap */
+    --accent:      #dcb85c;
+    --accent-soft: rgba(220,184,92,.10);
+    --accent-line: rgba(220,184,92,.45);
+
+    /* Green only means "live" */
+    --live: #42c17b;
+
+    --ease: cubic-bezier(.22,1,.36,1);
+    --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+
+    --header-h: 64px;
   }
-  html,body{height:100%;}
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  html { -webkit-text-size-adjust: 100%; }
   body{
-    margin:0;
-    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-    color:var(--text);
-    background:
-      radial-gradient(circle at 20% 10%, rgba(99,215,255,.13), transparent 38%),
-      radial-gradient(circle at 90% 0%, rgba(249,199,79,.12), transparent 32%),
-      linear-gradient(180deg, #070d1a, #0b1324 55%, #080f1f);
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
   }
 
+  /* ===== Top bar ===== */
   .header{
-    position:fixed; top:0; left:0; right:0;
-    height:var(--header-h);
-    display:grid;
-    grid-template-columns:1fr auto 1fr;
-    align-items:center;
-    padding:0 16px;
-    z-index:10;
-    background:linear-gradient(180deg, rgba(11,19,36,.95), rgba(11,19,36,.78));
-    box-shadow:0 8px 22px rgba(0,0,0,.35);
+    position: fixed; top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 24px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
   }
-  @supports ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))){
-    .header{
-      backdrop-filter:saturate(110%) blur(4px);
-      -webkit-backdrop-filter:saturate(110%) blur(4px);
-    }
+  .wordmark{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 4px;
   }
-  .header h1{ grid-column:2; margin:0; font-size:clamp(20px, 3.3vw, 30px); }
+  .wordmark img { display: block; width: auto; height: 28px; }
+  .wordmark span { padding-left: 12px; border-left: 1px solid var(--line-strong); }
+  .wordmark:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
   .count-wrap{
-    grid-column:3;
-    justify-self:end;
-    color:var(--muted);
-    display:flex;
-    align-items:baseline;
-    gap:8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 20px;
   }
+  /* The page polls every few seconds, so the dot is honest */
+  .count-wrap::before{
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--live);
+    animation: live 2.4s ease-in-out infinite;
+  }
+  @keyframes live { 50% { opacity: .35; } }
   .count{
-    color:var(--accent);
-    font-weight:800;
-    font-size:clamp(24px, 4.5vw, 40px);
-    font-variant-numeric:tabular-nums;
-    min-width:3ch;
-    text-align:right;
+    min-width: 2ch;
+    color: var(--accent);
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
   }
 
+  /* ===== Page ===== */
   .page{
-    padding:calc(var(--header-h) + 18px) 0 24px;
-    display:flex;
-    justify-content:center;
+    display: flex;
+    justify-content: center;
+    padding: calc(var(--header-h) + 32px) 24px 48px;
   }
-  .wrap{
-    width:min(980px, 94vw);
-    background:linear-gradient(180deg, rgba(18,26,50,.95), rgba(14,21,43,.95));
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:16px;
-    padding:18px;
-    box-shadow:0 18px 30px rgba(0,0,0,.35);
+  .wrap { width: 100%; max-width: 980px; }
+
+  h1{
+    margin: 0 0 8px;
+    font-size: 32px;
+    line-height: 36px;
+    font-weight: 700;
+    letter-spacing: -.01em;
   }
-  .sub{ color:var(--muted); font-size:14px; margin-bottom:12px; }
-  .board{ display:flex; flex-direction:column; gap:9px; }
+  .sub{
+    max-width: 44rem;
+    margin: 0 0 24px;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 24px;
+  }
+
+  /* ===== Queue rows ===== */
+  .board { display: flex; flex-direction: column; gap: 8px; }
   .row{
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:12px;
-    background:rgba(9,14,30,.82);
-    padding:10px 12px;
-    position:relative;
-    overflow:hidden;
+    position: relative;
+    overflow: hidden;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
   }
+  /* The question being worked on right now: a gold border that glows and pulses.
+     The board is redrawn every 3 seconds, which restarts the animation, so the
+     cycle is 1.5s: the restart lands where the glow is at its dimmest. */
+  .row:has(.star){
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(220,184,92,.30), 0 0 12px rgba(220,184,92,.25);
+    animation: winnerGlow 1.5s ease-in-out infinite;
+  }
+  @keyframes winnerGlow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(220,184,92,.30), 0 0 12px rgba(220,184,92,.25); }
+    50%      { box-shadow: 0 0 0 1px rgba(220,184,92,.65), 0 0 28px rgba(220,184,92,.55); }
+  }
+  .row:has(.star) a.name-link { color: var(--accent); }
+
+  /* Share of the vote, as a bar of brushed gold behind the row.
+     It is see-through gold over the navy card, so light text stays readable:
+     the bright band is kept to the top 10px, inside the row's padding. */
   .vote-bar{
-    position:absolute; left:0; top:0; bottom:0;
-    background:linear-gradient(90deg, rgba(99,215,255,.22), rgba(99,215,255,.04));
-    pointer-events:none;
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background:
+      linear-gradient(100deg, transparent 30%, rgba(255,248,214,.12) 44%, transparent 58%),
+      linear-gradient(to bottom,
+        rgba(255,236,170,.46) 0,
+        rgba(226,190,98,.44) 10px,
+        rgba(168,132,52,.44) 55%,
+        rgba(140,108,38,.46) calc(55% + 1px),
+        rgba(214,176,84,.40) 100%);
+    /* a polished top edge, and a solid gold line marking where the share ends */
+    box-shadow: inset 0 1px 0 rgba(255,244,200,.55), inset -2px 0 0 #f0d688;
+    pointer-events: none;
   }
-  .row-inner{ position:relative; z-index:1; display:flex; justify-content:space-between; gap:10px; align-items:center; }
-  .name{ font-weight:700; display:flex; align-items:center; gap:8px; }
-  .name .star{ color:var(--gold); text-shadow:0 0 10px rgba(249,199,79,.5); }
-  .posted-wrap{ display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .posted{ color:var(--muted); font-size:12px; font-weight:500; }
+  .row-inner{
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    /* a hairline of shadow keeps letters crisp where they cross the gold */
+    text-shadow: 0 1px 1px rgba(5,8,16,.6);
+  }
+
+  .name{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    min-width: 0;
+    font-weight: 600;
+  }
+  a.name-link{
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    border-radius: 4px;
+  }
+  a.name-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  a.name-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* The script prints a star emoji for the winner; draw a line icon instead */
+  .name .star{
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 0;
+    background: var(--accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .posted-wrap { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .posted { color: #cfd8ee; font-size: 13px; line-height: 20px; font-weight: 400; }
+
+  /* Tags: time in queue, subject, difficulty */
   .queue-minutes,
   .classification-pill{
-    color:#062133;
-    background:linear-gradient(180deg, rgba(99,215,255,.95), rgba(99,215,255,.78));
-    border:1px solid rgba(99,215,255,.55);
-    border-radius:999px;
-    padding:2px 9px;
-    font-size:12px;
-    font-weight:800;
-    letter-spacing:.1px;
-    box-shadow:0 0 0 1px rgba(4,12,28,.24) inset;
-    white-space:nowrap;
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
-  .classification-pill{
-    color:#2c1b00;
-    background:linear-gradient(180deg, rgba(249,199,79,.96), rgba(249,199,79,.8));
-    border-color:rgba(249,199,79,.55);
+  .queue-minutes { background: var(--raised); color: var(--text); }
+  .classification-pill { background: var(--card); color: var(--text); }
+  /* Difficulty keeps its green-to-red colour, set inline by the script */
+  .difficulty-pill { border-color: transparent; color: #07120c; font-weight: 600; text-shadow: none; }
+
+  .meta{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
-  .difficulty-pill{
-    color:#04140b;
-    border-color:rgba(255,255,255,.24);
-  }
-  .meta{ color:var(--muted); font-size:13px; white-space:nowrap; display:flex; align-items:center; gap:10px; }
-  .empty{ color:var(--muted); padding:16px 10px; }
-  a.name-link{ color:inherit; text-decoration:none; }
-  .upvote-btn{
-    border:1px solid rgba(99,215,255,.45);
-    color:#dff6ff;
-    background:rgba(99,215,255,.14);
-    border-radius:8px;
-    padding:5px 10px;
-    font-size:12px;
-    font-weight:700;
-    cursor:pointer;
-  }
-  .upvote-btn[disabled]{ opacity:.55; cursor:not-allowed; }
+  .meta > span:first-child { margin-right: 4px; }
+
+  .upvote-btn,
   .classify-btn{
-    border:1px solid rgba(249,199,79,.42);
-    color:#fff3c4;
-    background:rgba(249,199,79,.12);
-    border-radius:8px;
-    padding:5px 10px;
-    font-size:12px;
-    font-weight:700;
-    cursor:pointer;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
   }
-  .classify-btn[disabled]{ opacity:.5; cursor:not-allowed; }
-  .winner-worked{ color:var(--gold); font-size:12px; font-weight:700; white-space:nowrap; }
+  .upvote-btn{
+    min-width: 88px;
+    background: var(--raised);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .upvote-btn:hover:not([disabled]) { border-color: var(--accent); color: var(--accent); }
+  .upvote-btn:active:not([disabled]) { transform: scale(.98); }
+  .classify-btn{
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    color: var(--text-2);
+  }
+  .classify-btn:hover:not([disabled]) { background: var(--raised); color: var(--text); }
+  .upvote-btn:focus-visible,
+  .classify-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .upvote-btn[disabled],
+  .classify-btn[disabled] { opacity: .5; cursor: default; }
+  .upvote-btn[data-winner="1"]{
+    opacity: 1;
+    background: transparent;
+    border-color: transparent;
+    color: var(--accent);
+  }
+
+  .winner-worked{
+    color: var(--accent);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty{
+    padding: 32px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text-2);
+    text-align: center;
+  }
+
+  .footer-meta{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .updated-at,
+  .build-version{
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .build-version { text-align: right; }
+
+  /* ===== Classification panel ===== */
   .classification-pop{
-    position:fixed;
-    left:50%;
-    bottom:20px;
-    transform:translateX(-50%);
-    display:none;
-    z-index:30;
-    width:min(360px, 92vw);
-    background:#121a32;
-    border:1px solid rgba(255,255,255,.14);
-    border-radius:12px;
-    box-shadow:0 14px 34px rgba(0,0,0,.38);
-    padding:12px 14px;
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: none;
+    z-index: 30;
+    width: min(400px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.4);
   }
-  .classification-pop.is-open{ display:block; }
+  .classification-pop.is-open { display: block; }
   .classification-pop-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    margin-bottom:8px;
-    font-weight:800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
   }
   .classification-pop-close{
-    border:0;
-    background:transparent;
-    color:var(--muted);
-    cursor:pointer;
-    font-size:18px;
-    line-height:1;
+    width: 32px;
+    height: 32px;
+    margin: -8px -8px -8px 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .15s var(--ease), color .15s var(--ease);
   }
-  .classification-grid{
-    display:grid;
-    grid-template-columns:minmax(130px, 180px) 1fr;
-    gap:7px 12px;
-    color:var(--muted);
-    font-size:13px;
+  .classification-pop-close:hover { background: var(--raised-hover); color: var(--text); }
+  .classification-pop-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Thumbnail of the submitted screenshot; click to open it full size */
+  .classification-thumb{
+    display: block;
+    margin-bottom: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    text-decoration: none;
+    transition: border-color .15s var(--ease), color .15s var(--ease);
   }
-  .classification-grid dt{ margin:0; }
-  .classification-grid dd{ margin:0; color:var(--text); overflow-wrap:anywhere; }
-  .footer-meta{
-    margin-top:12px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
+  .classification-thumb[hidden] { display: none; }
+  .classification-thumb img{
+    display: block;
+    width: 100%;
+    height: 176px;
+    object-fit: contain;
   }
-  .updated-at{
-    color:rgba(159,176,214,.75);
-    font-size:11px;
-    letter-spacing:.2px;
+  .classification-thumb span{
+    display: block;
+    padding: 8px;
+    border-top: 1px solid var(--line);
   }
-  .build-version{
-    text-align:right;
-    color:rgba(159,176,214,.65);
-    font-size:11px;
-    letter-spacing:.2px;
-  }
+  .classification-thumb:hover { border-color: var(--accent); color: var(--accent); }
+  .classification-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .wheel-overlay{
-    position:fixed; inset:0;
-    display:none;
-    align-items:center;
-    justify-content:center;
-    background:rgba(3,6,14,.78);
-    z-index:50;
+  .classification-grid{
+    display: grid;
+    grid-template-columns: minmax(128px, 176px) 1fr;
+    gap: 8px 12px;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 20px;
   }
-  .wheel-shell{ position:relative; width:min(540px, 92vw); }
-  #wheelCanvas{ width:100%; height:auto; display:block; }
+  .classification-grid dt { margin: 0; }
+  .classification-grid dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+
+  /* ===== Spin wheel ===== */
+  .wheel-overlay{
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5,8,16,.84);
+    z-index: 50;
+  }
+  .wheel-shell { position: relative; width: min(540px, 92vw); }
+  #wheelCanvas { display: block; width: 100%; height: auto; }
   .wheel-pointer{
-    position:absolute;
-    top:-6px;
-    left:50%;
-    transform:translateX(-50%);
-    width:0; height:0;
-    border-left:14px solid transparent;
-    border-right:14px solid transparent;
-    border-top:24px solid #fefefe;
-    filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 24px solid var(--text);
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.45));
   }
   .wheel-status{
-    margin-top:14px;
-    text-align:center;
-    color:#d5e4ff;
-    font-weight:600;
-    min-height:1.4em;
+    min-height: 28px;
+    margin-top: 16px;
+    color: var(--text);
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 600;
+    text-align: center;
   }
 
-  @media (max-width:640px){
-    .meta{ font-size:12px; }
-    .row-inner{ flex-direction:column; align-items:flex-start; }
+  /* ===== Phones ===== */
+  @media (max-width: 640px){
+    .header { padding: 0 16px; }
+    .wordmark { gap: 8px; font-size: 14px; }
+    .wordmark img { height: 24px; }
+    .wordmark span { padding-left: 8px; }
+    .count { font-size: 24px; line-height: 28px; }
+
+    .page { padding: calc(var(--header-h) + 24px) 16px 32px; }
+    h1 { font-size: 24px; line-height: 28px; letter-spacing: 0; }
+    .sub { margin-bottom: 16px; font-size: 14px; line-height: 20px; }
+
+    .row { padding: 12px; }
+    .row-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .meta { flex-wrap: wrap; white-space: normal; }
+    .meta > span:first-child { flex-basis: 100%; margin-right: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .count-wrap::before,
+    .row:has(.star) { animation: none; }
+    .upvote-btn, .classify-btn, .classification-pop-close { transition: none; }
   }
 </style>
 </head>
 <body>
   <header class="header" role="banner" aria-live="polite">
-    <h1>Office Hours Submissions Queue</h1>
+    <a class="wordmark" href="./"><img src="assets/actual-logo-white.webp" alt="Actual" width="118" height="28"><span>Office Hours</span></a>
     <div class="count-wrap">
-      <span>Total</span>
+      <span>In queue</span>
       <span class="count" id="count">0</span>
     </div>
   </header>
 
   <main class="page" role="main">
     <section class="wrap">
-      <div class="sub">Each question can be upvoted once every 3 minutes. Questions gain votes over time, so those waiting are more likely to be picked.</div>
+      <h1>Office Hours queue</h1>
+      <p class="sub">Upvote your question every 3 minutes to boost your chances. The longer it waits, the better its odds of getting picked. Click any username to see what was submitted.</p>
       <div class="board" id="board" aria-live="polite"></div>
       <div class="footer-meta">
         <div class="updated-at" id="updated">Updated --</div>
@@ -272,6 +490,10 @@ $build_version = '2026-05-12.01';
       <span>Classification</span>
       <button class="classification-pop-close" id="classificationPopClose" type="button" aria-label="Close classification">&times;</button>
     </div>
+    <a class="classification-thumb" id="classificationThumbLink" target="_blank" rel="noopener noreferrer" hidden>
+      <img id="classificationThumb" alt="Submitted screenshot">
+      <span>Open full image</span>
+    </a>
     <div id="classificationBody" class="classification-grid"></div>
   </div>
 
@@ -844,6 +1066,27 @@ document.addEventListener('click', function(evt){
       html += '<dt>' + safeText(label(key)) + '</dt><dd>' + safeText(about[key]) + '</dd>';
     }
     bodyEl.innerHTML = html || '<dt>Status</dt><dd>Unavailable</dd>';
+
+    // Thumbnail of the submission, linking to the full image.
+    // The image URL is the same one the username in this row links to.
+    var thumbLink = document.getElementById('classificationThumbLink');
+    var thumbImg = document.getElementById('classificationThumb');
+    if (thumbLink && thumbImg) {
+      var rowEl = target.closest ? target.closest('.row') : null;
+      var nameLink = rowEl ? rowEl.querySelector('.name-link') : null;
+      var imgHref = nameLink ? (nameLink.getAttribute('href') || '') : '';
+      if (imgHref && imgHref !== '#') {
+        thumbImg.onerror = function(){ thumbLink.hidden = true; };
+        thumbLink.href = imgHref;
+        thumbImg.src = imgHref;
+        thumbLink.hidden = false;
+      } else {
+        thumbLink.hidden = true;
+        thumbLink.removeAttribute('href');
+        thumbImg.removeAttribute('src');
+      }
+    }
+
     pop.classList.add('is-open');
     return;
   }
