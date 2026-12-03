@@ -13,7 +13,7 @@ Current build: `2026-05-06.01`
 ## How It Works
 
 1. A student submits a username + image from `index.html` to `upload.php`.
-2. `upload.php` validates security checks, stores the image in `uploadedImages/`, classifies the screenshot server-side with OpenAI, and appends an entry to `logs/submissions.json`.
+2. `upload.php` validates security checks, stores the image in `uploadedImages/`, classifies the screenshot server-side with the `gpt-6-astra` deployment on Azure, and appends an entry to `logs/submissions.json`.
 3. Students view the live queue in `stats.php`, which polls `queue.php` every few seconds.
 4. Admins manage the queue in `admin.php` (mark done, delete entries, post to Discord forum, or run lottery spin).
 5. Queue and spin state are file-based JSON in `logs/` (no database required).
@@ -32,8 +32,8 @@ Current build: `2026-05-06.01`
 
 - `homework_classifier.php` provides `classifyHomeworkScreenshot($imageInput)`.
 - Classification happens only server-side after upload validation and after the image is saved.
-- The OpenAI API key is read from `chatGPTKey`; it is never sent to browser JavaScript.
-- The classifier uses `gpt-5.4-mini` with low verbosity and strict JSON schema output.
+- The Azure API key is read from `azureOpenAIKey`; it is never sent to browser JavaScript.
+- The classifier calls the `gpt-6-astra` deployment on the `officehoursmay2026-resource` Azure resource (Responses API) with low verbosity and strict JSON schema output. The endpoint and deployment name are the `HOMEWORK_CLASSIFIER_ENDPOINT` and `HOMEWORK_CLASSIFIER_MODEL` constants in `homework_classifier.php`.
 - The model is instructed to classify only. It must not solve the submitted homework problem.
 - Successful classifications are stored on the queue entry as `homework_classification`.
 - Failed classifications are stored as `homework_classification_error`, so uploads can still enter the queue even if classification fails.
@@ -217,12 +217,14 @@ Define these in your server environment (or via a `.env` loader if your stack us
   - YouTube Data API key used to build timestamped live links in admin Discord posts.
 - `YOUTUBE_CHANNEL_ID` (optional)
   - Channel ID paired with `YOUTUBE_API_KEY` for live stream lookup.
-- `chatGPTKey` (required for classification)
-  - OpenAI API key used only by server-side PHP classification.
+- `azureOpenAIKey` (required for classification)
+  - Azure resource key (Keys and Endpoint, KEY 1) used only by server-side PHP classification.
+- `chatGPTKey` (no longer used)
+  - OpenAI direct API key the classifier used before the move to Azure; kept only for rollback.
 
 Notes:
 - At least one admin key must exist: `CONNECT_QUEUE_ADMIN_KEY` or `CONNECT_ADMIN_SECRET`.
-- If `chatGPTKey` is configured through PHP-FPM pool `env[...]`, restart PHP-FPM after changing it.
+- If `azureOpenAIKey` is configured through PHP-FPM pool `env[...]`, restart PHP-FPM after changing it.
 - Keep all webhook URLs and keys out of source control.
 
 ## Notes

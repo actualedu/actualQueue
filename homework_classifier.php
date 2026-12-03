@@ -3,12 +3,17 @@
  * Server-side homework screenshot classification.
  *
  * Plug this into the upload flow after the screenshot has passed local image
- * validation and been saved. The OpenAI API key stays on the server in the
- * chatGPTKey environment variable; do not call this from browser JavaScript.
+ * validation and been saved. Requests go to the gpt-6-astra deployment on
+ * Azure (Responses API). The Azure key stays on the server in the
+ * azureOpenAIKey environment variable; do not call this from browser JavaScript.
  */
 
 if (!defined('HOMEWORK_CLASSIFIER_MODEL')) {
-  define('HOMEWORK_CLASSIFIER_MODEL', 'gpt-5.4-mini');
+  // Azure deployment name, not the underlying model name.
+  define('HOMEWORK_CLASSIFIER_MODEL', 'gpt-6-astra');
+}
+if (!defined('HOMEWORK_CLASSIFIER_ENDPOINT')) {
+  define('HOMEWORK_CLASSIFIER_ENDPOINT', 'https://officehoursmay2026-resource.services.ai.azure.com/openai/v1/responses');
 }
 if (!defined('HOMEWORK_CLASSIFIER_TIMEOUT_SECONDS')) {
   define('HOMEWORK_CLASSIFIER_TIMEOUT_SECONDS', 25);
@@ -212,9 +217,9 @@ function classifyHomeworkScreenshot($imageInput, $options = array()) {
     return homework_classifier_error('server_not_configured', 'PHP curl extension is not available.');
   }
 
-  $apiKey = homework_classifier_env('chatGPTKey');
+  $apiKey = homework_classifier_env('azureOpenAIKey');
   if ($apiKey === '') {
-    return homework_classifier_error('missing_api_key', 'chatGPTKey is not set.');
+    return homework_classifier_error('missing_api_key', 'azureOpenAIKey is not set.');
   }
 
   $imageUrl = '';
@@ -271,7 +276,7 @@ function classifyHomeworkScreenshot($imageInput, $options = array()) {
     return homework_classifier_error('request_build_failed', 'Could not encode OpenAI request.');
   }
 
-  $ch = curl_init('https://api.openai.com/v1/responses');
+  $ch = curl_init(HOMEWORK_CLASSIFIER_ENDPOINT);
   curl_setopt_array($ch, array(
     CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => $body,
@@ -279,7 +284,7 @@ function classifyHomeworkScreenshot($imageInput, $options = array()) {
     CURLOPT_TIMEOUT => HOMEWORK_CLASSIFIER_TIMEOUT_SECONDS,
     CURLOPT_CONNECTTIMEOUT => 8,
     CURLOPT_HTTPHEADER => array(
-      'Authorization: Bearer ' . $apiKey,
+      'api-key: ' . $apiKey,
       'Content-Type: application/json',
       'Accept: application/json'
     )
