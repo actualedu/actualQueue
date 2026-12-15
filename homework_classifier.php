@@ -250,7 +250,8 @@ function classifyHomeworkScreenshot($imageInput, $options = array()) {
   $payload = array(
     'model' => HOMEWORK_CLASSIFIER_MODEL,
     'store' => false,
-    'max_output_tokens' => 450,
+    // Reasoning tokens count against this cap; 450 truncated long problems mid-JSON.
+    'max_output_tokens' => 2000,
     'text' => array(
       'verbosity' => 'low',
       'format' => array(
