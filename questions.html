@@ -614,7 +614,7 @@
         </div>
       </section>
 
-      <p class="foot">Thread links open in Discord, so <a href="https://discord.gg/s7R9zjSxrA" target="_blank" rel="noopener noreferrer">join the server</a> first if you haven't. <span id="updated"></span></p>
+      <p class="foot">Discord links open in Discord, so <a href="https://discord.gg/s7R9zjSxrA" target="_blank" rel="noopener noreferrer">join the server</a> first if you haven't. <span id="updated"></span></p>
     </main>
   </div>
 
@@ -855,7 +855,9 @@
       a.appendChild(img);
       panel.appendChild(a);
     });
-    panel.appendChild(el('p', '', byBot
+    panel.appendChild(el('p', '', t.src === 'hs'
+      ? 'Written by our AI solver from an archived question. Check the steps against your own work.'
+      : byBot
       ? 'Written by our AI solver after the stream. Check the steps against your own work.'
       : 'Select the image to open it full size.'));
   }
@@ -894,7 +896,8 @@
     head.appendChild(el('span', 'state' + (t.solved ? ' is-solved' : ''),
       t.solved ? (t.live ? 'Solved live' : 'Solved') : 'No answer yet'));
     body.appendChild(head);
-    var meta = [t.subject === 'Other' ? '' : t.subject, t.topic && t.topic !== t.subject ? t.topic : '', niceDate(t.d)]
+    var meta = [t.subject === 'Other' ? '' : t.subject, t.topic && t.topic !== t.subject ? t.topic : '', niceDate(t.d),
+                t.src === 'hs' ? 'from archive' : '']
       .filter(function (x) { return x; });
     body.appendChild(el('p', 'meta', meta.join(' · ')));
     top.appendChild(body);
@@ -930,10 +933,12 @@
       });
       add(btn);
     }
-    var dc = outLink('part discord', 'https://discord.com/channels/' + encodeURIComponent(guild) + '/' + encodeURIComponent(t.id));
-    dc.appendChild(el('span', '', 'Discord thread'));
+    // Forum questions are threads; help-screenshots ones are a message in a channel
+    var dc = outLink('part discord', 'https://discord.com/channels/' + encodeURIComponent(guild) + '/' +
+      (t.ch ? encodeURIComponent(t.ch) + '/' : '') + encodeURIComponent(t.id));
+    dc.appendChild(el('span', '', t.ch ? 'Discord post' : 'Discord thread'));
     if (t.n) dc.appendChild(el('span', 'len', plural(t.n, 'reply').replace('replys', 'replies')));
-    dc.setAttribute('aria-label', 'Open the Discord thread for ' + t.title);
+    dc.setAttribute('aria-label', 'Open the ' + (t.ch ? 'original Discord post' : 'Discord thread') + ' for ' + t.title);
     add(dc);
 
     li.appendChild(parts);
