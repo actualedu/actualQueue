@@ -631,6 +631,10 @@ function render_login($error_msg) {
       </form>
       <div class="build-version">build <?php echo htmlspecialchars(BUILD_VERSION); ?></div>
     </div>
+  <footer class="site-legal" style="position:fixed;left:0;right:0;bottom:0;padding:12px 16px 16px;text-align:center;font:13px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;opacity:.8">
+    <a href="https://www.actualeducation.net/privacy" style="color:inherit;text-decoration:underline">Privacy Policy</a> &middot;
+    <a href="https://www.actualeducation.net/terms" style="color:inherit;text-decoration:underline">Terms of Service</a>
+  </footer>
   </body>
   </html>
   <?php
@@ -1737,5 +1741,9 @@ $suspicious_recent_count = count_suspicious_recent_entries($subs, time());
   });
 })();
 </script>
+<footer class="site-legal" style="width:100%;flex-basis:100%;margin:0 auto;padding:20px 16px 28px;text-align:center;font:13px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;opacity:.8">
+  <a href="https://www.actualeducation.net/privacy" style="color:inherit;text-decoration:underline">Privacy Policy</a> &middot;
+  <a href="https://www.actualeducation.net/terms" style="color:inherit;text-decoration:underline">Terms of Service</a>
+</footer>
 </body>
 </html>

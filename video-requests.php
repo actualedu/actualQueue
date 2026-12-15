@@ -66,6 +66,10 @@ if (!$signedIn) {
     <p>Sign in on the admin panel, then come back to this page.</p>
     <a href="admin.php">Go to admin sign-in</a>
   </div>
+<footer class="site-legal" style="position:fixed;left:0;right:0;bottom:0;padding:12px 16px 16px;text-align:center;font:13px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;opacity:.8">
+  <a href="https://www.actualeducation.net/privacy" style="color:inherit;text-decoration:underline">Privacy Policy</a> &middot;
+  <a href="https://www.actualeducation.net/terms" style="color:inherit;text-decoration:underline">Terms of Service</a>
+</footer>
 </body>
 </html>
 <?php
@@ -284,5 +288,9 @@ if ($done === 'error')   $notice = 'That did not go through. Reload the page and
     <p class="help">Each student counts once per topic. Similar wordings are grouped together. Remove a topic once the video is made, or if it is junk.</p>
   <?php endif; ?>
 </div>
+<footer class="site-legal" style="width:100%;flex-basis:100%;margin:0 auto;padding:20px 16px 28px;text-align:center;font:13px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;opacity:.8">
+  <a href="https://www.actualeducation.net/privacy" style="color:inherit;text-decoration:underline">Privacy Policy</a> &middot;
+  <a href="https://www.actualeducation.net/terms" style="color:inherit;text-decoration:underline">Terms of Service</a>
+</footer>
 </body>
 </html>

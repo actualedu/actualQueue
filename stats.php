@@ -1140,5 +1140,9 @@ document.addEventListener('visibilitychange', function(){
   if (!document.hidden) tick();
 });
 </script>
+<footer class="site-legal" style="width:100%;flex-basis:100%;margin:0 auto;padding:20px 16px 28px;text-align:center;font:13px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;opacity:.8">
+  <a href="https://www.actualeducation.net/privacy" style="color:inherit;text-decoration:underline">Privacy Policy</a> &middot;
+  <a href="https://www.actualeducation.net/terms" style="color:inherit;text-decoration:underline">Terms of Service</a>
+</footer>
 </body>
 </html>

@@ -220,6 +220,24 @@
       color: var(--text-3);
     }
 
+    .hint-row{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 16px;
+      margin: 12px 0 0;
+    }
+    .hint-row .hint{ margin: 0; }
+    .legal{
+      margin: 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-3);
+    }
+    .legal a{ color: var(--text-2); }
+    .legal a:hover{ color: var(--text); }
+
     /* ===== Subject filter ===== */
     .chips{
       display: flex;
@@ -379,6 +397,33 @@
       font-weight: 400;
       font-variant-numeric: tabular-nums;
     }
+
+    .part.youtube[aria-expanded="true"]{ border-color: var(--line-strong); background: var(--raised-hover); }
+    .video-panel{ margin: 16px 0 0; }
+    .video-panel[hidden]{ display: none; }
+    .video-frame{
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--line-strong);
+    }
+    .video-frame iframe{
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+    .video-panel p{
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-3);
+    }
+    .video-panel p a{ color: var(--text-2); }
+    .video-panel p a:hover{ color: var(--text); }
 
     .solution-panel{
       margin: 16px 0 0;
@@ -594,7 +639,10 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <p class="hint">Type the topic, or paste the wording of your question.</p>
+      <div class="hint-row">
+        <p class="hint">Type the topic, or paste the wording of your question.</p>
+        <p class="legal"><a href="https://www.actualeducation.net/privacy">Privacy Policy</a> · <a href="https://www.actualeducation.net/terms">Terms of Service</a></p>
+      </div>
 
       <ul class="chips" id="chips" aria-label="Filter by subject"></ul>
 
@@ -834,6 +882,40 @@
 
   function plural(n, word) { return n.toLocaleString('en-US') + ' ' + word + (n === 1 ? '' : 's'); }
 
+  // "https://www.youtube.com/watch?v=ID&t=5123s" -> { id: "ID", start: 5123 }
+  function videoRef(url) {
+    var m = /(?:[?&]v=|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(url || '');
+    if (!m) return null;
+    var s = /[?&]t=(\d+)/.exec(url);
+    return { id: m[1], start: s ? parseInt(s[1], 10) : 0 };
+  }
+  // The recording, played on this page. The player is only loaded when asked for
+  // and never starts on its own. The policy links stay next to it.
+  function fillVideo(panel, t, ref) {
+    if (panel.firstChild) return;
+    var frame = el('div', 'video-frame');
+    var player = el('iframe');
+    player.title = t.title + ', solved on stream';
+    player.setAttribute('allow', 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen');
+    player.setAttribute('allowfullscreen', '');
+    player.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    player.src = 'https://www.youtube.com/embed/' + ref.id + '?rel=0' + (ref.start ? '&start=' + ref.start : '');
+    frame.appendChild(player);
+    panel.appendChild(frame);
+    var note = el('p');
+    var open = outLink('', t.yt);
+    open.textContent = 'Open on YouTube';
+    var privacy = outLink('', 'https://www.actualeducation.net/privacy');
+    privacy.textContent = 'Privacy Policy';
+    var terms = outLink('', 'https://www.actualeducation.net/terms');
+    terms.textContent = 'Terms of Service';
+    [open, privacy, terms].forEach(function (a, i) {
+      if (i) note.appendChild(document.createTextNode(' \u00b7 '));
+      note.appendChild(a);
+    });
+    panel.appendChild(note);
+  }
+
   function solutionPanel(t) {
     var panel = el('div', 'solution-panel');
     panel.hidden = true;
@@ -904,7 +986,7 @@
     li.appendChild(top);
 
     var parts = el('ul', 'parts');
-    var panel = null;
+    var panel = null, video = null;
     function add(node) { var item = el('li'); item.appendChild(node); parts.appendChild(item); }
 
     if (t.yt) {
@@ -913,6 +995,27 @@
       yt.appendChild(el('span', '', 'Watch it solved'));
       if (at) yt.appendChild(el('span', 'len', 'at ' + at));
       yt.setAttribute('aria-label', 'Watch ' + t.title + ' solved on YouTube' + (at ? ', starting at ' + at : ''));
+      var ref = videoRef(t.yt);
+      if (ref) {
+        // A plain click plays it here. The link itself still goes to YouTube
+        // (new tab, middle click, no JavaScript).
+        video = el('div', 'video-panel');
+        video.hidden = true;
+        video.id = 'vid-' + t.id;
+        yt.setAttribute('aria-expanded', 'false');
+        yt.setAttribute('aria-controls', video.id);
+        var ytLabel = yt.firstChild;
+        yt.addEventListener('click', function (e) {
+          if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          var show = video.hidden;
+          if (show) fillVideo(video, t, ref);
+          else video.textContent = '';   // closing stops playback
+          video.hidden = !show;
+          yt.setAttribute('aria-expanded', String(show));
+          ytLabel.textContent = show ? 'Hide video' : 'Watch it solved';
+        });
+      }
       add(yt);
     }
     if (t.sol && t.sol.length) {
@@ -942,6 +1045,7 @@
     add(dc);
 
     li.appendChild(parts);
+    if (video) li.appendChild(video);
     if (panel) li.appendChild(panel);
     return li;
   }
@@ -1175,5 +1279,9 @@
   load();
 })();
 </script>
+<footer class="site-legal" style="width:100%;flex-basis:100%;margin:0 auto;padding:20px 16px 28px;text-align:center;font:13px/20px 'Helvetica Neue',Helvetica,Arial,sans-serif;opacity:.8">
+  <a href="https://www.actualeducation.net/privacy" style="color:inherit;text-decoration:underline">Privacy Policy</a> &middot;
+  <a href="https://www.actualeducation.net/terms" style="color:inherit;text-decoration:underline">Terms of Service</a>
+</footer>
 </body>
 </html>
