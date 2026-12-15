@@ -21,3 +21,15 @@ submissions/*
 # Rebuilt from Discord every 6 hours by /root/officehours-question-index
 questions-index.json
 questions-stats.json
+
+# Archive question images and solution cards, published from
+# /root/officehours-help-screenshots (build_records.py --publish); backed up to Azure
+help-screenshots/
+
+# One-off backups and local-only files
+*.bak-*
+logs/*.pre-*
+.codex
+HANDOFF.md
+chat.html
+trianglegen.html

@@ -2,16 +2,18 @@
 
 This app powers a live office-hours workflow where students submit screenshots, watch their queue status, upvote entries, and admins manage/resolve the queue.
 
-Current build: `2026-05-06.01`
+Current build: `2026-05-12.01` (`BUILD_VERSION` in `admin.php`)
 
 ## Main Pages
 
-- Home (student submit page): `/submit/` (served by `index.html`)
-- Admin panel: `/submit/admin.php`
-- Student queue view: `/submit/stats.php`
-- Shorts library (search tutorial videos by topic): `/submit/shorts.html`
-- Past questions (search what has already been asked and solved): `/submit/questions.html`
-- Video requests (admin): `/submit/video-requests.php`
+The site is served from the web root.
+
+- Home (student submit page): `/` (served by `index.html`)
+- Admin panel: `/admin.php`
+- Student queue view: `/stats.php` (`/queue` redirects here)
+- Shorts library (search tutorial videos by topic): `/shorts.html`
+- Past questions (search what has already been asked and solved): `/questions.html`
+- Video requests (admin): `/video-requests.php`
 
 ## How It Works
 
@@ -60,6 +62,7 @@ Current build: `2026-05-06.01`
 - Queue cap (`MAX_QUEUE`, currently 99).
 - Per-IP submit cooldown (`MIN_SECONDS_BETWEEN`, currently 30s).
 - Per-IP active queue cap (`MAX_ACTIVE_PER_IP`, currently 2 active questions).
+- The same cooldown and cap per browser, tracked with the `submit_client_id` cookie (`MAX_ACTIVE_PER_CLIENT`, currently 2).
 - Max file size 10MB.
 - Allowed MIME types: JPEG, PNG, GIF, WEBP.
 - Image content validation via `getimagesize`.
@@ -101,18 +104,30 @@ Students search Actual Education's YouTube Shorts and TikToks by topic, and ask 
 
 Students search questions already asked in Office Hours. Each match links to the Discord thread and, when they exist, the YouTube recording at its timestamp and the solution images.
 
-- The list is `questions-index.json`, built from the Discord homework-help forum by `/root/officehours-question-index/build_index.py`. Root's crontab runs it every 6 hours (`run.sh`, log in `logs/cron.log` there). The file is git-ignored.
+The list has two sources: the Discord homework-help forum, which is live, and the help-screenshots archive, a one-off import described at the end of this section.
+
+- The list is `questions-index.json`, built from the Discord homework-help forum by `/root/officehours-question-index/build_index.py`. Root's crontab runs it every 6 hours (`run.sh`, log in `logs/cron.log` there). The file is git-ignored. The same `run.sh` then runs `backfill.py` and `save_images.py`, described below.
 - The script uses the solver bot's Discord token from the bot's `local.settings.json`. The token is never given to the web server; the site only reads the JSON.
 - Discord image links expire after 12 to 24 hours, and each run swaps in fresh ones. If thumbnails or solutions stop loading, check that the cron job is still running.
 - A thread is listed when it has text to search: the classifier's topic and subtopic (posts since May 2026), or a post a student wrote themselves. Thread titles that are just a student's username are never shown.
-- Posts that are only a screenshot (everything before May 2026, and later ones where classification failed) were read once on 2026-12-03 by `backfill.py` in the same folder. It uses the same Azure deployment, prompt and schema as `homework_classifier.php` and keeps its answers in `cache/classified.json`. It is not on cron; run it by hand to pick up new screenshot-only posts (one Azure call each, finished posts are skipped).
+- Posts that are only a screenshot (everything before May 2026, and later ones where classification failed) were read once on 2026-12-03 by `backfill.py` in the same folder. It uses the same Azure deployment, prompt and schema as `homework_classifier.php` and keeps its answers in `cache/classified.json`. `run.sh` now runs it after every build with `--limit 25 --retry-recent-days 3`, so a queue upload whose classification failed on the site is read here and still gets listed (one Azure call each, finished posts are skipped). If it read anything new, the index is built a second time in the same run. A large first-time run is still started by hand.
+- `save_images.py` in the same folder runs last and keeps a compressed copy of every forum image under `images/` there, which the nightly Azure backup covers.
 - Thumbnails are built in the browser from the full image link plus the size in the file (`qw`, `qh`), using Discord's image proxy.
 - When the admin log holds the classifier's `extracted_problem_text` for a post, its words are added to the search (lowercased, common words dropped), so a pasted question can match. The text itself is not displayed.
 - The YouTube link is hidden on end-of-stream leftovers that the solver bot answered later, because nobody worked those on camera.
 - Solution images come from the host's replies in the thread (user IDs in `QUESTION_INDEX_STAFF_IDS`, default set in the script) and from the solver bot, whose solutions are labelled as AI-written.
+- The builder reads the text of the forum posts that `admin.php` writes: the opening line `Forwarded from the submissions queue` and the lines `YouTube (timestamped)`, `Time worked`, `Detected Subject`, `Topic`, `Subtopic`, `Difficulty`, `Question Type` and `Reason For Rating`. If you rename any of them in `admin.php`, change `build_index.py` too.
 - The four counts at the top of `questions.html` (asked, answered, solved on video, written solutions) are counted in the browser from the list. "Answered" means a recording, a solution image or the Solved tag; about 600 of those were answered only by the AI solver.
 - The same run writes `questions-stats.json` (the four counts, git-ignored). `index.html` reads it for the "questions answered so far" line, which stays hidden if the file cannot be read. The line sits under the headline on wide screens and below the form on phones, so Upload stays on the first screen.
 - Searching happens in the browser, with the same word handling as `shorts.html`. `questions.html?q=related+rates` opens with that search already run.
+
+### Help-screenshots archive
+
+- 1,981 of the questions come from the older Discord help-screenshots channel (January 2023 to October 2025), imported once in December 2026. It is not a live feed. The project is `/root/officehours-help-screenshots`; its `NEXT-STEPS.md` covers what is left to do.
+- `build_records.py` there writes `cache/index-records.json`, entries already in the index format. `run.sh` passes that file to `build_index.py --extra`, so every rebuild merges them in.
+- Archive entries carry `src: "hs"`, `ch` (the channel id, so the Discord link opens the message) and `qs` (the thumbnail path). The page marks them "from archive".
+- Every archive question has an AI-written solution. 1,351 have a YouTube link, found by matching stream captions to the problem text.
+- Their images are served from this site, in `help-screenshots/q/` and `help-screenshots/sol/`, so they do not expire the way Discord links do. That folder is git-ignored (333 MB); it is covered by the server backup, and `build_records.py --publish` rebuilds it from the project folder. A fresh checkout shows archive cards with broken images until it is restored.
 
 ## Admin Side (`admin.php`)
 
@@ -126,12 +141,15 @@ Students search questions already asked in Office Hours. Each match links to the
 
 ### Admin Actions
 
-- `Mark Done (oldest)`: posts oldest item to Discord forum, removes it from queue, deletes its image.
+- `Mark Done (oldest)`: posts entry #1 to Discord forum, removes it from queue, deletes its image. Entry #1 is the current question once a winner is chosen or marked; with none chosen it is the oldest. The post includes the time worked.
 - `Clear All`: removes all queue entries and all uploaded images.
 - `Delete #`: removes a specific queue index.
+- `Delete Selected`: removes the entries ticked in the queue preview.
+- `Delete Suspicious`: removes every entry the admin flags as likely automated (gibberish usernames in the last 45 minutes, or upvote and browser patterns). The button shows how many are flagged. The rules are in `is_suspicious_recent_entry()`.
+- `Mark Current #`: makes a chosen entry the current question and moves it to the top, without a lottery or wheel spin.
 - `Post #`: posts one queue entry to Discord forum without deleting.
 - `Post All`: posts entire queue to Discord forum without deleting.
-- `Choose Winner`: weighted lottery pick, marks one entry as winner, moves it to top, writes spin payload for frontend animation.
+- `Choose Winner`: weighted lottery pick, marks one entry as winner, moves it to top, writes spin payload for frontend animation. Disabled while a winner is already selected.
 - The admin queue preview has a `Class` button per entry. It shows all classification fields except `extracted_problem_text`.
 
 ### Lottery Logic
@@ -206,6 +224,7 @@ Public queue responses include only safe classification fields:
 - `logs/video_requests.json` - requested video topics and their counts
 - `shorts-library.json` - the shorts library (tracked in git, edited by hand)
 - `questions-index.json` - past questions for `questions.html` (rebuilt from Discord every 6 hours, not in git)
+- `help-screenshots/` - question images and solution cards for the archive questions (not in git)
 - `questions-stats.json` - headline counts for the submit page (written by the same run, not in git)
 - `rate_limit/` - submit cooldown marker files by IP
 - `logs/*.log` - operational/error logs
