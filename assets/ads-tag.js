@@ -1,13 +1,16 @@
-/* Google Ads conversion measurement for Office Hours.
+/* Google tag settings for Office Hours: Google Ads conversion measurement
+   (AW-16753267045) and Google Analytics traffic reports (G-GZ0R7FPPRR).
    Loaded on every student-facing page, right after gtag.js.
 
-   Only conversion counting is wanted: no remarketing, no enhanced
-   conversions, and no personal data is ever passed to gtag().
+   Only conversion counting and traffic measurement are wanted: no
+   remarketing, no enhanced conversions, no Google signals, and no personal
+   data is ever passed to gtag().
 
    Consent (Consent Mode v2):
    - Ad personalization is off for everyone; the audience includes minors.
    - Visitors in the EEA, the UK and Switzerland default to "denied" for all
-     ad storage. There is no consent banner, so it stays denied for them.
+     ad and analytics storage. There is no consent banner, so it stays denied
+     for them, and Analytics shows modelled numbers for those regions.
    The consent calls must stay above the 'js' and 'config' calls. */
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -16,7 +19,7 @@ gtag('consent', 'default', {
   'ad_storage': 'granted',
   'ad_user_data': 'granted',
   'ad_personalization': 'denied',
-  'analytics_storage': 'denied'
+  'analytics_storage': 'granted'
 });
 gtag('consent', 'default', {
   'ad_storage': 'denied',
@@ -32,9 +35,11 @@ gtag('consent', 'default', {
   ]
 });
 gtag('set', 'allow_ad_personalization_signals', false);
+gtag('set', 'allow_google_signals', false);
 
 gtag('js', new Date());
 gtag('config', 'AW-16753267045');
+gtag('config', 'G-GZ0R7FPPRR');
 
 /* Outbound click conversions.
    Discord, Kudu and Outsmart are other people's sites, so Google Ads cannot
