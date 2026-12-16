@@ -35,3 +35,38 @@ gtag('set', 'allow_ad_personalization_signals', false);
 
 gtag('js', new Date());
 gtag('config', 'AW-16753267045');
+
+/* Outbound click conversions.
+   Discord, Kudu and Outsmart are other people's sites, so Google Ads cannot
+   see a sign-up there. The click that sends a visitor onward is what counts.
+   One listener covers every link on every page that loads this file.
+   It never touches the click itself: if gtag is blocked, links still work.
+   These links open in a new tab, so this page stays open while the event sends. */
+(function () {
+  var OUTBOUND = [
+    { name: 'Discord join',  sendTo: 'AW-16753267045/bncdCMrkg84dEOWiyrQ-',
+      match: function (u) { return u.hostname === 'discord.gg' && u.pathname.replace(/\/$/, '') === '/s7R9zjSxrA'; } },
+    { name: 'Math Bootcamp', sendTo: 'AW-16753267045/hSDICM3kg84dEOWiyrQ-',
+      match: function (u) { return u.hostname === 'kudu.com' || u.hostname === 'www.kudu.com'; } },
+    { name: 'College credit', sendTo: 'AW-16753267045/Nz9kCNDkg84dEOWiyrQ-',
+      match: function (u) { return u.hostname === 'go.joinoutsmart.com' && u.pathname.replace(/\/$/, '') === '/actual'; } }
+  ];
+
+  function onClick(e) {
+    try {
+      if (e.type === 'auxclick' && e.button !== 1) return;   // middle click only
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var u = new URL(a.href, location.href);
+      for (var i = 0; i < OUTBOUND.length; i++) {
+        if (OUTBOUND[i].match(u)) {
+          gtag('event', 'conversion', { 'send_to': OUTBOUND[i].sendTo });
+          return;
+        }
+      }
+    } catch (err) { /* tracking must never break a link */ }
+  }
+
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('auxclick', onClick, true);
+})();
