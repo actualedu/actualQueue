@@ -609,7 +609,10 @@ return render();
 
 /* ===================== VIEW: PRETTY RESPONSE ===================== */
 function render(){
-  global $success, $msg, $position;
+  global $success, $msg, $position, $base;
+  // Google Ads de-dup ID for this submission: a hash of the stored file name,
+  // which is random per upload. Nothing about the student goes into it.
+  $conversionId = ($success && isset($base) && $base !== '') ? substr(hash('sha256', (string)$base), 0, 32) : '';
   // Place in the queue, shown large on success. 0 means "not known".
   $queuePosition = ($success && isset($position) && (int)$position > 0) ? (int)$position : 0;
   // --------------------------- RESPONSE --------------------------------
@@ -780,6 +783,19 @@ function render(){
       a.btn { transition: none; }
     }
   </style>
+  <!-- Google tag (gtag.js): Google Ads conversion measurement. Settings live in assets/ads-tag.js -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-16753267045"></script>
+  <script src="/assets/ads-tag.js"></script>
+<?php if ($success): ?>
+  <!-- Google Ads conversion "Office Hours - Question submitted". Only on a stored upload. -->
+  <script>
+    gtag('event', 'conversion', {
+      'send_to': 'AW-16753267045/tdZDCLDw_s0dEOWiyrQ-'<?php if ($conversionId !== ''): ?>,
+      'transaction_id': '<?php echo $conversionId; ?>'<?php endif; ?>
+
+    });
+  </script>
+<?php endif; ?>
 </head>
 <body>
   <div class="top">

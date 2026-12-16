@@ -455,6 +455,9 @@ $build_version = '2026-12-03.01';
     .upvote-btn, .classify-btn, .classification-pop-close { transition: none; }
   }
 </style>
+  <!-- Google tag (gtag.js): Google Ads conversion measurement. Settings live in assets/ads-tag.js -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-16753267045"></script>
+  <script src="/assets/ads-tag.js"></script>
 </head>
 <body>
   <header class="header" role="banner" aria-live="polite">
