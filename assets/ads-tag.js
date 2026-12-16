@@ -45,7 +45,11 @@ gtag('config', 'AW-16753267045');
 (function () {
   var OUTBOUND = [
     { name: 'Discord join',  sendTo: 'AW-16753267045/bncdCMrkg84dEOWiyrQ-',
-      match: function (u) { return u.hostname === 'discord.gg' && u.pathname.replace(/\/$/, '') === '/s7R9zjSxrA'; } },
+      match: function (u) {
+        // The invite itself, or our own short address that forwards to a Discord invite.
+        return (u.hostname === 'discord.gg' && u.pathname.replace(/\/$/, '') === '/s7R9zjSxrA')
+            || u.hostname === 'discord.actual.education';
+      } },
     { name: 'Math Bootcamp', sendTo: 'AW-16753267045/hSDICM3kg84dEOWiyrQ-',
       match: function (u) { return u.hostname === 'kudu.com' || u.hostname === 'www.kudu.com'; } },
     { name: 'College credit', sendTo: 'AW-16753267045/Nz9kCNDkg84dEOWiyrQ-',

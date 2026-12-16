@@ -822,12 +822,12 @@ function render(){
     <div class="actions">
     <?php if ($success): ?>
       <a class="btn primary pulse" href="stats.php">View queue</a>
-      <a class="btn discord" href="https://discord.actual.education">Discord</a>
+      <a class="btn discord" href="https://discord.actual.education" target="_blank" rel="noopener noreferrer">Discord</a>
       <a class="btn again" href="index.html">Submit another</a>
     <?php else: ?>
       <a class="btn primary" href="index.html">Try again</a>
       <a class="btn queue" href="stats.php">View queue</a>
-      <a class="btn discord" href="https://discord.actual.education">Discord</a>
+      <a class="btn discord" href="https://discord.actual.education" target="_blank" rel="noopener noreferrer">Discord</a>
     <?php endif; ?>
     </div>
   </div>
