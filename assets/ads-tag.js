@@ -38,6 +38,11 @@ gtag('set', 'allow_ad_personalization_signals', false);
 gtag('set', 'allow_google_signals', false);
 
 gtag('js', new Date());
+// Ads now land on actualeducation.net and send students here. The linker carries
+// the ad click across the two domains (as a _gl= parameter on the link), so an
+// upload here can still be tied to the ad. The Tag Manager container on
+// actualeducation.net must list actualofficehours.com in its Conversion Linker.
+gtag('set', 'linker', { 'domains': ['actualeducation.net', 'actualofficehours.com'] });
 gtag('config', 'AW-16753267045');
 gtag('config', 'G-GZ0R7FPPRR');
 
