@@ -1,0 +1,81 @@
+/* Shared styles for the offer landing pages: /discord, /bootcamp, /college-credit.
+   Tokens match the submit and past-questions pages. */
+:root{
+  --bg:           #0b1020;
+  --card:         #10172b;
+  --raised:       #172038;
+  --line:         rgba(233,238,252,.08);
+  --line-strong:  rgba(233,238,252,.16);
+  --text:   #e9eefc;
+  --text-2: #a4b1d1;
+  --text-3: #8391b3;
+  --accent:       #dcb85c;
+  --accent-hover: #e6c670;
+  --accent-ink:   #1a1405;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body{
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+.container{ max-width: 720px; margin: 0 auto; padding: 32px 24px 24px; }
+
+.topline{ display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+.wordmark{ display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text-2); text-decoration: none; border-radius: 8px; }
+.wordmark img{ display: block; width: auto; height: 32px; }
+.wordmark span{ padding-left: 12px; border-left: 1px solid var(--line-strong); white-space: nowrap; }
+.back{ display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 10px; color: var(--text-2); font-size: 15px; line-height: 20px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color .15s var(--ease), color .15s var(--ease); }
+.back:hover{ background: var(--raised); color: var(--text); }
+.back svg{ width: 16px; height: 16px; flex: none; }
+
+a:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+h1{ margin: 0 0 16px; font-weight: 700; font-size: 44px; line-height: 48px; letter-spacing: -.02em; text-wrap: balance; }
+.sub{ margin: 0 0 32px; max-width: 36rem; font-size: 18px; line-height: 28px; color: var(--text-2); }
+
+.cta{ display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; padding: 0 24px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 17px; line-height: 24px; font-weight: 700; text-decoration: none; transition: background-color .15s var(--ease); }
+.cta:hover{ background: var(--accent-hover); }
+.cta svg{ width: 18px; height: 18px; flex: none; }
+.cta-note{ margin: 12px 0 0; font-size: 14px; line-height: 20px; color: var(--text-3); }
+
+section{ margin-top: 56px; }
+h2{ margin: 0 0 16px; font-size: 20px; line-height: 28px; font-weight: 700; }
+.points, .steps{ margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.points li, .steps li{ display: flex; gap: 16px; padding: 16px 20px; color: var(--text-2); }
+.points li + li, .steps li + li{ border-top: 1px solid var(--line); }
+.points strong, .steps strong{ color: var(--text); font-weight: 600; }
+.points li::before{ content: ""; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+.steps{ counter-reset: step; }
+.steps li{ counter-increment: step; }
+.steps li::before{ content: counter(step); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--raised); color: var(--text); font-size: 13px; line-height: 24px; font-weight: 700; text-align: center; }
+.points a, .steps a, .plain a{ color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+code{ padding: 2px 8px; border-radius: 6px; background: var(--raised); color: var(--text); font: 600 15px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.plain{ margin: 0; max-width: 38rem; color: var(--text-2); }
+.plain + .plain{ margin-top: 12px; }
+.after{ margin: 16px 0 0; font-size: 15px; color: var(--text-2); }
+
+.home-link{ margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--text-2); }
+.home-link a{ color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.site-legal{ margin: 0 auto; padding: 24px 16px 32px; text-align: center; font-size: 13px; line-height: 20px; opacity: .8; }
+.site-legal a{ color: inherit; text-decoration: underline; }
+
+@media (max-width: 560px){
+  .container{ padding: 20px 16px 16px; }
+  .topline{ margin-bottom: 32px; }
+  .wordmark img{ height: 24px; }
+  h1{ font-size: 32px; line-height: 36px; margin-bottom: 12px; }
+  .sub{ font-size: 16px; line-height: 24px; margin-bottom: 24px; }
+  .cta{ width: 100%; }
+  section{ margin-top: 40px; }
+  .points li, .steps li{ padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce){ .back, .cta{ transition: none; } }
